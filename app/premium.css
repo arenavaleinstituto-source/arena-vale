@@ -495,6 +495,62 @@ main > .topo-pagina:first-child { margin-top: calc(-1 * var(--altura-topo)); pad
   .circuito-slogan { letter-spacing: .2em; }
 }
 
+/* ---------- layout novo (skill layout-arena-vale): cartões escuros, borda fina, pílulas e opções selecionáveis ----------
+   Por enquanto só em /patrocinio, à espera da aprovação do dono para as outras páginas. */
+:root { --fundo: #0b0b10; --cartao: #15151d; --cartao-2: #1a1a24; --borda: #262633; }
+.pagina-loja { background: var(--fundo); padding: 20px max(20px, env(safe-area-inset-right, 0px)) 72px max(20px, env(safe-area-inset-left, 0px)); display: grid; gap: 20px; }
+.pagina-loja > * { width: 100%; max-width: 1160px; margin-inline: auto; min-width: 0; }
+.migalhas { display: flex; gap: 8px; align-items: center; font-size: 14px; color: var(--cinza); }
+.migalhas a { padding-block: 8px; transition: color .2s; }
+.migalhas a:hover { color: var(--branco); }
+.migalhas [aria-current] { color: #d4d4d8; }
+.loja-grade { display: grid; gap: 20px; align-items: start; }
+.quadro { background: var(--cartao); border: 1px solid var(--borda); border-radius: 24px; padding: 16px; display: grid; gap: 18px; min-width: 0; }
+.quadro h1 { font-family: var(--display); font-weight: 800; font-size: clamp(28px, 4vw, 42px); line-height: 1.08; text-wrap: balance; color: var(--branco); }
+.quadro h2 { font-family: var(--display); font-weight: 800; font-size: 22px; line-height: 1.15; color: var(--branco); }
+.quadro p { color: #b9b9c3; font-size: 16px; line-height: 1.6; max-width: 68ch; }
+.quadro h2 + p { margin-top: 10px; }
+.quadro-img { position: relative; aspect-ratio: 16 / 9; border-radius: 18px; overflow: hidden; background: #060609; box-shadow: 0 0 44px -14px rgba(229, 9, 20, .55); }
+.quadro-img img { object-fit: cover; }
+.pilulas { display: flex; flex-wrap: wrap; gap: 8px; }
+.pilula { display: inline-flex; align-items: center; gap: 6px; flex: none; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--borda); background: var(--cartao-2); color: #e4e4e8; font-size: 13px; font-weight: 600; line-height: 1.3; white-space: nowrap; }
+.pilula svg { width: 14px; height: 14px; fill: currentColor; }
+.pilula.cheia { background: var(--vermelho); border-color: var(--vermelho); color: #fff; }
+.pilula.contorno { background: rgba(229, 9, 20, .1); border-color: rgba(229, 9, 20, .6); }
+.valor { display: grid; gap: 4px; }
+.valor strong { font-family: var(--display); font-weight: 800; font-size: clamp(32px, 4.4vw, 44px); line-height: 1.05; color: var(--branco); }
+.valor span { color: var(--cinza); font-size: 14px; }
+.escolha { border: 0; display: grid; gap: 10px; min-width: 0; }
+.escolha-cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 4px; font-size: 17px; color: var(--branco); }
+.opcao { display: flex; align-items: center; gap: 14px; min-height: 72px; padding: 12px 14px; border-radius: 16px; border: 1px solid var(--borda); background: var(--fundo); cursor: pointer; transition: border-color .2s, background-color .2s; }
+.opcao:has(:checked) { border-color: var(--vermelho); background: rgba(229, 9, 20, .12); }
+.opcao:has(:focus-visible) { outline: 2px solid var(--branco); outline-offset: 2px; }
+.opcao input { appearance: none; flex: none; width: 20px; height: 20px; border-radius: 50%; border: 2px solid #555563; outline: none; transition: border-color .2s, box-shadow .2s, background-color .2s; }
+.opcao input:checked { border-color: var(--vermelho); background: var(--vermelho); box-shadow: inset 0 0 0 3px #1d0d12; }
+.opcao-txt { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.opcao-txt b { font-size: 16px; font-weight: 700; color: var(--branco); }
+.opcao-txt small { font-size: 14px; line-height: 1.35; color: var(--cinza); }
+.opcao-detalhe { display: grid; gap: 14px; }
+.opcao-detalhe ul { list-style: none; display: grid; gap: 10px; }
+.opcao-detalhe li { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; line-height: 1.45; color: #e4e4e8; }
+.opcao-detalhe li svg { flex: none; width: 18px; height: 18px; margin-top: 2px; color: var(--vermelho-claro); }
+.acao { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 54px; padding: 12px 22px; border-radius: 16px; border: 1px solid var(--vermelho); background: var(--vermelho); color: #fff; font-size: 16px; font-weight: 700; text-align: center; transition: background-color .2s, border-color .2s, transform .2s var(--ease); }
+.acao svg { width: 20px; height: 20px; flex: none; fill: currentColor; }
+.acao:active { transform: scale(.98); }
+.acao:focus-visible { outline: 2px solid var(--branco); outline-offset: 3px; }
+.acao.neutra { background: var(--cartao-2); border-color: var(--borda); color: var(--branco); }
+@media (hover: hover) {
+  .acao:hover { background: #c90812; }
+  .acao.neutra:hover { background: var(--cartao-2); border-color: var(--vermelho); }
+  .opcao:not(:has(:checked)):hover { border-color: #44445a; }
+}
+@media (min-width: 761px) {
+  .pagina-loja { padding-top: 32px; padding-bottom: 96px; gap: 24px; }
+  .quadro { padding: 24px; border-radius: 28px; }
+  .quadro-linha { grid-template-columns: 1fr auto; align-items: center; gap: 32px; }
+}
+@media (min-width: 961px) { .loja-grade { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 24px; } }
+
 /* ---------- movimento reduzido: tudo parado ---------- */
 @media (prefers-reduced-motion: reduce) {
   .logo-3d-brilho, .hero-premium .hero-texto > *, .hero-noticias, .palco .camada, .palco .palco-foto, .hero-premium .luz { animation: none !important; }
@@ -504,6 +560,7 @@ main > .topo-pagina:first-child { margin-top: calc(-1 * var(--altura-topo)); pad
   .hero-premium .hero-fundo::before { transform: scale(1.08); }
   .av-btn:hover::after { animation: none; }
   .circuito-halo { animation: none; opacity: .8; }
+  .acao:active { transform: none; }
   .circuito-atalho, .circuito-atalho:hover, .circuito-atalho:active { transform: none; transition: none; }
   :is(.av-btn, .jogo, .mod-c, .ini, .patro, .cargo, .impacto > div, .cartaz, .corte, .video .thumb, .album .capa, .servico a, .canal, .qs-tempos li, .seu-camp-lista li, .banner-torneio):hover { transform: none; }
   :is(.cartaz .cartaz-img, .video .thumb img, .servico img, .banner-torneio img) { transition: none; }
