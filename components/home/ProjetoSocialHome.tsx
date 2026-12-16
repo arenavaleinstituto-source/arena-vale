@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { BookOpen, Landmark, Volleyball } from 'lucide-react';
 
 export const IMPACTO_SOCIAL = [
   { valor: '+1.200', rotulo: 'Jovens beneficiados' },
@@ -10,9 +9,9 @@ export const IMPACTO_SOCIAL = [
 ];
 
 export const INICIATIVAS_SOCIAIS = [
-  { icone: Volleyball, titulo: 'Inclusão através do esporte', texto: 'Garantimos acesso gratuito a treinos e campeonatos para centenas de jovens em situação de vulnerabilidade.' },
-  { icone: BookOpen, titulo: 'Educação e cidadania', texto: 'Aliamos a prática esportiva ao acompanhamento escolar e a valores fundamentais de disciplina e respeito.' },
-  { icone: Landmark, titulo: 'Infraestrutura comunitária', texto: 'Projetos de melhoria em pistas e espaços públicos para a prática de atletismo e futebol.' },
+  { icone: '⚽', titulo: 'Inclusão através do esporte', texto: 'Garantimos acesso gratuito a treinos e campeonatos para centenas de jovens em situação de vulnerabilidade.' },
+  { icone: '📚', titulo: 'Educação e cidadania', texto: 'Aliamos a prática esportiva ao acompanhamento escolar e a valores fundamentais de disciplina e respeito.' },
+  { icone: '🏟️', titulo: 'Infraestrutura comunitária', texto: 'Projetos de melhoria em pistas e espaços públicos para a prática de atletismo e futebol.' },
 ];
 
 type Props = { whatsapp: string; resultados?: ReactNode; titulo?: 'h1' | 'h2'; id?: string; children?: ReactNode; /** Página própria: mostra o subtítulo das iniciativas. */ completo?: boolean };
@@ -49,7 +48,7 @@ export function ProjetoSocialHome({ whatsapp, resultados, titulo = 'h2', id = 'p
           {INICIATIVAS_SOCIAIS.map((i) => (
             <div className="ini" key={i.titulo}>
               <span className="ic" aria-hidden="true">
-                <i.icone />
+                {i.icone}
               </span>
               <h3>{i.titulo}</h3>
               <p>{i.texto}</p>
@@ -65,10 +64,10 @@ export function ProjetoSocialHome({ whatsapp, resultados, titulo = 'h2', id = 'p
             <a href={apoiar} className="av-btn forte" target="_blank" rel="noopener noreferrer">
               Apoiar o projeto social
             </a>
-            <Link href="/patrocinio" className="av-btn leve">
+            <Link href="/patrocinio" className="av-btn forte">
               Conhecer cotas de patrocínio
             </Link>
-            <Link href="/inscricao" className="av-btn leve">
+            <Link href="/inscricao" className="av-btn forte">
               Inscrever criança / atleta
             </Link>
           </div>

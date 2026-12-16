@@ -4,10 +4,10 @@
 
 :root {
   /* Tokens da marca (spec Fase 3, seção 3) */
-  --preto: #0b0b10;
-  --grafite: #15151d;
-  --grafite-2: #1a1a24;
-  --linha: #262633;
+  --preto: #0b0b0c;
+  --grafite: #141417;
+  --grafite-2: #1d1d22;
+  --linha: #2a2a30;
   --branco: #f4f4f5;
   --cinza: #a1a1aa;
   --vermelho: #e50914;

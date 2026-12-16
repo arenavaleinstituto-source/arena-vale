@@ -51,9 +51,10 @@ describe('Banner', () => {
     expect(zap).toHaveAttribute('target', '_blank');
   });
 
-  it('usa a capa do site_config na foto em destaque', () => {
+  it('usa a capa do site_config como fundo e na foto em destaque', () => {
     const { container } = render(<Banner capaUrl="https://x.supabase.co/capa.jpg" whatsapp="5547988444404" />);
-    expect(container.querySelector('.quadro-img img')?.getAttribute('src')).toBe('https://x.supabase.co/capa.jpg');
+    expect((container.querySelector('.hero') as HTMLElement).style.getPropertyValue('--capa-img')).toContain('https://x.supabase.co/capa.jpg');
+    expect(container.querySelector('.palco-foto img')?.getAttribute('src')).toBe('https://x.supabase.co/capa.jpg');
   });
 
   it('cartão do próximo jogo (mesmo sem transmissão) e fileira das últimas notícias', () => {
@@ -70,7 +71,7 @@ describe('Banner', () => {
 
   it('sem jogo nem notícia, os cartões do banner não aparecem', () => {
     const { container } = render(<Banner capaUrl="/fundo-arena.jpg" whatsapp="5547988444404" proximo={null} noticias={[]} />);
-    expect(container.querySelector('.opcao, .noticia-linha')).toBeNull();
+    expect(container.querySelector('.cartao-vidro')).toBeNull();
   });
 });
 
@@ -197,10 +198,10 @@ describe('AtletasDestaques', () => {
 });
 
 describe('ProjetoSocialHome', () => {
-  it('3 botões de apoio, com o vermelho só na ação principal', () => {
+  it('3 botões vermelhos de apoio', () => {
     render(<ProjetoSocialHome whatsapp="5547988444404" />);
     const botoes = ['Apoiar o projeto social', 'Conhecer cotas de patrocínio', 'Inscrever criança / atleta'].map((n) => screen.getByRole('link', { name: n }));
-    expect(botoes.map((b) => b.className)).toEqual(['av-btn forte', 'av-btn leve', 'av-btn leve']);
+    botoes.forEach((b) => expect(b.className).toContain('forte'));
     expect(botoes[2]).toHaveAttribute('href', '/inscricao');
   });
 });

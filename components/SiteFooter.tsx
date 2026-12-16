@@ -4,13 +4,14 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ehRotaDaEquipe } from '@/lib/midia/menu';
 
-/** Rodapé do site: marca e dados legais, sem linha de menu. */
+/** Rodapé do site: marca e dados legais em vidro, sem linha de menu; o nome gigante ao fundo é só decoração. */
 export function SiteFooter() {
   const pathname = usePathname() ?? '/';
   if (ehRotaDaEquipe(pathname)) return null;
 
   return (
     <footer className="rodape rodape-premium">
+      <div className="rod-luz" aria-hidden="true" />
       <div className="dentro rod-grade">
         <div className="rod-marca">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -25,6 +26,9 @@ export function SiteFooter() {
             <Link href="/termos">Termos de Uso</Link>
           </span>
         </div>
+      </div>
+      <div className="rod-gigante" aria-hidden="true">
+        ARENA <em>VALE</em>
       </div>
     </footer>
   );

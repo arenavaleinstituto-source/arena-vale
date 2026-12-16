@@ -17,8 +17,9 @@ function movimentoReduzido(): boolean {
 
 /**
  * Efeitos leves do site, num só lugar (nenhum é obrigatório para ler a página):
- * blocos das seções aparecem com fade/slide-up quando entram na tela.
- * Sem IntersectionObserver ou com "reduzir movimento", nada é escondido.
+ * - blocos das seções aparecem com fade/slide-up quando entram na tela;
+ * - no banner da home, as camadas do "palco" se movem com a rolagem (parallax) e com o mouse (3D).
+ * Sem IntersectionObserver ou com "reduzir movimento", nada é escondido nem se move.
  */
 export function EfeitosDaPagina() {
   const pathname = usePathname();
@@ -63,6 +64,49 @@ export function EfeitosDaPagina() {
     return () => {
       obs.disconnect();
       mut.disconnect();
+    };
+  }, [pathname]);
+
+  // Palco do banner: parallax com a rolagem e inclinação 3D com o mouse.
+  useEffect(() => {
+    const palco = document.querySelector<HTMLElement>('[data-palco]');
+    if (!palco || movimentoReduzido()) return;
+    const hero = palco.closest<HTMLElement>('.hero') ?? palco;
+    let quadro = 0;
+
+    const aoRolar = () => {
+      if (quadro) return;
+      quadro = requestAnimationFrame(() => {
+        quadro = 0;
+        const y = Math.min(window.scrollY, hero.offsetHeight);
+        hero.style.setProperty('--rolar', String(y));
+      });
+    };
+
+    const mouseFino = typeof window.matchMedia === 'function' && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const aoMover = (e: PointerEvent) => {
+      const r = hero.getBoundingClientRect();
+      const mx = ((e.clientX - r.left) / r.width - 0.5) * 2;
+      const my = ((e.clientY - r.top) / r.height - 0.5) * 2;
+      palco.style.setProperty('--mx', mx.toFixed(3));
+      palco.style.setProperty('--my', my.toFixed(3));
+    };
+    const aoSair = () => {
+      palco.style.setProperty('--mx', '0');
+      palco.style.setProperty('--my', '0');
+    };
+
+    aoRolar();
+    window.addEventListener('scroll', aoRolar, { passive: true });
+    if (mouseFino) {
+      hero.addEventListener('pointermove', aoMover);
+      hero.addEventListener('pointerleave', aoSair);
+    }
+    return () => {
+      cancelAnimationFrame(quadro);
+      window.removeEventListener('scroll', aoRolar);
+      hero.removeEventListener('pointermove', aoMover);
+      hero.removeEventListener('pointerleave', aoSair);
     };
   }, [pathname]);
 

@@ -42,7 +42,7 @@ export function EscolhaDaCota({ whatsapp }: { whatsapp: string }) {
       </div>
 
       <a
-        className="av-btn forte"
+        className="acao"
         href={linkWhatsApp(whatsapp, `Olá, tenho interesse na ${cota.nome} da Arena Vale!`)}
         target="_blank"
         rel="noopener noreferrer"
