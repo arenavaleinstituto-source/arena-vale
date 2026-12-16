@@ -48,25 +48,7 @@
 .login .msg { border-radius: 14px; padding: 10px 14px; font-size: 14px; background: rgba(250,204,21,.1); color: var(--amarelo); }
 @media (prefers-reduced-motion: reduce) { .login { animation: none; } }
 
-/* hero */
-.hero { position: relative; overflow: hidden; padding-block: 96px 80px; background-color: var(--preto);
-  background-image:
-    linear-gradient(180deg, rgba(11,11,12,.55) 0%, rgba(11,11,12,.72) 55%, var(--preto) 100%),
-    radial-gradient(ellipse 70% 60% at 50% 45%, rgba(11,11,12,.55), transparent 75%),
-    var(--capa-img, url("/fundo-arena.jpg"));
-  background-size: cover, cover, cover;
-  background-position: center, center, center 30%; }
-.hero h1, .hero p { text-shadow: 0 4px 24px rgba(0,0,0,.75); }
-.hero p { color: #ececf0; }
-.hero .dentro { max-width: 1240px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 18px; position: relative; justify-items: center; text-align: center; }
-.hero .cantos { position: absolute; inset: 22px; pointer-events: none; }
-.hero .cantos::before, .hero .cantos::after { content: ""; position: absolute; width: 56px; height: 56px; border: 3px solid var(--vermelho); }
-.hero .cantos::before { top: 0; right: 0; border-left: 0; border-bottom: 0; border-radius: 0 14px 0 0; }
-.hero .cantos::after { bottom: 0; left: 0; border-right: 0; border-top: 0; border-radius: 0 0 0 14px; border-color: #ffffff55; }
 .selo { width: fit-content; font-family: var(--rotulo); font-weight: 700; letter-spacing: .16em; text-transform: uppercase; font-size: 13px; color: var(--cinza); }
-.hero h1 { margin: 0; font-family: var(--display); font-weight: 800; font-stretch: 125%; font-size: clamp(36px, 7.5vw, 86px); line-height: .98; text-transform: uppercase; letter-spacing: -.01em; max-width: 16ch; text-wrap: balance; }
-.hero h1 em { font-style: normal; color: var(--vermelho); }
-.hero p { margin: 0; max-width: 56ch; color: #cfcfd6; font-size: 18px; }
 .botoes { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; justify-content: center; }
 .av-btn { display: inline-flex; align-items: center; gap: 10px; font-family: var(--rotulo); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; font-size: 15px; border-radius: 999px; padding: 13px 24px; }
 .av-btn.forte { background: var(--vermelho); box-shadow: 0 12px 30px rgba(229,9,20,.35); }
@@ -315,9 +297,6 @@
 @media (max-width: 1280px) { .topo .logo-topo-img { height: 50px; } }
 @media (max-width: 760px) { .topo .logo-topo-img { height: 40px; } }
 
-/* banner: texto mais baixo para mostrar o rosto do atleta do meio (pedido do dono) */
-.hero { padding-block: clamp(150px, 17vw, 300px) 56px; background-position: center, center, center 18%; }
-@media (max-width: 760px) { .hero { padding-block: 120px 40px; } }
 
 /* banner de destaque: foto inteira à direita sobre fundo desfocado; título menor (pedido do dono) */
 .destaque-noticia .fundo-desfocado { position: absolute; inset: -40px; width: calc(100% + 80px); height: calc(100% + 80px); object-fit: cover; filter: blur(28px) brightness(.55); }

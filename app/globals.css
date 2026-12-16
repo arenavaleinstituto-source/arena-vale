@@ -4,10 +4,10 @@
 
 :root {
   /* Tokens da marca (spec Fase 3, seção 3) */
-  --preto: #0b0b0c;
-  --grafite: #141417;
-  --grafite-2: #1d1d22;
-  --linha: #2a2a30;
+  --preto: #0b0b10;
+  --grafite: #15151d;
+  --grafite-2: #1a1a24;
+  --linha: #262633;
   --branco: #f4f4f5;
   --cinza: #a1a1aa;
   --vermelho: #e50914;
@@ -60,7 +60,8 @@ body {
 }
 
 /* Evita que componentes decorativos e menus largos criem rolagem horizontal. */
-html,
+/* Só no body: com overflow também no html, travar a rolagem (menu ☰ ou Entrar abertos)
+   solta o cabeçalho sticky e ele some com a página rolada. */
 body {
   overflow-x: hidden;
 }

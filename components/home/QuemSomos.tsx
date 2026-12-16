@@ -18,7 +18,7 @@ const TEMPOS = [
 
 /**
  * "Quem somos" + "O que fazemos" na página inicial. `fotos` (capas de álbuns e da home)
- * entram no fundo dos primeiros cartões; sem foto, o cartão fica no vidro com brilho vermelho.
+ * entram no fundo dos primeiros cartões; sem foto, o cartão fica liso.
  */
 export function QuemSomos({ fotos }: { fotos: string[] }) {
   return (
@@ -33,14 +33,13 @@ export function QuemSomos({ fotos }: { fotos: string[] }) {
             <p>
               Cada atleta, cada equipe e cada jogo merecem ser vistos. A ARENA VALE existe para colocar o esporte no centro do palco.
             </p>
-            <Link href="/sobre" className="av-btn vidro">
+            <Link href="/sobre" className="av-btn leve">
               Conheça a ARENA VALE →
             </Link>
           </div>
           <ol className="qs-tempos" aria-label="Cada jogo tem três tempos">
-            {TEMPOS.map((t, i) => (
-              <li key={t.titulo} className="cartao-vidro">
-                <span className="qs-num">0{i + 1}</span>
+            {TEMPOS.map((t) => (
+              <li key={t.titulo}>
                 <b>{t.titulo}</b>
                 <span>{t.texto}</span>
               </li>
@@ -48,7 +47,7 @@ export function QuemSomos({ fotos }: { fotos: string[] }) {
           </ol>
         </div>
 
-        <div className="cab cab-esq">
+        <div className="cab">
           <div>
             <span className="chapeu-secao">O que fazemos</span>
             <h2>Do apito inicial ao último lance.</h2>
@@ -58,19 +57,16 @@ export function QuemSomos({ fotos }: { fotos: string[] }) {
           {SERVICOS.map((s, i) => {
             const foto = fotos[i];
             return (
-              <li key={s.href} className={`servico s${i + 1}${foto ? ' com-foto' : ''}`}>
+              <li key={s.href} className={foto ? 'servico com-foto' : 'servico'}>
                 <Link href={s.href}>
                   {foto && (
                     // eslint-disable-next-line @next/next/no-img-element -- capas dos álbuns (Supabase)
                     <img src={foto} alt="" loading="lazy" />
                   )}
-                  <span className="servico-rot">{s.rotulo}</span>
+                  <span className="pilula">{s.rotulo}</span>
                   <span className="servico-txt">
                     <h3>{s.titulo}</h3>
                     <span>{s.texto}</span>
-                  </span>
-                  <span className="servico-seta" aria-hidden="true">
-                    →
                   </span>
                 </Link>
               </li>

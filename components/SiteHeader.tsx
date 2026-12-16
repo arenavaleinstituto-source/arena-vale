@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useId, useState } from 'react';
+import { Megaphone } from 'lucide-react';
 import { LogoSecreto } from '@/components/auth/LogoSecreto';
 import { EntrarEquipe } from '@/components/auth/EntrarEquipe';
 import { MENU_PRINCIPAL, ehRotaDaEquipe } from '@/lib/midia/menu';
@@ -65,7 +66,7 @@ export function SiteHeader() {
   const [rolou, setRolou] = useState(false);
   const fechar = () => setAberto(false);
 
-  // Depois de rolar um pouco, o vidro do cabeçalho fica mais escuro e ele encolhe (ver premium.css).
+  // Depois de rolar um pouco, o cabeçalho ganha uma sombra leve (ver premium.css).
   useEffect(() => {
     const aoRolar = () => setRolou(window.scrollY > 24);
     aoRolar();
@@ -103,7 +104,8 @@ export function SiteHeader() {
           <ItensMenu pathname={pathname} noTopo />
         </nav>
         <Link href="/patrocinio" className="anuncie">
-          Anuncie
+          <Megaphone aria-hidden="true" />
+          <span>Anuncie</span>
         </Link>
         <EntrarEquipe />
         <button

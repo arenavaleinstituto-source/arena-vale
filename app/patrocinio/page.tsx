@@ -55,7 +55,7 @@ export default async function PatrocinioPage() {
           </p>
         </div>
         <a
-          className="acao neutra"
+          className="av-btn leve"
           href={linkWhatsApp(whatsapp, 'Olá, quero conversar sobre patrocínio na Arena Vale!')}
           target="_blank"
           rel="noopener noreferrer"
