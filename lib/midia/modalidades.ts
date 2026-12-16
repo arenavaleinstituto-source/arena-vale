@@ -7,18 +7,18 @@ export type Modalidade = { slug: string; nome: string; frase: string };
 /** As 4 de sempre: usadas como reserva se o banco não responder. */
 export const MODALIDADES_SITE: Modalidade[] = [
   { slug: 'futsal', nome: 'Futsal', frase: 'O palco do futsal é aqui.' },
-  { slug: 'futebol7', nome: 'Futebol Society', frase: 'O palco do futebol society é aqui.' },
+  { slug: 'futebol7', nome: 'Society', frase: 'O palco do society é aqui.' },
   { slug: 'basquete', nome: 'Basquete', frase: 'O palco do basquete é aqui.' },
   { slug: 'volei', nome: 'Vôlei', frase: 'O palco do vôlei é aqui.' },
 ];
 
 /**
- * "Futebol 7" e "Society" são o mesmo esporte; no site o nome é só "Futebol Society".
+ * "Futebol 7" e "Society" são o mesmo esporte; no site o nome é só "Society".
  * Registros antigos do banco ainda dizem "Futebol 7": a troca acontece na leitura.
  * O identificador (slug) continua `futebol7`, para não quebrar links nem campeonatos.
  */
 export function nomeAtual(nome: string): string {
-  return /^(futebol( de)? ?7( society)?|(futebol )?society)$/i.test(nome.trim()) ? 'Futebol Society' : nome;
+  return /^(futebol( de)? ?7( society)?|(futebol )?society)$/i.test(nome.trim()) ? 'Society' : nome;
 }
 
 /** Modalidade lida do banco com o nome e a frase atuais. */

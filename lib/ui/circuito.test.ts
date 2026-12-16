@@ -15,7 +15,7 @@ describe('arte das modalidades', () => {
   it('tem as 11 modalidades da arte (sem skate), em ordem horária a partir do topo', () => {
     expect(ARTE_MODALIDADES.map((m) => m.nome)).toEqual([
       'Futebol', 'Basquete', 'Boxe', 'Natação', 'Futsal',
-      'Judô', 'Vôlei', 'Handebol', 'Futebol Society', 'Vôlei de praia', 'Tênis',
+      'Judô', 'Vôlei', 'Handebol', 'Society', 'Vôlei de praia', 'Tênis',
     ]);
   });
 });

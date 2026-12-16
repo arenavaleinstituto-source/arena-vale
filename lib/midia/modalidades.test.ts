@@ -18,10 +18,10 @@ describe('modalidades', () => {
     expect(MODALIDADES_SITE.map((m) => m.slug)).toEqual(['futsal', 'futebol7', 'basquete', 'volei']);
   });
 
-  it('"Futebol 7" e "Society" aparecem só como "Futebol Society"; o endereço não muda', () => {
-    expect(['Futebol 7', 'futebol7', 'Futebol de 7', 'FUTEBOL 7 SOCIETY', 'Society', 'Futebol Society'].map(nomeAtual)).toEqual(Array(6).fill('Futebol Society'));
+  it('"Futebol 7" e "Society" aparecem só como "Society"; o endereço não muda', () => {
+    expect(['Futebol 7', 'futebol7', 'Futebol de 7', 'FUTEBOL 7 SOCIETY', 'Society', 'Futebol Society'].map(nomeAtual)).toEqual(Array(6).fill('Society'));
     expect(['Futebol', 'Futsal', 'futsal'].map(nomeAtual)).toEqual(['Futebol', 'Futsal', 'futsal']);
-    expect(modalidadeAtual({ slug: 'futebol7', nome: 'Futebol 7', frase: 'O palco do futebol 7 é aqui.' })).toEqual({ slug: 'futebol7', nome: 'Futebol Society', frase: 'O palco do futebol society é aqui.' });
+    expect(modalidadeAtual({ slug: 'futebol7', nome: 'Futebol 7', frase: 'O palco do futebol 7 é aqui.' })).toEqual({ slug: 'futebol7', nome: 'Society', frase: 'O palco do society é aqui.' });
     expect(modalidadeAtual({ slug: 'volei', nome: 'Vôlei', frase: 'Frase da coordenação.' }).frase).toBe('Frase da coordenação.');
   });
 

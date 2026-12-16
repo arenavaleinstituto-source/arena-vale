@@ -73,7 +73,7 @@ describe('CoordCampeonatos', () => {
     render(<CoordCampeonatos />);
     await userEvent.setup().click(await screen.findByRole('button', { name: '+ Novo campeonato' }));
     const select = await screen.findByLabelText('Modalidade');
-    expect(Array.from((select as HTMLSelectElement).options).map((o) => o.textContent)).toEqual(['Escolha', 'Futsal', 'Futebol Society', 'Basquete', 'Vôlei']);
+    expect(Array.from((select as HTMLSelectElement).options).map((o) => o.textContent)).toEqual(['Escolha', 'Futsal', 'Society', 'Basquete', 'Vôlei']);
   });
 
   it('nome vazio não cria', async () => {

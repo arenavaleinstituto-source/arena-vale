@@ -10,12 +10,12 @@ describe('CircuitoModalidades', () => {
   });
   afterEach(() => vi.restoreAllMocks());
 
-  it('lista as 11 modalidades da arte: com Futsal e Futebol Society, sem Surfe, Ginástica e Skate', () => {
+  it('lista as 11 modalidades da arte: com Futsal e Society, sem Surfe, Ginástica e Skate', () => {
     render(<CircuitoModalidades />);
     const lista = screen.getByRole('list', { name: 'Esportes no Arena Vale' });
     const nomes = within(lista).getAllByRole('listitem').map((li) => li.querySelector('.circuito-rotulo')?.textContent);
     expect(nomes).toHaveLength(11);
-    expect(nomes).toEqual(expect.arrayContaining(['Futsal', 'Futebol Society', 'Vôlei de praia', 'Futebol']));
+    expect(nomes).toEqual(expect.arrayContaining(['Futsal', 'Society', 'Vôlei de praia', 'Futebol']));
     expect(nomes).not.toContain('Surfe');
     expect(nomes).not.toContain('Ginástica');
     expect(nomes).not.toContain('Skate');

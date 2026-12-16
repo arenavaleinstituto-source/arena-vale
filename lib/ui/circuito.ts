@@ -25,7 +25,7 @@ export const ARTE_MODALIDADES: readonly ModalidadeArte[] = [
   { nome: 'Judô', icone: 'judo' },
   { nome: 'Vôlei', icone: 'volei' },
   { nome: 'Handebol', icone: 'handebol' },
-  { nome: 'Futebol Society', icone: 'society' },
+  { nome: 'Society', icone: 'society' },
   { nome: 'Vôlei de praia', icone: 'voleiPraia' },
   { nome: 'Tênis', icone: 'tenis' },
 ];
