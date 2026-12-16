@@ -140,12 +140,12 @@ export function montarFileiras(ns: NoticiaMidia[], aba: Aba): { titulo: string; 
 }
 
 /**
- * Notícia do cartão flutuante do banner da página inicial: a mais recente marcada
- * "Publicar na tela inicial" (campo `destaque`), de qualquer aba; sem nenhuma marcada,
- * a mais recente das Notícias do Vale com foto (ou a mais recente, mesmo sem foto).
+ * Notícias da fileira no pé do banner da página inicial: as mais novas, do Vale e do mundo juntas.
+ * A mais recente marcada "Publicar na tela inicial" (campo `destaque`) vem sempre primeiro.
  */
-export function noticiaDaTelaInicial(arena: NoticiaMidia[], mundo: NoticiaMidia[] = []): NoticiaMidia | null {
+export function noticiasDaTelaInicial(arena: NoticiaMidia[], mundo: NoticiaMidia[] = [], quantas = 4): NoticiaMidia[] {
   const quando = (n: NoticiaMidia) => Date.parse(n.publicado_em ?? n.created_at) || 0;
-  const marcadas = [...arena, ...mundo].filter((n) => n.destaque).sort((a, b) => quando(b) - quando(a));
-  return marcadas[0] ?? arena.find((n) => n.imagem_url) ?? arena[0] ?? null;
+  const todas = [...arena, ...mundo].sort((a, b) => quando(b) - quando(a));
+  const marcada = todas.find((n) => n.destaque);
+  return (marcada ? [marcada, ...todas.filter((n) => n !== marcada)] : todas).slice(0, quantas);
 }

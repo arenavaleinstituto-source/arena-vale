@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ehNova, faltasParaPublicar, mapearNoticiaMidia, modoReproducao, montarFileiras, noticiaDaTelaInicial, type NoticiaMidia } from './noticias';
+import { ehNova, faltasParaPublicar, mapearNoticiaMidia, modoReproducao, montarFileiras, noticiasDaTelaInicial, type NoticiaMidia } from './noticias';
 import { faltasVideoExterno } from './videos-externos';
 
 function n(p: Partial<NoticiaMidia> = {}): NoticiaMidia {
@@ -88,19 +88,20 @@ describe('faltasVideoExterno', () => {
   });
 });
 
-describe('noticiaDaTelaInicial', () => {
-  it('a marcada "Publicar na tela inicial" mais recente vence, de qualquer aba', () => {
-    const velha = n({ titulo: 'Velha marcada', destaque: true, publicado_em: '2026-11-01T00:00:00Z' });
-    const nova = n({ titulo: 'Mundo marcada', aba: 'mundo', destaque: true, publicado_em: '2026-11-10T00:00:00Z' });
-    const comum = n({ titulo: 'Comum', publicado_em: '2026-11-15T00:00:00Z' });
-    expect(noticiaDaTelaInicial([comum, velha], [nova])?.titulo).toBe('Mundo marcada');
+describe('noticiasDaTelaInicial', () => {
+  const vale = n({ titulo: 'Vale', publicado_em: '2026-11-12T00:00:00Z' });
+  const mundo = n({ titulo: 'Mundo', aba: 'mundo', publicado_em: '2026-11-15T00:00:00Z' });
+  const antiga = n({ titulo: 'Antiga', publicado_em: '2026-11-01T00:00:00Z' });
+
+  it('as mais novas primeiro, misturando Vale e mundo, até o limite', () => {
+    expect(noticiasDaTelaInicial([vale, antiga], [mundo]).map((x) => x.titulo)).toEqual(['Mundo', 'Vale', 'Antiga']);
+    expect(noticiasDaTelaInicial([vale, antiga], [mundo], 2).map((x) => x.titulo)).toEqual(['Mundo', 'Vale']);
+    expect(noticiasDaTelaInicial([], [])).toEqual([]);
   });
 
-  it('sem marcada: a mais recente do Vale com foto, senão a mais recente', () => {
-    const semFoto = n({ titulo: 'Sem foto', imagem_url: null });
-    const comFoto = n({ titulo: 'Com foto' });
-    expect(noticiaDaTelaInicial([semFoto, comFoto])?.titulo).toBe('Com foto');
-    expect(noticiaDaTelaInicial([semFoto])?.titulo).toBe('Sem foto');
-    expect(noticiaDaTelaInicial([], [])).toBeNull();
+  it('a marcada "Publicar na tela inicial" mais recente vem na frente, sem repetir', () => {
+    const marcadaVelha = n({ titulo: 'Marcada velha', destaque: true, publicado_em: '2026-11-02T00:00:00Z' });
+    const marcada = n({ titulo: 'Marcada', destaque: true, publicado_em: '2026-11-10T00:00:00Z' });
+    expect(noticiasDaTelaInicial([vale, marcadaVelha, marcada], [mundo]).map((x) => x.titulo)).toEqual(['Marcada', 'Mundo', 'Vale', 'Marcada velha']);
   });
 });

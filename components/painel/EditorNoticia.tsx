@@ -261,7 +261,7 @@ export function EditorNoticia({ noticia, modo, diasVideo = 30, onSalvo, onFechar
             <input type="checkbox" checked={f.destaque} onChange={(e) => muda('destaque', e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-[#e50914]" />
             <span className="grid gap-0.5">
               Publicar na tela inicial
-              <small className="text-xs text-av-cinza">Vai para o cartão do banner da página inicial e para o destaque da página Notícias. Se houver mais de uma marcada, vale a mais recente.</small>
+              <small className="text-xs text-av-cinza">Aparece em primeiro na fileira de notícias do banner da página inicial e no destaque da página Notícias. Se houver mais de uma marcada, vale a mais recente.</small>
             </span>
           </label>
         </div>

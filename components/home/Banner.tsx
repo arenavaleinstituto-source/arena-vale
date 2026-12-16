@@ -2,7 +2,7 @@ import Link from 'next/link';
 import type { CSSProperties } from 'react';
 import type { ItemAgenda } from '@/lib/midia/agenda';
 
-/** O mínimo de uma notícia que o cartão flutuante do banner precisa. */
+/** O mínimo de uma notícia que a fileira do banner precisa. */
 type NoticiaBanner = { id: string; titulo: string; imagem_url: string | null; aba?: 'arena' | 'mundo' };
 
 type Props = {
@@ -10,7 +10,8 @@ type Props = {
   whatsapp: string;
   /** Próximo jogo da agenda, com ou sem transmissão; sem jogo marcado, o cartão não aparece. */
   proximo?: ItemAgenda | null;
-  noticia?: NoticiaBanner | null;
+  /** As mais novas, em fileira no pé do banner; sem nenhuma, a fileira não aparece. */
+  noticias?: NoticiaBanner[];
 };
 
 /** "Qua 19/11 · 19:00" no horário de Brasília. */
@@ -27,11 +28,11 @@ function quando(iso: string): string {
 
 /**
  * Banner da página inicial: texto e botões centralizados na metade esquerda; à direita, um "palco" em camadas —
- * a foto de capa num quadro em perspectiva, a logo e cartões de vidro flutuando à frente
- * (próximo jogo e última notícia). As camadas se movem com a rolagem e o mouse
+ * a foto de capa num quadro em perspectiva, a logo e o cartão do próximo jogo flutuando à frente.
+ * No pé, uma fileira de cartões de vidro com as notícias mais novas. As camadas se movem com a rolagem e o mouse
  * (ver EfeitosDaPagina); sem JavaScript ou com movimento reduzido, tudo fica parado.
  */
-export function Banner({ capaUrl, whatsapp, proximo = null, noticia = null }: Props) {
+export function Banner({ capaUrl, whatsapp, proximo = null, noticias = [] }: Props) {
   const estilo = { '--capa-img': `url("${capaUrl.replace(/"/g, '%22')}")` } as CSSProperties;
   const zap = `https://wa.me/${whatsapp}?text=${encodeURIComponent('Olá! Vim pelo site da ARENA VALE.')}`;
   return (
@@ -81,21 +82,25 @@ export function Banner({ capaUrl, whatsapp, proximo = null, noticia = null }: Pr
               <small>{[proximo.modalidade, quando(proximo.dataHora)].filter(Boolean).join(' · ')}</small>
             </Link>
           )}
-
-          {noticia && (
-            <Link href={`/noticias/${noticia.id}`} className="cartao-vidro palco-noticia camada" style={{ '--prof': 2.8 } as CSSProperties}>
-              {noticia.imagem_url && (
-                // eslint-disable-next-line @next/next/no-img-element -- capa da notícia (Supabase)
-                <img src={noticia.imagem_url} alt="" loading="lazy" />
-              )}
-              <span>
-                <span className="rotulo-vidro">{noticia.aba === 'mundo' ? 'Esporte Mundial' : 'Notícias do Vale'}</span>
-                <b>{noticia.titulo}</b>
-              </span>
-            </Link>
-          )}
         </div>
       </div>
+
+      {noticias.length > 0 && (
+        <nav className="hero-noticias" aria-label="Últimas notícias">
+          {noticias.map((n) => (
+            <Link key={n.id} href={`/noticias/${n.id}`} className="cartao-vidro hero-noticia">
+              {n.imagem_url && (
+                // eslint-disable-next-line @next/next/no-img-element -- capa da notícia (Supabase)
+                <img src={n.imagem_url} alt="" loading="lazy" />
+              )}
+              <span>
+                <span className="rotulo-vidro">{n.aba === 'mundo' ? 'Esporte Mundial' : 'Notícias do Vale'}</span>
+                <b>{n.titulo}</b>
+              </span>
+            </Link>
+          ))}
+        </nav>
+      )}
     </section>
   );
 }

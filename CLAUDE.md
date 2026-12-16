@@ -84,7 +84,7 @@ app/
 - `/coordenador` renders `components/coord-shell.tsx`; tabs are declared in `components/painel/abas.ts` and the open tab lives in the URL (`?aba=noticias`, `?aba=jogos`, …). Old `/painel/*` and `/coordenador/<x>` routes just redirect to a tab.
 - Editable site settings (WhatsApp, Instagram, YouTube channel/handle, banner cover, manual "ao vivo") are the single row `site_config` id `'main'`, read via `lerConfigSite()`; edited in the Configurações / Ao Vivo tabs.
 - `app/page.tsx` (`revalidate = 60`) fetches every home section in one `Promise.all`, each wrapped in `seguro(promise, vazio)` so one failing source never breaks the page. Panel edits therefore show up on the site within ~1 min.
-- Banner news card = most recent published news with `noticias.destaque = true` (labelled **"Publicar na tela inicial"** in the editor), else the latest Notícias do Vale with a photo — `noticiaDaTelaInicial()` in `lib/midia/noticias.ts`.
+- Banner news row (foot of the home hero) = the 4 newest published news, Vale and mundo mixed; the most recent one with `noticias.destaque = true` (labelled **"Publicar na tela inicial"** in the editor) always comes first — `noticiasDaTelaInicial()` in `lib/midia/noticias.ts`.
 - Staff-only API routes check `supabase.auth.getUser()` then `supabase.rpc('is_staff')` before using `createAdminClient()` (see `app/api/cortes`, `app/api/atletas/por-cpf`).
 
 ### Agenda and broadcasts

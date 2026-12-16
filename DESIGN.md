@@ -217,7 +217,7 @@ input:focus {
 - **Ordem do desfoque**: escreva sempre `-webkit-backdrop-filter` ANTES de `backdrop-filter`. Na ordem inversa, o compilador de CSS do Next guarda só a versão `-webkit-` e o Chrome fica sem o desfoque.
 - **Botões**: `.av-btn.forte` (gradiente vermelho com brilho que varre no hover), `.av-btn.leve` e `.av-btn.vidro` (vidro com borda clara).
 - **Seções**: `.chapeu-secao` (rótulo vermelho com traço) e `.cab-esq` (título à esquerda). Algumas faixas da home (notícias, vídeos, fotos, atletas, patrocinadores) têm título à esquerda no computador, para variar o ritmo.
-- **Banner da home** (`components/home/Banner.tsx`): texto e botões à esquerda; à direita o `.palco` em camadas (foto de capa em perspectiva, logo, cartões de próximo jogo e última notícia). Cada `.camada` tem `--prof` (profundidade) e se move com a rolagem (`--rolar`) e com o mouse (`--mx`, `--my`).
+- **Banner da home** (`components/home/Banner.tsx`): texto e botões centralizados na metade esquerda; à direita o `.palco` em camadas (foto de capa em perspectiva, logo e cartão do próximo jogo); no pé, `.hero-noticias`, a fileira com as 4 notícias mais novas (desliza no celular). Cada `.camada` tem `--prof` (profundidade) e se move com a rolagem (`--rolar`) e com o mouse (`--mx`, `--my`).
 - **Revelar ao rolar**: `components/EfeitosDaPagina.tsx` marca os blocos das faixas com `.revela` e adiciona `.visivel` quando entram na tela. Só funciona com a classe `.anima` no `<html>`, que o próprio componente coloca: sem JavaScript ou com movimento reduzido, nada fica escondido.
 - O topo das páginas (`.hero-premium`, `.topo-pagina`) sobe para baixo do cabeçalho de vidro (`margin-top: calc(-1 * var(--altura-topo))`) quando é o primeiro filho do `<main>`.
 

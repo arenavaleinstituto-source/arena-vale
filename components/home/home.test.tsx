@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
 import { Banner } from './Banner';
 import { AoVivo } from './AoVivo';
@@ -57,15 +57,20 @@ describe('Banner', () => {
     expect(container.querySelector('.palco-foto img')?.getAttribute('src')).toBe('https://x.supabase.co/capa.jpg');
   });
 
-  it('cartões flutuantes: próximo jogo (mesmo sem transmissão) e última notícia', () => {
-    const noticia = { id: 'n1', titulo: 'Final do Regional', imagem_url: 'https://x/n1.jpg' };
-    render(<Banner capaUrl="/fundo-arena.jpg" whatsapp="5547988444404" proximo={{ ...JOGO, transmissao: false }} noticia={noticia} />);
+  it('cartão do próximo jogo (mesmo sem transmissão) e fileira das últimas notícias', () => {
+    const noticias = [
+      { id: 'n1', titulo: 'Final do Regional', imagem_url: 'https://x/n1.jpg' },
+      { id: 'n2', titulo: 'Rodada da NBA', imagem_url: null, aba: 'mundo' as const },
+    ];
+    render(<Banner capaUrl="/fundo-arena.jpg" whatsapp="5547988444404" proximo={{ ...JOGO, transmissao: false }} noticias={noticias} />);
     expect(screen.getByRole('link', { name: /Próximo jogo.*Água Verde × Vila Nova/ })).toHaveAttribute('href', '/agenda');
-    expect(screen.getByRole('link', { name: /Final do Regional/ })).toHaveAttribute('href', '/noticias/n1');
+    const links = within(screen.getByRole('navigation', { name: 'Últimas notícias' })).getAllByRole('link');
+    expect(links.map((a) => a.getAttribute('href'))).toEqual(['/noticias/n1', '/noticias/n2']);
+    expect(links.map((a) => a.textContent)).toEqual(['Notícias do ValeFinal do Regional', 'Esporte MundialRodada da NBA']);
   });
 
-  it('sem jogo nem notícia, os cartões flutuantes não aparecem', () => {
-    const { container } = render(<Banner capaUrl="/fundo-arena.jpg" whatsapp="5547988444404" proximo={null} noticia={null} />);
+  it('sem jogo nem notícia, os cartões do banner não aparecem', () => {
+    const { container } = render(<Banner capaUrl="/fundo-arena.jpg" whatsapp="5547988444404" proximo={null} noticias={[]} />);
     expect(container.querySelector('.cartao-vidro')).toBeNull();
   });
 });

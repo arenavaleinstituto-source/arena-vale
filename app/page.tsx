@@ -16,7 +16,7 @@ import { QuemSomos } from '@/components/home/QuemSomos';
 import { Contato } from '@/components/home/Contato';
 import { AgoraNaArena, EsporteMundial } from '@/components/home/NoticiasHome';
 import { buscarNoticiasPublicadas } from '@/lib/midia/noticias-busca';
-import { noticiaDaTelaInicial } from '@/lib/midia/noticias';
+import { noticiasDaTelaInicial } from '@/lib/midia/noticias';
 import { buscarPatrocinadores } from '@/lib/midia/patrocinadores';
 import { lerConfigSite, linkAssistirAoVivo } from '@/lib/midia/config';
 import { buscarCortesYT, buscarVideosYT, embedAoVivo, estaAoVivo } from '@/lib/midia/youtube';
@@ -63,12 +63,11 @@ export default async function Home() {
   const { lista: [proximoJogo = null], proxima } = resumoAgenda(agenda, 1);
   // Fotos reais da Arena para os cartões do "O que fazemos": capas dos álbuns mais novos.
   const fotosServicos = albunsHome.map((a) => a.capaUrl).filter((u): u is string => Boolean(u)).slice(0, 4);
-  const noticiaBanner = noticiaDaTelaInicial(arena, mundo);
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://www.arenavale.com.br';
 
   return (
     <main id="topo" className="w-full overflow-x-clip bg-av-preto text-av-branco">
-      <Banner capaUrl={config.capaUrl} whatsapp={config.whatsapp} proximo={proximoJogo} noticia={noticiaBanner} />
+      <Banner capaUrl={config.capaUrl} whatsapp={config.whatsapp} proximo={proximoJogo} noticias={noticiasDaTelaInicial(arena, mundo)} />
       {/* Sem equipe de transmissão no momento: o player só aparece aqui quando há live no ar. */}
       {aoVivo && <AoVivo aoVivo embed={embedAoVivo(config.youtubeChannelId)} linkAssistir={linkAssistirAoVivo(config)} proxima={proxima} />}
       <QuemSomos fotos={fotosServicos} />
