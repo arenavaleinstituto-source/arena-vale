@@ -26,7 +26,7 @@ function quando(iso: string): string {
 }
 
 /**
- * Banner da página inicial: texto e botões à esquerda; à direita, um "palco" em camadas —
+ * Banner da página inicial: texto e botões centralizados na metade esquerda; à direita, um "palco" em camadas —
  * a foto de capa num quadro em perspectiva, a logo e cartões de vidro flutuando à frente
  * (próximo jogo e última notícia). As camadas se movem com a rolagem e o mouse
  * (ver EfeitosDaPagina); sem JavaScript ou com movimento reduzido, tudo fica parado.
