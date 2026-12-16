@@ -4,7 +4,7 @@ import { TopoPagina } from '@/components/midia/TopoPagina';
 import { Faixa } from '@/components/midia/Faixa';
 import { ListaAgenda } from '@/components/home/AgendaArena';
 import { CartaoCampeonato } from '@/components/campeonatos/CartaoCampeonato';
-import { MODALIDADES_SITE, modalidadePorSlug } from '@/lib/midia/modalidades';
+import { MODALIDADES_SITE, enderecoDaModalidade, modalidadePorSlug } from '@/lib/midia/modalidades';
 import { buscarModalidades } from '@/lib/midia/modalidades-busca';
 import { buscarAgenda } from '@/lib/midia/agenda';
 import { buscarCampeonatosDaModalidade, filtrarPorModalidade } from '@/lib/midia/campeonatos';
@@ -18,7 +18,7 @@ export const revalidate = 60;
 export const dynamicParams = true;
 
 export function generateStaticParams() {
-  return MODALIDADES_SITE.map((m) => ({ slug: m.slug }));
+  return MODALIDADES_SITE.map((m) => ({ slug: enderecoDaModalidade(m.slug) }));
 }
 
 type Params = { params: Promise<{ slug: string }> };

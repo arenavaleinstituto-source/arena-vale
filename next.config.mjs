@@ -52,6 +52,7 @@ const nextConfig = {
   async redirects() {
     return [
       { source: '/tv', destination: '/ao-vivo', permanent: true },
+      { source: '/modalidades/futebol7', destination: '/modalidades/society', permanent: true },
       { source: '/atletas', destination: '/atletasdestaques', permanent: true },
       { source: '/painel/noticias', destination: '/coordenador?aba=noticias', permanent: true },
       { source: '/painel/tv', destination: '/coordenador?aba=aovivo', permanent: true },

@@ -15,7 +15,7 @@ export const MODALIDADES_SITE: Modalidade[] = [
 /**
  * "Futebol 7" e "Society" são o mesmo esporte; no site o nome é só "Society".
  * Registros antigos do banco ainda dizem "Futebol 7": a troca acontece na leitura.
- * O identificador (slug) continua `futebol7`, para não quebrar links nem campeonatos.
+ * O identificador (slug) no banco continua `futebol7`; o endereço público é `/modalidades/society`.
  */
 export function nomeAtual(nome: string): string {
   return /^(futebol( de)? ?7( society)?|(futebol )?society)$/i.test(nome.trim()) ? 'Society' : nome;
@@ -27,8 +27,14 @@ export function modalidadeAtual(m: { slug: string; nome: string; frase?: string 
   return { slug: m.slug, nome, frase: nome === m.nome && m.frase ? m.frase : fraseDaModalidade(nome) };
 }
 
+/** Trecho do endereço público da modalidade: `futebol7` aparece como `society`. */
+export function enderecoDaModalidade(slug: string): string {
+  return slug === 'futebol7' ? 'society' : slug;
+}
+
+/** Acha a modalidade pelo identificador ou pelo endereço público. */
 export function modalidadePorSlug(slug: string, lista: Modalidade[] = MODALIDADES_SITE): Modalidade | null {
-  return lista.find((m) => m.slug === slug) ?? null;
+  return lista.find((m) => enderecoDaModalidade(m.slug) === enderecoDaModalidade(slug)) ?? null;
 }
 
 /** "Beach Tennis" → "beach-tennis" (minúsculas, sem acento, hífen no lugar de espaço). */

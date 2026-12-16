@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import type { Modalidade } from '@/lib/midia/modalidades';
+import { enderecoDaModalidade, type Modalidade } from '@/lib/midia/modalidades';
 import { buscarModalidades } from '@/lib/midia/modalidades-busca';
 import { CircuitoModalidades } from './CircuitoModalidades';
 
@@ -8,7 +8,7 @@ export function CartoesModalidades({ lista }: { lista: Modalidade[] }) {
   return (
     <div className="mods">
       {lista.map((m) => (
-        <Link key={m.slug} href={`/modalidades/${m.slug}`} className="mod-c">
+        <Link key={m.slug} href={`/modalidades/${enderecoDaModalidade(m.slug)}`} className="mod-c">
           <h3>{m.nome}</h3>
           <span>{m.frase}</span>
         </Link>

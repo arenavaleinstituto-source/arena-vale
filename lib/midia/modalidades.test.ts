@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fraseDaModalidade, modalidadeAtual, MODALIDADES_SITE, nomeAtual, slugDoNome } from './modalidades';
+import { enderecoDaModalidade, fraseDaModalidade, modalidadeAtual, modalidadePorSlug, MODALIDADES_SITE, nomeAtual, slugDoNome } from './modalidades';
 import { slugDaModalidade } from './campeonatos';
 
 describe('modalidades', () => {
@@ -18,7 +18,11 @@ describe('modalidades', () => {
     expect(MODALIDADES_SITE.map((m) => m.slug)).toEqual(['futsal', 'futebol7', 'basquete', 'volei']);
   });
 
-  it('"Futebol 7" e "Society" aparecem só como "Society"; o endereço não muda', () => {
+  it('"Futebol 7" e "Society" aparecem só como "Society"; o endereço é /modalidades/society', () => {
+    expect(['futebol7', 'futsal'].map(enderecoDaModalidade)).toEqual(['society', 'futsal']);
+    expect(modalidadePorSlug('society')?.slug).toBe('futebol7');
+    expect(modalidadePorSlug('futebol7')?.slug).toBe('futebol7');
+    expect(modalidadePorSlug('nao-existe')).toBeNull();
     expect(['Futebol 7', 'futebol7', 'Futebol de 7', 'FUTEBOL 7 SOCIETY', 'Society', 'Futebol Society'].map(nomeAtual)).toEqual(Array(6).fill('Society'));
     expect(['Futebol', 'Futsal', 'futsal'].map(nomeAtual)).toEqual(['Futebol', 'Futsal', 'futsal']);
     expect(modalidadeAtual({ slug: 'futebol7', nome: 'Futebol 7', frase: 'O palco do futebol 7 é aqui.' })).toEqual({ slug: 'futebol7', nome: 'Society', frase: 'O palco do society é aqui.' });

@@ -166,7 +166,7 @@ describe('Modalidades', () => {
   it('um cartão por modalidade cadastrada, inclusive as novas', async () => {
     render(await Modalidades());
     const hrefs = screen.getAllByRole('link').map((a) => a.getAttribute('href'));
-    expect(hrefs).toEqual(['/modalidades/futsal', '/modalidades/futebol7', '/modalidades/basquete', '/modalidades/volei', '/modalidades/beach-tennis']);
+    expect(hrefs).toEqual(['/modalidades/futsal', '/modalidades/society', '/modalidades/basquete', '/modalidades/volei', '/modalidades/beach-tennis']);
     expect(screen.getByText('O palco do beach tennis é aqui.')).toBeInTheDocument();
   });
 });

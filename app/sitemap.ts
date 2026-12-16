@@ -29,7 +29,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: '/galeria', changeFrequency: 'weekly', priority: 0.7 },
     { path: '/modalidades', changeFrequency: 'weekly', priority: 0.7 },
     { path: '/modalidades/futsal', changeFrequency: 'weekly', priority: 0.6 },
-    { path: '/modalidades/futebol7', changeFrequency: 'weekly', priority: 0.6 },
+    { path: '/modalidades/society', changeFrequency: 'weekly', priority: 0.6 },
     { path: '/modalidades/basquete', changeFrequency: 'weekly', priority: 0.6 },
     { path: '/modalidades/volei', changeFrequency: 'weekly', priority: 0.6 },
     { path: '/sobre', changeFrequency: 'monthly', priority: 0.6 },
