@@ -62,7 +62,7 @@ export function Cartaz({ href, titulo, imagem, selo, chapeu, novo, video, extern
         </span>
       )}
       <span className="t">
-        {titulo}
+        <span className="tt">{titulo}</span>
         {chapeu && <span className="c">{chapeu}</span>}
       </span>
     </>

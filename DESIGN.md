@@ -125,7 +125,8 @@ Tailwind equivalentes: `btn-primary`, `btn-outline`, `btn-ghost`, `btn-forte`, `
 
 - Aspect ratio 2:3
 - Overlay gradient do fundo (preto 92% embaixo → transparente)
-- Título (`font-display bold uppercase`) posicionado absolute no canto inferior esquerdo
+- Título (`font-display bold uppercase`) posicionado absolute no canto inferior esquerdo: 15px (14px até 760px), no máximo 6 linhas (`.tt`) para a foto sempre aparecer
+- Até 960px o cartaz do trilho tem `clamp(176px, 54vw, 210px)` de largura
 - Badge de categoria (`background: var(--vermelho)`) no canto superior esquerdo
 - Hover: `scale(1.04)` com `transition: .2s`
 - Cortes (Shorts): aspect ratio 9:16, `border-radius: 18px`
