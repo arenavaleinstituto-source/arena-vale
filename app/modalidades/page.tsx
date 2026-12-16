@@ -21,7 +21,7 @@ export default async function ModalidadesPage() {
       <TopoPagina chapeu="Esportes" titulo="Modalidades" subtitulo="Campeonatos, agenda e notícias de cada esporte." />
       <section className="faixa">
         <div className="dentro">
-          <CircuitoModalidades />
+          <CircuitoModalidades modalidades={lista} />
           <CartoesModalidades lista={lista} />
         </div>
       </section>

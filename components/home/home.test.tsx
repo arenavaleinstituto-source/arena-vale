@@ -169,8 +169,8 @@ describe('UltimosVideos', () => {
 
 describe('Modalidades', () => {
   it('um cartão por modalidade cadastrada, inclusive as novas', async () => {
-    render(await Modalidades());
-    const hrefs = screen.getAllByRole('link').map((a) => a.getAttribute('href'));
+    const { container } = render(await Modalidades());
+    const hrefs = Array.from(container.querySelectorAll('.mods a')).map((a) => a.getAttribute('href'));
     expect(hrefs).toEqual(['/modalidades/futsal', '/modalidades/society', '/modalidades/basquete', '/modalidades/volei', '/modalidades/beach-tennis']);
     expect(screen.getByText('O palco do beach tennis é aqui.')).toBeInTheDocument();
   });

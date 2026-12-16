@@ -28,7 +28,7 @@ export async function Modalidades() {
             <p>Campeonatos, agenda e notícias de cada esporte.</p>
           </div>
         </div>
-        <CircuitoModalidades />
+        <CircuitoModalidades modalidades={lista} />
         <CartoesModalidades lista={lista} />
       </div>
     </section>

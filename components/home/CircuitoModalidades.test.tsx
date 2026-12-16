@@ -30,6 +30,23 @@ describe('CircuitoModalidades', () => {
     }
   });
 
+  it('o selo com cartão vira atalho para a página da modalidade; os outros não são clicáveis', () => {
+    render(
+      <CircuitoModalidades
+        modalidades={[
+          { slug: 'futebol7', nome: 'Society', frase: '' },
+          { slug: 'volei', nome: 'Vôlei', frase: '' },
+          { slug: 'xadrez', nome: 'Xadrez', frase: '' },
+        ]}
+      />,
+    );
+    expect(screen.getAllByRole('link')).toHaveLength(2);
+    expect(screen.getByRole('link', { name: 'Society' })).toHaveAttribute('href', '/modalidades/society');
+    expect(screen.getByRole('link', { name: 'Vôlei' })).toHaveAttribute('href', '/modalidades/volei');
+    expect(screen.queryByRole('link', { name: 'Vôlei de praia' })).toBeNull();
+    expect(screen.getByText('Boxe')).toBeInTheDocument();
+  });
+
   it('mostra a logo e a frase da marca', () => {
     render(<CircuitoModalidades />);
     expect(screen.getByAltText('Arena Vale')).toHaveAttribute('src', '/modalidades/logo-arena.png');

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { enderecoDaModalidade, fraseDaModalidade, modalidadeAtual, modalidadePorSlug, MODALIDADES_SITE, nomeAtual, slugDoNome } from './modalidades';
+import { atalhoDaModalidade, enderecoDaModalidade, fraseDaModalidade, modalidadeAtual, modalidadePorSlug, MODALIDADES_SITE, nomeAtual, slugDoNome } from './modalidades';
 import { slugDaModalidade } from './campeonatos';
 
 describe('modalidades', () => {
@@ -27,6 +27,14 @@ describe('modalidades', () => {
     expect(['Futebol', 'Futsal', 'futsal'].map(nomeAtual)).toEqual(['Futebol', 'Futsal', 'futsal']);
     expect(modalidadeAtual({ slug: 'futebol7', nome: 'Futebol 7', frase: 'O palco do futebol 7 é aqui.' })).toEqual({ slug: 'futebol7', nome: 'Society', frase: 'O palco do society é aqui.' });
     expect(modalidadeAtual({ slug: 'volei', nome: 'Vôlei', frase: 'Frase da coordenação.' }).frase).toBe('Frase da coordenação.');
+  });
+
+  it('atalho pelo nome: só quando a modalidade está cadastrada, sem ligar para acento e maiúscula', () => {
+    expect(atalhoDaModalidade('Vôlei', MODALIDADES_SITE)).toBe('/modalidades/volei');
+    expect(atalhoDaModalidade('Society', MODALIDADES_SITE)).toBe('/modalidades/society');
+    expect(atalhoDaModalidade('Vôlei de praia', [{ slug: 'beach', nome: 'VOLEI DE PRAIA', frase: '' }])).toBe('/modalidades/beach');
+    expect(atalhoDaModalidade('Vôlei de praia', MODALIDADES_SITE)).toBeNull();
+    expect(atalhoDaModalidade('Futebol', MODALIDADES_SITE)).toBeNull();
   });
 
   it('a agenda reconhece modalidades novas pelo nome', () => {

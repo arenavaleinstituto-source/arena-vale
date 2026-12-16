@@ -37,6 +37,13 @@ export function modalidadePorSlug(slug: string, lista: Modalidade[] = MODALIDADE
   return lista.find((m) => enderecoDaModalidade(m.slug) === enderecoDaModalidade(slug)) ?? null;
 }
 
+/** Endereço da página da modalidade com esse nome, ou null se ela não está cadastrada. */
+export function atalhoDaModalidade(nome: string, lista: readonly Modalidade[]): string | null {
+  const alvo = slugDoNome(nomeAtual(nome));
+  const m = lista.find((x) => slugDoNome(nomeAtual(x.nome)) === alvo);
+  return m ? `/modalidades/${enderecoDaModalidade(m.slug)}` : null;
+}
+
 /** "Beach Tennis" → "beach-tennis" (minúsculas, sem acento, hífen no lugar de espaço). */
 export function slugDoNome(nome: string): string {
   return nome

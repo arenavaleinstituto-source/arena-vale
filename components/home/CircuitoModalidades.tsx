@@ -1,6 +1,8 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useRef, type CSSProperties } from 'react';
+import { atalhoDaModalidade, type Modalidade } from '@/lib/midia/modalidades';
 import { ARTE_MODALIDADES, POSICOES_SELOS, gerarCircuito, trechoDaTrilha, type Circuito, type NomeLayout, type Trilha } from '@/lib/ui/circuito';
 import { ICONES, type Acento, type Traco } from '@/lib/ui/icones-modalidades';
 
@@ -167,8 +169,9 @@ function desenharPulso(g: CanvasRenderingContext2D, p: Pulso) {
  * pulsos de energia correm pelas trilhas azuis até cada bandeirinha.
  * O fundo é desenhado uma vez; só os pulsos são redesenhados a cada quadro,
  * e só enquanto a arte está na tela. Com "reduzir movimento", fica parada.
+ * Os selos das `modalidades` cadastradas são atalhos para a página de cada uma.
  */
-export function CircuitoModalidades() {
+export function CircuitoModalidades({ modalidades = [] }: { modalidades?: readonly Modalidade[] }) {
   const raizRef = useRef<HTMLDivElement>(null);
   const fundoRef = useRef<HTMLCanvasElement>(null);
   const energiaRef = useRef<HTMLCanvasElement>(null);
@@ -373,33 +376,41 @@ export function CircuitoModalidades() {
       </div>
 
       <ul className="circuito-selos" aria-label="Esportes no Arena Vale">
-        {ARTE_MODALIDADES.map((m, i) => (
-          <li
-            key={m.nome}
-            className="circuito-selo"
-            style={{ '--xl': POSICOES_SELOS.largo[i][0], '--yl': POSICOES_SELOS.largo[i][1], '--xa': POSICOES_SELOS.alto[i][0], '--ya': POSICOES_SELOS.alto[i][1] } as CSSProperties}
-          >
-            <svg className="circuito-hex" viewBox="0 0 184 204" aria-hidden="true" focusable="false">
-              <polygon points={hexagono(96)} fill="none" stroke="url(#circuito-borda)" strokeWidth="5" strokeLinejoin="round" filter="url(#circuito-brilho)" />
-              <polygon points={hexagono(86)} fill="url(#circuito-miolo)" stroke="rgba(255,255,255,.18)" strokeWidth="1.5" strokeLinejoin="round" />
-              <polygon points={hexagono(78)} fill="none" stroke="rgba(255,255,255,.07)" strokeWidth="1" strokeLinejoin="round" />
-              <path d="M48 76 Q92 46 136 76" fill="none" stroke="rgba(255,255,255,.10)" strokeWidth="9" strokeLinecap="round" />
-            </svg>
-            <svg className="circuito-icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-              {(ICONES[m.icone] as readonly Traco[]).map((tr, k) => (
-                <path
-                  key={k}
-                  d={tr.d}
-                  stroke={tr.acento ? COR_ACENTO[tr.acento] : 'url(#circuito-traco)'}
-                  transform={tr.transform}
-                  strokeWidth={tr.largura}
-                  fill={tr.fundo ? FUNDO_SELO : tr.cheio ? COR_ACENTO[tr.acento ?? 'vermelho'] : undefined}
-                />
-              ))}
-            </svg>
-            <span className="circuito-rotulo">{m.nome}</span>
-          </li>
-        ))}
+        {ARTE_MODALIDADES.map((m, i) => {
+          const atalho = atalhoDaModalidade(m.nome, modalidades);
+          const selo = (
+            <>
+              <svg className="circuito-hex" viewBox="0 0 184 204" aria-hidden="true" focusable="false">
+                <polygon points={hexagono(96)} fill="none" stroke="url(#circuito-borda)" strokeWidth="5" strokeLinejoin="round" filter="url(#circuito-brilho)" />
+                <polygon points={hexagono(86)} fill="url(#circuito-miolo)" stroke="rgba(255,255,255,.18)" strokeWidth="1.5" strokeLinejoin="round" />
+                <polygon points={hexagono(78)} fill="none" stroke="rgba(255,255,255,.07)" strokeWidth="1" strokeLinejoin="round" />
+                <path d="M48 76 Q92 46 136 76" fill="none" stroke="rgba(255,255,255,.10)" strokeWidth="9" strokeLinecap="round" />
+              </svg>
+              <svg className="circuito-icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                {(ICONES[m.icone] as readonly Traco[]).map((tr, k) => (
+                  <path
+                    key={k}
+                    d={tr.d}
+                    stroke={tr.acento ? COR_ACENTO[tr.acento] : 'url(#circuito-traco)'}
+                    transform={tr.transform}
+                    strokeWidth={tr.largura}
+                    fill={tr.fundo ? FUNDO_SELO : tr.cheio ? COR_ACENTO[tr.acento ?? 'vermelho'] : undefined}
+                  />
+                ))}
+              </svg>
+              <span className="circuito-rotulo">{m.nome}</span>
+            </>
+          );
+          return (
+            <li
+              key={m.nome}
+              className="circuito-selo"
+              style={{ '--xl': POSICOES_SELOS.largo[i][0], '--yl': POSICOES_SELOS.largo[i][1], '--xa': POSICOES_SELOS.alto[i][0], '--ya': POSICOES_SELOS.alto[i][1] } as CSSProperties}
+            >
+              {atalho ? <Link href={atalho} className="circuito-atalho">{selo}</Link> : selo}
+            </li>
+          );
+        })}
       </ul>
     </div>
   );
