@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { createPublicClient } from '@/lib/supabase/server';
 import { diaBrasilia } from './jogo-rotulo';
+import { nomeAtual } from './modalidades';
 
 export { rotuloJogo } from './jogo-rotulo';
 
@@ -85,7 +86,7 @@ export function deJogos(row: LinhaJogo): ItemAgenda {
   return {
     id: row.id,
     origem: 'jogos',
-    modalidade: row.campeonato?.modalidade ?? null,
+    modalidade: row.campeonato?.modalidade ? nomeAtual(row.campeonato.modalidade) : null,
     fase: row.fase ?? null,
     casa: row.casa?.nome ?? 'A definir',
     fora: row.fora?.nome ?? 'A definir',
@@ -104,7 +105,7 @@ export function deAgendaJogos(row: LinhaAgendaJogos): ItemAgenda {
   return {
     id: row.id,
     origem: 'agenda',
-    modalidade: row.modalidade ?? null,
+    modalidade: row.modalidade ? nomeAtual(row.modalidade) : null,
     fase: row.fase ?? null,
     casa: row.equipe_casa,
     fora: row.equipe_fora,

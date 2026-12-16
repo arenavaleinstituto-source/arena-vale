@@ -2,7 +2,7 @@
 
 Site da Arena Vale ("O palco do esporte é aqui."). Tem agenda, campeonatos, notícias, atletas destaque, súmulas digitais, TV, projeto social e os painéis da equipe.
 
-- Produção: https://arena-vale.vercel.app
+- Produção: https://www.arenavale.com.br (também responde em https://arena-vale.vercel.app)
 - Repositório: `arenavaleinstituto-source/arena-vale`
 
 ## Stack
@@ -45,7 +45,7 @@ Outras variáveis (cadastradas na Vercel; no computador, em `.env.local`):
 
 ## Banco de dados
 
-As migrações ficam em `supabase/migrations/` (`0001` a `0023`) e devem ser aplicadas em ordem. Há duas formas:
+As migrações ficam em `supabase/migrations/` (`0001` a `0025`) e devem ser aplicadas em ordem. Há duas formas:
 
 **A) Pelo terminal (Supabase CLI)**
 ```bash

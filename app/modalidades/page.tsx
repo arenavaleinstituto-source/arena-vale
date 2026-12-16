@@ -9,7 +9,7 @@ export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: 'Modalidades | ARENA VALE',
-  description: 'Futsal, Futebol 7, Basquete, Vôlei e mais: campeonatos, agenda e notícias de cada esporte.',
+  description: 'Futsal, Futebol Society, Basquete, Vôlei e mais: campeonatos, agenda e notícias de cada esporte.',
 };
 
 /** Página Modalidades (spec Fase 3, seção 8): os cartões das modalidades cadastradas. */

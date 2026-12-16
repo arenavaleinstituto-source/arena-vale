@@ -16,9 +16,14 @@ function titulo(item: ItemAgenda): string {
   return `${item.casa} x ${item.fora} | ARENA VALE`;
 }
 
+/** Só promete "ao vivo" em jogo com transmissão; nos outros, leva à agenda. */
+function pagina(item: ItemAgenda, baseUrl: string): string {
+  return `${baseUrl}${item.transmissao ? '/ao-vivo' : '/agenda'}`;
+}
+
 function descricao(item: ItemAgenda, baseUrl: string): string {
   const partes = [item.modalidade, item.fase].filter(Boolean).join(' · ');
-  return `${partes ? partes + '. ' : ''}Assista ao vivo: ${baseUrl}/ao-vivo`;
+  return `${partes ? partes + '. ' : ''}${item.transmissao ? 'Assista ao vivo' : 'Veja na agenda'}: ${pagina(item, baseUrl)}`;
 }
 
 function periodo(item: ItemAgenda): { inicio: string; fim: string } {
@@ -43,7 +48,7 @@ export function gerarIcs(item: ItemAgenda, baseUrl: string): string {
     `SUMMARY:${escapar(titulo(item))}`,
     `DESCRIPTION:${escapar(descricao(item, baseUrl))}`,
     ...(item.local ? [`LOCATION:${escapar(item.local)}`] : []),
-    `URL:${baseUrl}/ao-vivo`,
+    `URL:${pagina(item, baseUrl)}`,
     'BEGIN:VALARM',
     'TRIGGER:-PT30M',
     'ACTION:DISPLAY',

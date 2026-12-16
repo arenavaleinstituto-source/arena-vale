@@ -16,6 +16,7 @@ describe('SiteFooter', () => {
     expect(screen.getByText('CNPJ: 40.694.741/0001-34')).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /WhatsApp|Instagram|YouTube/ })).toBeNull();
     expect(screen.getByRole('link', { name: 'Sobre a ARENA VALE' })).toHaveAttribute('href', '/sobre');
+    expect(screen.getByRole('link', { name: 'Transmissões' })).toHaveAttribute('href', '/ao-vivo');
     expect(screen.getByRole('link', { name: 'Política de Privacidade' })).toHaveAttribute('href', '/privacidade');
     expect(screen.getByRole('link', { name: 'Termos de Uso' })).toHaveAttribute('href', '/termos');
     expect(screen.getByText('© 2026 ARENA VALE · Mídia Esportiva. Todos os direitos reservados.')).toBeInTheDocument();

@@ -2,17 +2,17 @@ import Link from 'next/link';
 
 /** Frentes de trabalho da ARENA VALE — os textos são os mesmos do Sobre, do Patrocínio e das seções do site. */
 const SERVICOS = [
-  { titulo: 'Transmissões ao vivo', texto: 'Narração, placar e replay: o jogo inteiro, de onde você estiver.', href: '/ao-vivo', rotulo: 'Ao vivo' },
   { titulo: 'Organização de campeonatos', texto: 'Página própria, tabela automática, agenda, súmula online e o elenco das equipes.', href: '/campeonatos', rotulo: 'Campeonatos' },
   { titulo: 'Cobertura e notícias', texto: 'Notícias, agenda e resultados apurados, com a velocidade que o esporte pede.', href: '/noticias', rotulo: 'Notícias' },
   { titulo: 'Galeria de imagens', texto: 'As melhores imagens da Arena. Baixe e compartilhe.', href: '/galeria', rotulo: 'Galeria' },
+  { titulo: 'Vídeos', texto: 'Lances, melhores momentos e bastidores dos jogos.', href: '/videos', rotulo: 'Vídeos' },
   { titulo: 'Projeto social', texto: 'O esporte como ferramenta de transformação social e de formação de jovens talentos.', href: '/projetosocial', rotulo: 'Comunidade' },
   { titulo: 'Parcerias e patrocínios', texto: 'Presença antes, durante e depois do jogo, para quem vive o esporte.', href: '/patrocinio', rotulo: 'Para marcas' },
 ];
 
 const TEMPOS = [
   { titulo: 'Antes', texto: 'Agenda, expectativa e a preparação de cada equipe.' },
-  { titulo: 'Durante', texto: 'Transmissão ao vivo, placar e os lances que decidem.' },
+  { titulo: 'Durante', texto: 'Placar, súmula e os lances que decidem.' },
   { titulo: 'Depois', texto: 'Melhores momentos, entrevistas e análise do resultado.' },
 ];
 

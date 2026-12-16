@@ -47,6 +47,12 @@ describe('BotoesJogo', () => {
     expect(sino.getAttribute('rel')).toContain('noopener');
   });
 
+  it('jogo sem transmissão não pede o sininho', () => {
+    render(<BotoesJogo item={{ ...JOGO, transmissao: false }} baseUrl={BASE} youtubeHandle="@TVArenaVale" />);
+    expect(screen.queryByRole('link', { name: /sininho/ })).toBeNull();
+    expect(screen.getByRole('button', { name: /Lembrar/ })).toBeInTheDocument();
+  });
+
   it('com álbum mostra Ver fotos; sem álbum não', () => {
     const { rerender } = render(<BotoesJogo item={JOGO} baseUrl={BASE} youtubeHandle="@TVArenaVale" />);
     expect(screen.queryByRole('link', { name: /Ver fotos/ })).toBeNull();

@@ -43,6 +43,12 @@ describe('gerarIcs', () => {
     expect(ics).toMatch(/DESCRIPTION:.*https:\/\/www\.arenavale\.com\.br\/ao-vivo/);
   });
 
+  it('jogo sem transmissão aponta para a agenda, sem prometer ao vivo', () => {
+    const semTv = gerarIcs({ ...ITEM, transmissao: false }, BASE);
+    expect(semTv).toContain(`URL:${BASE}/agenda`);
+    expect(semTv).not.toMatch(/ao.vivo/i);
+  });
+
   it('linhas separadas por CRLF', () => {
     expect(ics.split('\r\n').length).toBeGreaterThan(10);
     expect(ics.replace(/\r\n/g, '')).not.toContain('\n');

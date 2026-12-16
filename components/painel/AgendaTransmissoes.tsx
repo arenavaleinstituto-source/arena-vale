@@ -18,7 +18,7 @@ function quando(iso: string): string {
 
 /**
  * Transmissões avulsas (tabela `agenda_jogos`): jogos que a ARENA VALE transmite e que não
- * são de um campeonato cadastrado no site. Entram na agenda e no cartão "Próxima transmissão".
+ * são de um campeonato cadastrado no site. Entram na agenda e na página Transmissões.
  */
 export function AgendaTransmissoes() {
   const supabase = createClient();
@@ -98,7 +98,7 @@ export function AgendaTransmissoes() {
     <div className="panel">
       <h2 className="font-serif text-xl font-bold">📺 Transmissões avulsas</h2>
       <p className="mt-1 mb-5 text-sm text-av-cinza">
-        Jogos transmitidos que não são de um campeonato do site. Entram na agenda e no cartão &quot;Próxima transmissão&quot; da página inicial. Para
+        Jogos transmitidos que não são de um campeonato do site. Entram na agenda e na página Transmissões (link no rodapé). Para
         um jogo de campeonato, marque &quot;Terá transmissão&quot; nele, mais abaixo.
       </p>
 

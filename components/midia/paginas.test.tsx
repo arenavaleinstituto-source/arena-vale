@@ -69,7 +69,7 @@ describe('página Sobre', () => {
     const { default: Pagina } = await import('@/app/sobre/page');
     render(await Pagina());
     const texto = document.body.textContent ?? '';
-    for (const trecho of ['Dar palco ao esporte', 'O palco do esporte é aqui.', 'Ao vivo', 'Informação', 'Análise', 'Histórias', 'Comunidade']) {
+    for (const trecho of ['Dar palco ao esporte', 'O palco do esporte é aqui.', 'Campeonatos', 'Informação', 'Análise', 'Histórias', 'Comunidade']) {
       expect(texto).toContain(trecho);
     }
     expect(screen.getByRole('link', { name: /YouTube/ })).toHaveAttribute('href', 'https://www.youtube.com/@TVArenaVale');

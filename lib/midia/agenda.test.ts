@@ -100,6 +100,7 @@ describe('conversões', () => {
     expect(i.local).toBe('Arena Vale');
     expect(i.transmissao).toBe(true);
     expect(i.origem).toBe('agenda');
+    expect(i.modalidade).toBe('Futebol Society');
     expect(i.dataHora).toBe('2026-11-20T15:30:00.000Z');
   });
 });

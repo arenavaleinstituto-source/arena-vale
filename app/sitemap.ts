@@ -23,7 +23,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: '/noticias', changeFrequency: 'daily', priority: 0.95 },
     { path: '/campeonatos', changeFrequency: 'daily', priority: 0.9 },
     { path: '/atletasdestaques', changeFrequency: 'weekly', priority: 0.8 },
-    { path: '/ao-vivo', changeFrequency: 'daily', priority: 0.9 },
+    { path: '/ao-vivo', changeFrequency: 'weekly', priority: 0.4 },
     { path: '/videos', changeFrequency: 'daily', priority: 0.8 },
     { path: '/agenda', changeFrequency: 'weekly', priority: 0.8 },
     { path: '/galeria', changeFrequency: 'weekly', priority: 0.7 },

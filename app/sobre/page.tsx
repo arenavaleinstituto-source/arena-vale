@@ -6,11 +6,11 @@ import { Contato } from '@/components/home/Contato';
 
 export const metadata: Metadata = {
   title: 'Sobre | ARENA VALE',
-  description: 'A ARENA VALE é uma marca de mídia esportiva: transmissões, notícias, análises e histórias de quem vive o esporte.',
+  description: 'A ARENA VALE é uma marca de mídia esportiva: campeonatos, notícias, análises e histórias de quem vive o esporte.',
 };
 
 const PILARES = [
-  { titulo: 'Ao vivo', texto: 'Transmissões com narração, placar e replay: o jogo inteiro, de onde você estiver.' },
+  { titulo: 'Campeonatos', texto: 'Tabela, agenda, resultados e súmula de cada competição num só lugar.' },
   { titulo: 'Informação', texto: 'Notícias, agenda e resultados apurados, com a velocidade que o esporte pede.' },
   { titulo: 'Análise', texto: 'O que aconteceu, por que aconteceu e o que vem por aí, com olhar de quem entende.' },
   { titulo: 'Histórias', texto: 'Personagens, trajetórias e bastidores. O jogo não termina no placar.' },
@@ -19,7 +19,7 @@ const PILARES = [
 
 const TEMPOS = [
   { titulo: 'Antes', texto: 'Agenda, expectativa, escalações e a preparação de cada equipe.' },
-  { titulo: 'Durante', texto: 'A transmissão ao vivo, o placar e os lances que decidem o jogo.' },
+  { titulo: 'Durante', texto: 'O placar, a súmula e os lances que decidem o jogo.' },
   { titulo: 'Depois', texto: 'Melhores momentos, entrevistas, o craque do jogo e a análise do resultado.' },
 ];
 
@@ -35,7 +35,7 @@ export default async function SobrePage() {
             O palco do <em className="text-av-vermelho not-italic">esporte</em> é aqui.
           </>
         }
-        subtitulo="Somos uma marca de mídia esportiva. Transmitimos, informamos, analisamos e contamos as histórias de quem vive o esporte."
+        subtitulo="Somos uma marca de mídia esportiva. Informamos, analisamos e contamos as histórias de quem vive o esporte."
       />
 
       <Faixa id="essencia" titulo="Nossa essência" subtitulo="Dar palco ao esporte.">
@@ -43,7 +43,7 @@ export default async function SobrePage() {
           <p>
             Cada atleta, cada equipe e cada jogo merecem ser vistos. A ARENA VALE existe para colocar o esporte no centro do palco.
           </p>
-          <p>Nossa missão é levar o esporte a mais gente, com transmissões, informação de qualidade e histórias que valorizam quem está em campo.</p>
+          <p>Nossa missão é levar o esporte a mais gente, com campeonatos organizados, informação de qualidade e histórias que valorizam quem está em campo.</p>
         </div>
       </Faixa>
 

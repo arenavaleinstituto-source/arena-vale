@@ -44,8 +44,8 @@ export function derivarModalidade(campeonato: string): string {
     [/futsal/, 'FUTSAL'],
     [/basquet/, 'BASQUETEBOL'],
     [/v[oó]lei/, 'VÔLEI'],
-    [/society|futebol\s*7/, 'FUTEBOL 7'],
-    [/futebol/, 'FUTEBOL 7'],
+    [/society|futebol\s*7/, 'FUTEBOL SOCIETY'],
+    [/futebol/, 'FUTEBOL SOCIETY'],
   ];
   for (const [regex, modalidade] of regras) {
     if (regex.test(alvo)) return modalidade;
@@ -162,8 +162,8 @@ export const DESTAQUES_PADRAO: Destaque[] = [
     id: 'destaque-padrao-3',
     nome: 'MATHEUS BECKER',
     equipe: 'ARENA FC · PIVÔ / ATACANTE',
-    campeonato: 'COPA ARENA VALE DE FUTEBOL 7',
-    modalidade: 'FUTEBOL 7',
+    campeonato: 'COPA ARENA VALE DE FUTEBOL SOCIETY',
+    modalidade: 'FUTEBOL SOCIETY',
     imagem_url:
       'https://images.pexels.com/photos/13521967/pexels-photo-13521967.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=627&w=1200',
     jogos: '10',

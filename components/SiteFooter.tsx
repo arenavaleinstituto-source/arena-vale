@@ -22,7 +22,7 @@ export function SiteFooter() {
           <span>CNPJ: 40.694.741/0001-34</span>
           <span>© 2026 ARENA VALE · Mídia Esportiva. Todos os direitos reservados.</span>
           <span>
-            <Link href="/sobre">Sobre a ARENA VALE</Link> · <Link href="/privacidade">Política de Privacidade</Link> ·{' '}
+            <Link href="/sobre">Sobre a ARENA VALE</Link> · <Link href="/ao-vivo">Transmissões</Link> · <Link href="/privacidade">Política de Privacidade</Link> ·{' '}
             <Link href="/termos">Termos de Uso</Link>
           </span>
         </div>

@@ -33,15 +33,12 @@ describe('SiteHeader', () => {
     expect(links.map((a) => a.getAttribute('href'))).toEqual(['/', '/campeonatos', '/noticias', '/agenda', '/modalidades', '/projetosocial']);
   });
 
-  it('Ao Vivo fica ao lado da logo, fora do menu', () => {
-    render(<SiteHeader />);
-    const menu = screen.getByRole('navigation', { name: 'Menu principal' });
-    expect(menu.querySelector('a[href="/ao-vivo"]')).toBeNull();
-    const vivo = screen.getByRole('link', { name: 'Ao Vivo' });
-    expect(vivo).toHaveAttribute('href', '/ao-vivo');
-    const logo = screen.getByRole('button', { name: 'Arena Vale: início' });
-    expect(logo.compareDocumentPosition(vivo) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(vivo.compareDocumentPosition(menu) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  it('Transmissões sem destaque: nada no cabeçalho, só no menu ☰', async () => {
+    const u = userEvent.setup();
+    const { container } = render(<SiteHeader />);
+    expect(container.querySelector('a[href="/ao-vivo"]')).toBeNull();
+    await u.click(screen.getByRole('button', { name: 'Abrir menu' }));
+    expect(screen.getByRole('link', { name: 'Transmissões' })).toHaveAttribute('href', '/ao-vivo');
   });
 
   it('Atletas Destaques sai da barra do topo e fica no ☰', async () => {
@@ -116,7 +113,7 @@ describe('SiteHeader', () => {
     await u.click(botao);
     const cel = screen.getByRole('navigation', { name: 'Menu do celular' });
     const textos = Array.from(cel.querySelectorAll('a')).map((a) => a.textContent?.trim());
-    expect(textos).toEqual(['Início', 'Campeonatos', 'Notícias', 'Agenda', 'Modalidades', 'Projeto Social', 'Atletas Destaques', 'Galeria', 'Anuncie']);
+    expect(textos).toEqual(['Início', 'Campeonatos', 'Notícias', 'Agenda', 'Modalidades', 'Projeto Social', 'Atletas Destaques', 'Galeria', 'Transmissões', 'Anuncie']);
     expect(screen.getByRole('button', { name: 'Fechar menu' })).toHaveAttribute('aria-expanded', 'true');
     expect(document.body.style.overflow).toBe('hidden');
   });

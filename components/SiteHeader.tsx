@@ -40,7 +40,7 @@ function ItensMenu({ pathname, aoEscolher, noTopo }: PropsMenu) {
 }
 
 /**
- * Cabeçalho único do site, preso no topo: logo e "Ao Vivo" à esquerda,
+ * Cabeçalho único do site, preso no topo: logo à esquerda,
  * menu no meio, Anuncie + Entrar + ☰ à direita, tudo numa linha. No computador o ☰ abre
  * só os itens que não estão na barra (ex.: Galeria). No celular (até 760px) a barra some
  * e o ☰ abre a lista com todas as páginas logo abaixo do cabeçalho. Nenhum ancestral pode ter `overflow: hidden/auto`, senão o
@@ -99,9 +99,6 @@ export function SiteHeader() {
           <img src="/logo-3d.png" alt="ARENA VALE" className="logo-topo-img" />
           <span className="logo-3d-brilho" aria-hidden="true" />
         </LogoSecreto>
-        <Link href="/ao-vivo" className={`ao-vivo-topo${itemAtivo('/ao-vivo', pathname) ? ' on' : ''}`} aria-current={itemAtivo('/ao-vivo', pathname) ? 'page' : undefined}>
-          Ao Vivo
-        </Link>
         <nav className="menu" aria-label="Menu principal">
           <ItensMenu pathname={pathname} noTopo />
         </nav>

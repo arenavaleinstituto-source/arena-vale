@@ -17,11 +17,6 @@ export default function LinksPage() {
       destaque: true,
     },
     {
-      nome: '📺 TV Arena Vale (Transmissões & Jogos)',
-      url: '/ao-vivo',
-      destaque: false,
-    },
-    {
       nome: '🎥 Canal Oficial no YouTube (@TVArenaVale)',
       url: 'https://www.youtube.com/@TVArenaVale',
       destaque: false,
@@ -40,6 +35,11 @@ export default function LinksPage() {
     {
       nome: '🤝 Seja um Patrocinador / Cota Master',
       url: '/patrocinio',
+      destaque: false,
+    },
+    {
+      nome: '📺 Transmissões',
+      url: '/ao-vivo',
       destaque: false,
     },
     {

@@ -41,10 +41,11 @@ describe('Banner', () => {
     expect(container.textContent).toContain('histórias de quem vive o esporte.');
   });
 
-  it('botões de ação: ao vivo, campeonatos e WhatsApp', () => {
+  it('botões de ação: campeonatos, agenda e WhatsApp, sem chamar para o ao vivo', () => {
     render(<Banner capaUrl="/fundo-arena.jpg" whatsapp="5547988444404" />);
-    expect(screen.getByRole('link', { name: /Assista ao vivo/ })).toHaveAttribute('href', '/ao-vivo');
+    expect(screen.queryByRole('link', { name: /ao vivo/i })).toBeNull();
     expect(screen.getByRole('link', { name: /Ver campeonatos/ })).toHaveAttribute('href', '/campeonatos');
+    expect(screen.getByRole('link', { name: 'Agenda de jogos' })).toHaveAttribute('href', '/agenda');
     const zap = screen.getByRole('link', { name: /Fale com a gente/ });
     expect(zap.getAttribute('href')).toMatch(/^https:\/\/wa\.me\/5547988444404/);
     expect(zap).toHaveAttribute('target', '_blank');
@@ -56,16 +57,16 @@ describe('Banner', () => {
     expect(container.querySelector('.palco-foto img')?.getAttribute('src')).toBe('https://x.supabase.co/capa.jpg');
   });
 
-  it('cartões flutuantes: próxima transmissão e última notícia', () => {
+  it('cartões flutuantes: próximo jogo (mesmo sem transmissão) e última notícia', () => {
     const noticia = { id: 'n1', titulo: 'Final do Regional', imagem_url: 'https://x/n1.jpg' };
-    render(<Banner capaUrl="/fundo-arena.jpg" whatsapp="5547988444404" proxima={JOGO} noticia={noticia} />);
-    expect(screen.getByText('Água Verde × Vila Nova')).toBeInTheDocument();
+    render(<Banner capaUrl="/fundo-arena.jpg" whatsapp="5547988444404" proximo={{ ...JOGO, transmissao: false }} noticia={noticia} />);
+    expect(screen.getByRole('link', { name: /Próximo jogo.*Água Verde × Vila Nova/ })).toHaveAttribute('href', '/agenda');
     expect(screen.getByRole('link', { name: /Final do Regional/ })).toHaveAttribute('href', '/noticias/n1');
   });
 
-  it('sem próxima nem notícia, os cartões flutuantes não quebram', () => {
-    render(<Banner capaUrl="/fundo-arena.jpg" whatsapp="5547988444404" proxima={null} noticia={null} />);
-    expect(screen.getByText('Próxima transmissão a definir')).toBeInTheDocument();
+  it('sem jogo nem notícia, os cartões flutuantes não aparecem', () => {
+    const { container } = render(<Banner capaUrl="/fundo-arena.jpg" whatsapp="5547988444404" proximo={null} noticia={null} />);
+    expect(container.querySelector('.cartao-vidro')).toBeNull();
   });
 });
 

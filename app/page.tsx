@@ -60,7 +60,7 @@ export default async function Home() {
   ]);
   const aoVivo = config.aoVivoManual || aoVivoDetectado;
   const cortes = aplicarGiros(cortesYT, giros);
-  const { proxima } = resumoAgenda(agenda, 6);
+  const { lista: [proximoJogo = null], proxima } = resumoAgenda(agenda, 1);
   // Fotos reais da Arena para os cartões do "O que fazemos": capas dos álbuns mais novos.
   const fotosServicos = albunsHome.map((a) => a.capaUrl).filter((u): u is string => Boolean(u)).slice(0, 4);
   const noticiaBanner = noticiaDaTelaInicial(arena, mundo);
@@ -68,8 +68,9 @@ export default async function Home() {
 
   return (
     <main id="topo" className="w-full overflow-x-clip bg-av-preto text-av-branco">
-      <Banner capaUrl={config.capaUrl} whatsapp={config.whatsapp} proxima={proxima} noticia={noticiaBanner} />
-      <AoVivo aoVivo={aoVivo} embed={embedAoVivo(config.youtubeChannelId)} linkAssistir={linkAssistirAoVivo(config)} proxima={proxima} />
+      <Banner capaUrl={config.capaUrl} whatsapp={config.whatsapp} proximo={proximoJogo} noticia={noticiaBanner} />
+      {/* Sem equipe de transmissão no momento: o player só aparece aqui quando há live no ar. */}
+      {aoVivo && <AoVivo aoVivo embed={embedAoVivo(config.youtubeChannelId)} linkAssistir={linkAssistirAoVivo(config)} proxima={proxima} />}
       <QuemSomos fotos={fotosServicos} />
       <AgoraNaArena noticias={arena} />
       <EsporteMundial noticias={mundo} />

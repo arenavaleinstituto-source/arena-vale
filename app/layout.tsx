@@ -27,7 +27,7 @@ const barlowCondensed = Barlow_Condensed({ subsets: ['latin'], weight: ['600', '
 
 export const metadata: Metadata = {
   title: 'ARENA VALE · Mídia Esportiva',
-  description: 'O palco do esporte é aqui. Transmissões, notícias, agenda e histórias de quem vive o esporte.',
+  description: 'O palco do esporte é aqui. Campeonatos, notícias, agenda e histórias de quem vive o esporte.',
   icons: {
     icon: '/logo.png',
     shortcut: '/logo.png',
@@ -36,7 +36,7 @@ export const metadata: Metadata = {
   manifest: '/manifest.json',
   openGraph: {
     title: 'ARENA VALE',
-    description: 'O palco do esporte é aqui. Acompanhe campeonatos e transmissões.',
+    description: 'O palco do esporte é aqui. Acompanhe campeonatos, notícias e resultados.',
     siteName: 'ARENA VALE',
     images: [
       {
@@ -52,7 +52,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'ARENA VALE',
-    description: 'O palco do esporte é aqui. Acompanhe campeonatos e transmissões.',
+    description: 'O palco do esporte é aqui. Acompanhe campeonatos, notícias e resultados.',
     images: ['/fundo-arena.jpg'],
   },
 };

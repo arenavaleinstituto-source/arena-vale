@@ -3,6 +3,9 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Arquivo, PortasWA } from './processar';
 import type { ModoVideo } from '@/lib/midia/noticias';
 
+/** Versão da Graph API: cada uma vale cerca de 2 anos (a v19 venceu em maio de 2026). */
+const GRAPH = 'https://graph.facebook.com/v27.0';
+
 const EXT_DE_MIME: Record<string, string> = {
   'image/jpeg': 'jpg',
   'image/png': 'png',
@@ -34,7 +37,7 @@ async function enviarWA(corpo: Record<string, unknown>): Promise<void> {
   const phoneId = process.env.WHATSAPP_PHONE_NUMBER_ID;
   if (!token || !phoneId) return;
   try {
-    await fetch(`https://graph.facebook.com/v19.0/${phoneId}/messages`, {
+    await fetch(`${GRAPH}/${phoneId}/messages`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
       body: JSON.stringify(corpo),
@@ -96,7 +99,7 @@ export function portasWA(admin: SupabaseClient): PortasWA {
     async baixarArquivo(mediaId, limiteBytes): Promise<Arquivo | null> {
       // Passo 1: busca o endereço da mídia na Graph API.
       const info = await graph<{ url?: string; mime_type?: string; file_size?: number }>(
-        `https://graph.facebook.com/v19.0/${mediaId}`,
+        `${GRAPH}/${mediaId}`,
       );
       if (!info?.url || (info.file_size ?? 0) > limiteBytes) return null;
       try {

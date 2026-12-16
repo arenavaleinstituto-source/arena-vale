@@ -9,7 +9,7 @@ import { buscarAgenda, proximaTransmissao } from '@/lib/midia/agenda';
 
 export const revalidate = 60;
 export const metadata: Metadata = {
-  title: 'Ao Vivo | ARENA VALE',
+  title: 'Transmissões | ARENA VALE',
   description: 'Transmissões ao vivo da TV Arena Vale e a agenda das próximas transmissões.',
 };
 
@@ -20,7 +20,7 @@ export default async function AoVivoPage() {
   const transmissoes = agenda.filter((i) => i.transmissao);
   return (
     <main className="w-full overflow-x-clip bg-av-preto text-av-branco">
-      <TopoPagina chapeu="TV Arena Vale" titulo="Ao Vivo" subtitulo="Os jogos da ARENA VALE ao vivo, com narração e os melhores momentos." />
+      <TopoPagina chapeu="TV Arena Vale" titulo="Transmissões" subtitulo="Quando um jogo tiver transmissão, ela aparece aqui." />
       <AoVivo
         id="player"
         aoVivo={config.aoVivoManual || detectado}

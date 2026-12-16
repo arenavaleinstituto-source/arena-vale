@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { Modalidade } from '@/lib/midia/modalidades';
 import { buscarModalidades } from '@/lib/midia/modalidades-busca';
+import { CircuitoModalidades } from './CircuitoModalidades';
 
 /** Os cartões de modalidade (as cadastradas pela coordenação). */
 export function CartoesModalidades({ lista }: { lista: Modalidade[] }) {
@@ -27,6 +28,7 @@ export async function Modalidades() {
             <p>Campeonatos, agenda e notícias de cada esporte.</p>
           </div>
         </div>
+        <CircuitoModalidades />
         <CartoesModalidades lista={lista} />
       </div>
     </section>

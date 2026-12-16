@@ -1,6 +1,7 @@
 /**
  * Menu principal do site. Itens com `soNoHamburguer` ficam fora da barra do topo e aparecem
- * só no menu ☰. O "Ao Vivo" não está aqui: fica ao lado da logo, sempre visível.
+ * só no menu ☰. "Transmissões" fica só ali e no rodapé de propósito: sem equipe
+ * de transmissão no momento, a página /ao-vivo continua existindo, mas sem destaque.
  */
 export const MENU_PRINCIPAL: { rotulo: string; href: string; soNoHamburguer?: boolean }[] = [
   { rotulo: 'Início', href: '/' },
@@ -11,6 +12,7 @@ export const MENU_PRINCIPAL: { rotulo: string; href: string; soNoHamburguer?: bo
   { rotulo: 'Projeto Social', href: '/projetosocial' },
   { rotulo: 'Atletas Destaques', href: '/atletasdestaques', soNoHamburguer: true },
   { rotulo: 'Galeria', href: '/galeria', soNoHamburguer: true },
+  { rotulo: 'Transmissões', href: '/ao-vivo', soNoHamburguer: true },
 ];
 
 /** Opções do botão "Entrar". O rótulo é só visual: o destino vem do cargo no banco. */

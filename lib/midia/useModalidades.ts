@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
-import { MODALIDADES_SITE, type Modalidade } from './modalidades';
+import { MODALIDADES_SITE, modalidadeAtual, type Modalidade } from './modalidades';
 
 /** Avisado pela tela de Modalidades quando a lista muda. */
 export const EVENTO_MODALIDADES = 'arena-modalidades-mudou';
@@ -15,7 +15,7 @@ export function useModalidades(): Modalidade[] {
     const carregar = async () => {
       try {
         const { data, error } = await createClient().from('modalidades').select('slug,nome,frase').order('ordem');
-        if (vivo && !error && data?.length) setLista(data as Modalidade[]);
+        if (vivo && !error && data?.length) setLista((data as Modalidade[]).map(modalidadeAtual));
       } catch {
         /* fica com as 4 de sempre */
       }

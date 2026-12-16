@@ -10,7 +10,7 @@ export function slugDaModalidade(texto: string | null | undefined): SlugModalida
   // "Vôlei de Praia" NÃO é Vôlei: vira a própria modalidade ("volei-de-praia").
   const categoria = '( (adulto|adulta|feminino|masculino|misto|sub[- ]?\\d+|livre|veteranos?))*$';
   if (new RegExp(`^futsal${categoria}`).test(t)) return 'futsal';
-  if (new RegExp(`^futebol( de)? ?7( society)?${categoria}`).test(t)) return 'futebol7';
+  if (new RegExp(`^(futebol( de)? ?7( society)?|(futebol )?society)${categoria}`).test(t)) return 'futebol7';
   if (new RegExp(`^basquete(bol)?${categoria}`).test(t)) return 'basquete';
   if (new RegExp(`^volei(bol)?${categoria}`).test(t)) return 'volei';
   return slugDoNome(texto) || null;

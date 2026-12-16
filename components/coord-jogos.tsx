@@ -250,7 +250,7 @@ export function CoordJogos() {
 
         <label className="mt-4 flex items-center gap-3 text-av-branco">
           <input type="checkbox" checked={comTransmissao} onChange={(e) => setComTransmissao(e.target.checked)} className="h-5 w-5 accent-[#e50914]" />
-          📺 Terá transmissão (entra no cartão &quot;Próxima transmissão&quot; da página inicial)
+          📺 Terá transmissão (aparece na página Transmissões, com link no rodapé)
         </label>
 
         <button

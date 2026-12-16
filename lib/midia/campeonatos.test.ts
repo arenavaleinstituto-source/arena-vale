@@ -18,7 +18,7 @@ const item = (modalidade: string | null): ItemAgenda => ({
 describe('modalidades', () => {
   it('reconhece as formas escritas de cada modalidade', () => {
     expect(['Futsal', 'FUTSAL', 'futsal adulto'].map(slugDaModalidade)).toEqual(['futsal', 'futsal', 'futsal']);
-    expect(['Futebol 7', 'futebol7', 'Futebol de 7', 'FUTEBOL 7 SOCIETY'].map(slugDaModalidade)).toEqual(['futebol7', 'futebol7', 'futebol7', 'futebol7']);
+    expect(['Futebol 7', 'futebol7', 'Futebol de 7', 'FUTEBOL 7 SOCIETY', 'Futebol Society', 'Society Feminino'].map(slugDaModalidade)).toEqual(Array(6).fill('futebol7'));
     expect(['Basquete', 'Basquetebol'].map(slugDaModalidade)).toEqual(['basquete', 'basquete']);
     expect(['Vôlei', 'Voleibol', 'volei'].map(slugDaModalidade)).toEqual(['volei', 'volei', 'volei']);
     expect(slugDaModalidade('Handebol')).toBe('handebol');

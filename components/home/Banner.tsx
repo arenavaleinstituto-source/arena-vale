@@ -8,7 +8,8 @@ type NoticiaBanner = { id: string; titulo: string; imagem_url: string | null; ab
 type Props = {
   capaUrl: string;
   whatsapp: string;
-  proxima?: ItemAgenda | null;
+  /** Próximo jogo da agenda, com ou sem transmissão; sem jogo marcado, o cartão não aparece. */
+  proximo?: ItemAgenda | null;
   noticia?: NoticiaBanner | null;
 };
 
@@ -27,10 +28,10 @@ function quando(iso: string): string {
 /**
  * Banner da página inicial: texto e botões à esquerda; à direita, um "palco" em camadas —
  * a foto de capa num quadro em perspectiva, a logo e cartões de vidro flutuando à frente
- * (próxima transmissão e última notícia). As camadas se movem com a rolagem e o mouse
+ * (próximo jogo e última notícia). As camadas se movem com a rolagem e o mouse
  * (ver EfeitosDaPagina); sem JavaScript ou com movimento reduzido, tudo fica parado.
  */
-export function Banner({ capaUrl, whatsapp, proxima = null, noticia = null }: Props) {
+export function Banner({ capaUrl, whatsapp, proximo = null, noticia = null }: Props) {
   const estilo = { '--capa-img': `url("${capaUrl.replace(/"/g, '%22')}")` } as CSSProperties;
   const zap = `https://wa.me/${whatsapp}?text=${encodeURIComponent('Olá! Vim pelo site da ARENA VALE.')}`;
   return (
@@ -47,13 +48,13 @@ export function Banner({ capaUrl, whatsapp, proxima = null, noticia = null }: Pr
           <h1>
             O palco do <em className="text-av-vermelho">esporte</em> é aqui.
           </h1>
-          <p>Transmissões ao vivo, coberturas, informação, análises e histórias de quem vive o esporte.</p>
+          <p>Campeonatos, coberturas, informação, análises e histórias de quem vive o esporte.</p>
           <div className="botoes hero-botoes">
-            <Link href="/ao-vivo" className="av-btn forte">
-              <span className="ponto-vivo" aria-hidden="true" /> Assista ao vivo
-            </Link>
-            <Link href="/campeonatos" className="av-btn vidro">
+            <Link href="/campeonatos" className="av-btn forte">
               Ver campeonatos
+            </Link>
+            <Link href="/agenda" className="av-btn vidro">
+              Agenda de jogos
             </Link>
             <a href={zap} className="av-btn leve" target="_blank" rel="noopener noreferrer">
               Fale com a gente
@@ -71,21 +72,15 @@ export function Banner({ capaUrl, whatsapp, proxima = null, noticia = null }: Pr
           {/* eslint-disable-next-line @next/next/no-img-element -- logo oficial, sem alteração */}
           <img src="/logo-3d.png" alt="" className="palco-logo camada" style={{ '--prof': 2.4 } as CSSProperties} aria-hidden="true" />
 
-          <div className="cartao-vidro palco-proxima camada" style={{ '--prof': 1.8 } as CSSProperties}>
-            <span className="rotulo-vidro">
-              <span className="ponto-vivo" aria-hidden="true" /> Próxima transmissão
-            </span>
-            {proxima ? (
-              <>
-                <strong>
-                  {proxima.casa} × {proxima.fora}
-                </strong>
-                <small>{[proxima.modalidade, quando(proxima.dataHora)].filter(Boolean).join(' · ')}</small>
-              </>
-            ) : (
-              <strong>Próxima transmissão a definir</strong>
-            )}
-          </div>
+          {proximo && (
+            <Link href="/agenda" className="cartao-vidro palco-proxima camada" style={{ '--prof': 1.8 } as CSSProperties}>
+              <span className="rotulo-vidro">Próximo jogo</span>
+              <strong>
+                {proximo.casa} × {proximo.fora}
+              </strong>
+              <small>{[proximo.modalidade, quando(proximo.dataHora)].filter(Boolean).join(' · ')}</small>
+            </Link>
+          )}
 
           {noticia && (
             <Link href={`/noticias/${noticia.id}`} className="cartao-vidro palco-noticia camada" style={{ '--prof': 2.8 } as CSSProperties}>
@@ -99,10 +94,6 @@ export function Banner({ capaUrl, whatsapp, proxima = null, noticia = null }: Pr
               </span>
             </Link>
           )}
-
-          <span className="palco-selo camada" style={{ '--prof': 3.2 } as CSSProperties} aria-hidden="true">
-            <b>TV</b> Arena Vale
-          </span>
         </div>
       </div>
     </section>

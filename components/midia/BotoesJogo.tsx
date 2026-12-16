@@ -5,7 +5,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import type { ItemAgenda } from '@/lib/midia/agenda';
 import { linkGoogleAgenda } from '@/lib/midia/lembrete';
 
-/** Botões do cartão do jogo: Lembrar (agenda), sininho do YouTube e Ver fotos. */
+/** Botões do cartão do jogo: Lembrar (agenda), sininho do YouTube (só em jogo com transmissão) e Ver fotos. */
 export function BotoesJogo({
   item,
   baseUrl,
@@ -67,14 +67,16 @@ export function BotoesJogo({
           </div>
         )}
       </div>
-      <a
-        className="bj"
-        href={`https://www.youtube.com/${youtubeHandle}?sub_confirmation=1`}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        🔔 Ativar o sininho
-      </a>
+      {item.transmissao && (
+        <a
+          className="bj"
+          href={`https://www.youtube.com/${youtubeHandle}?sub_confirmation=1`}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          🔔 Ativar o sininho
+        </a>
+      )}
       {albumId && (
         <Link className="bj" href={`/galeria/${albumId}`}>
           📷 Ver fotos

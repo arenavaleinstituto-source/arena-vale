@@ -25,7 +25,7 @@ export default function PrivacidadePage() {
 
           <section>
             <h2 className="text-xl font-black uppercase text-white mb-3 mt-8 flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-[#e50914]" /> 1. Quem somos</h2>
-            <p>Arena Vale é uma plataforma de gestão e cobertura de campeonatos esportivos regionais (futsal, futebol 7, basquete e vôlei), responsável por transmissões ao vivo, organização de competições, gestão de equipes e relacionamento com patrocinadores e criação de projetos sociais.</p>
+            <p>Arena Vale é uma plataforma de gestão e cobertura de campeonatos esportivos regionais (futsal, futebol society, basquete e vôlei), responsável por transmissões ao vivo, organização de competições, gestão de equipes e relacionamento com patrocinadores e criação de projetos sociais.</p>
           </section>
 
           <section>

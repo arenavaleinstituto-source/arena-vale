@@ -12,7 +12,7 @@ export default async function AgendaPage() {
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://www.arenavale.com.br';
   return (
     <main className="w-full overflow-x-clip bg-av-preto text-av-branco">
-      <TopoPagina chapeu="Agenda da Arena" titulo="Agenda" subtitulo="Próximos jogos e transmissões da ARENA VALE." />
+      <TopoPagina chapeu="Agenda da Arena" titulo="Agenda" subtitulo="Próximos jogos da ARENA VALE." />
       <section className="faixa">
         <div className="dentro">
           <ListaAgenda itens={itens} baseUrl={baseUrl} youtubeHandle={config.youtubeHandle} albuns={albuns} />

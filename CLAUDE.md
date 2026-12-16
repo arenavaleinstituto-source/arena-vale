@@ -20,6 +20,10 @@ Run a single test file:
 npx vitest run lib/midia/youtube.test.ts
 ```
 
+On Windows the full `npm run test` can end with `spawn UNKNOWN (errno -4094)` worker errors even when every test passes; run the affected folders instead (`npx vitest run components/home lib/midia`).
+
+ESLint: files listed in `LEGADO` ([eslint.config.mjs](eslint.config.mjs)) get several React-hooks rules downgraded to warnings; **new files get them as errors** (notably `react-hooks/set-state-in-effect` — load data in an effect with an async IIFE + `let vivo = true` cleanup flag, as in `components/painel/AbaAoVivo.tsx`).
+
 ## Architecture
 
 **Next.js 16 App Router**, React 19, TypeScript, Tailwind CSS, Supabase, deployed on Vercel (push to `main` = production at arenavale.com.br; other branches get preview URLs).
@@ -48,7 +52,9 @@ lib/
   ui/          — tokens, useTripleTap, image helpers
 ```
 
-`components/` holds **React components**, grouped by feature. Test doubles for Supabase live in `components/auth/fake-supabase.ts` and `components/fake-consultas.ts`.
+`components/` holds **React components**, grouped by feature. Test doubles for Supabase live in `components/auth/fake-supabase.ts` and `components/fake-consultas.ts` (a thenable query chain that records writes in `escritas`; add a method name to its list if a component uses a filter it doesn't know yet, e.g. `gte`).
+
+**Server-only modules:** several `lib/` files (most of `lib/midia/*-busca.ts`, `lib/midia/agenda.ts`, `lib/midia/config.ts`, …) import `@/lib/supabase/server`, which pulls in `next/headers`. A `'use client'` component must not import them — move the pure helper to a client-safe file (e.g. `lib/midia/config-padrao.ts` holds the types and `mapearConfig` for client use) or duplicate the tiny helper.
 
 ### User roles (Cargo)
 
@@ -72,6 +78,22 @@ app/
     times/[id]/escudo — team crest upload (only the team's capitão)
     galeria/, convites/, inscricoes/, lembrete/, patrocinadores/
 ```
+
+### Coordination panel and home page
+
+- `/coordenador` renders `components/coord-shell.tsx`; tabs are declared in `components/painel/abas.ts` and the open tab lives in the URL (`?aba=noticias`, `?aba=jogos`, …). Old `/painel/*` and `/coordenador/<x>` routes just redirect to a tab.
+- Editable site settings (WhatsApp, Instagram, YouTube channel/handle, banner cover, manual "ao vivo") are the single row `site_config` id `'main'`, read via `lerConfigSite()`; edited in the Configurações / Ao Vivo tabs.
+- `app/page.tsx` (`revalidate = 60`) fetches every home section in one `Promise.all`, each wrapped in `seguro(promise, vazio)` so one failing source never breaks the page. Panel edits therefore show up on the site within ~1 min.
+- Banner news card = most recent published news with `noticias.destaque = true` (labelled **"Publicar na tela inicial"** in the editor), else the latest Notícias do Vale with a photo — `noticiaDaTelaInicial()` in `lib/midia/noticias.ts`.
+- Staff-only API routes check `supabase.auth.getUser()` then `supabase.rpc('is_staff')` before using `createAdminClient()` (see `app/api/cortes`, `app/api/atletas/por-cpf`).
+
+### Agenda and broadcasts
+
+`lib/midia/agenda.ts` merges two sources: championship `jogos` (status `agendado`, both teams set) and `agenda_jogos` (stand-alone broadcast schedule with free-text team names; managed in the panel's "Agenda e jogos" tab → Transmissões avulsas). A game counts as a broadcast if it has a `transmissoes` row **or** comes from/matches an `agenda_jogos` entry (same teams, ±1 h); "Próxima transmissão" is the first such item. Broadcasts are deliberately **low-key for now** (no crew): `/ao-vivo` ("Transmissões") is linked only from the footer, the ☰ menu (mobile) and `/links`, the home player renders only while a live is on, and the banner card shows the next game, broadcast or not. `transmissoes.jogo_id` is unique, so PostgREST embeds it as an **object or null, not an array** — use `temTransmissao()`. `jogos.data` is a timestamp **without time zone, read as Brasília time** (`comFusoBrasilia`); `agenda_jogos.data_hora` is `timestamptz`.
+
+### Athletes and CPF
+
+Registered athletes are `jogadores` (name, photo, team). `jogadores.cpf` is **not readable through the API** (migration `0012`); only `cpf_mascarado` is public. Staff look-ups by CPF go through a server route with the service role (`/api/atletas/por-cpf`, which never returns the CPF). Home "Atletas destaque" cards are a separate table, `atletas_destaque` (photos in the `atletas-destaque` bucket), managed by `components/coord-destaques.tsx`.
 
 ### Championships (Campeonatos)
 
@@ -104,7 +126,7 @@ The API route instantiates `portasBot(adminClient)` / `portasStory(adminClient)`
 
 ### Styling
 
-Tailwind with custom design tokens on the `av-*` prefix (`av-preto`, `av-vermelho`, `av-amarelo`, etc., defined in [tailwind.config.ts](tailwind.config.ts)). Class merging via `cn()` from [cn.ts](cn.ts) (clsx + tailwind-merge). Two global CSS files: `app/globals.css` (base) and `app/midia.css` (media/card components).
+Tailwind with custom design tokens on the `av-*` prefix (`av-preto`, `av-vermelho`, `av-amarelo`, etc., defined in [tailwind.config.ts](tailwind.config.ts)). Class merging via `cn()` from [cn.ts](cn.ts) (clsx + tailwind-merge). Three global CSS files, imported in this order by `app/layout.tsx`: `app/globals.css` (base), `app/midia.css` (media/card components) and `app/premium.css` (the premium redesign: layered hero, glass cards, footer, scroll effects driven by `components/EfeitosDaPagina.tsx`; overrides `midia.css`). When removing a UI element, also remove its rules from all three files and from the `prefers-reduced-motion` block in `premium.css`.
 
 The full design system — palette, typography, components, animations, and do/don'ts — is documented in [DESIGN.md](DESIGN.md). Load it before creating or editing any UI.
 

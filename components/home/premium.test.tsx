@@ -21,7 +21,7 @@ describe('QuemSomos', () => {
     render(<QuemSomos fotos={[]} />);
     const grade = screen.getByRole('list', { name: 'O que a ARENA VALE faz' });
     const links = within(grade).getAllByRole('link');
-    expect(links.map((a) => a.getAttribute('href'))).toEqual(['/ao-vivo', '/campeonatos', '/noticias', '/galeria', '/projetosocial', '/patrocinio']);
+    expect(links.map((a) => a.getAttribute('href'))).toEqual(['/campeonatos', '/noticias', '/galeria', '/videos', '/projetosocial', '/patrocinio']);
   });
 
   it('usa as fotos recebidas no fundo dos cartões e funciona sem fotos', () => {

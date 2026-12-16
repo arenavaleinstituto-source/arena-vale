@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
-import { fraseDaModalidade, slugDoNome } from '@/lib/midia/modalidades';
+import { fraseDaModalidade, nomeAtual, slugDoNome } from '@/lib/midia/modalidades';
 import { EVENTO_MODALIDADES } from '@/lib/midia/useModalidades';
 
 type Linha = { slug: string; nome: string; frase: string | null; ordem: number; ativo: boolean };
@@ -20,7 +20,7 @@ export function GestaoModalidades() {
     let vivo = true;
     (async () => {
       const { data } = await supabase.from('modalidades').select('slug,nome,frase,ordem,ativo').order('ordem');
-      if (vivo && data) setLista(data as Linha[]);
+      if (vivo && data) setLista((data as Linha[]).map((m) => ({ ...m, nome: nomeAtual(m.nome) })));
     })();
     return () => {
       vivo = false;
@@ -30,7 +30,7 @@ export function GestaoModalidades() {
 
   async function adicionar() {
     setMensagem('');
-    const limpo = nome.trim().replace(/\s+/g, ' ');
+    const limpo = nomeAtual(nome.trim().replace(/\s+/g, ' '));
     const slug = slugDoNome(limpo);
     if (limpo.length < 2 || !slug) return setMensagem('Escreva o nome da modalidade (pelo menos 2 letras).');
     if (limpo.length > 40) return setMensagem('Nome muito longo (até 40 letras).');
