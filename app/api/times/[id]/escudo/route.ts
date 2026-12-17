@@ -30,7 +30,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   const cor = String(fd?.get('cor') ?? '');
 
   try {
-    const admin = createAdminClient();
+    const admin = createAdminClient(user.id);
     const url = await guardarEscudo(admin, 'times', id, lido.arquivo);
     const mudanca: Record<string, string> = { escudo_url: url };
     if (COR_RE.test(cor)) mudanca.escudo_cor = cor.toLowerCase();

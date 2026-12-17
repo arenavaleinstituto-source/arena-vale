@@ -26,7 +26,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   if ('erro' in lido) return erro(400, lido.erro);
 
   try {
-    const admin = createAdminClient();
+    const admin = createAdminClient(user.id);
     const url = await guardarEscudo(admin, 'campeonatos', id, lido.arquivo);
     const { error } = await admin.from('campeonatos').update({ logo_url: url }).eq('id', id);
     if (error) throw new Error(error.message);

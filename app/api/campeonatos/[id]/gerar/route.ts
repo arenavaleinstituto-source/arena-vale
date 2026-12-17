@@ -38,7 +38,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   if (!corpo?.forma || typeof corpo.forma !== 'object') return erro(400, 'Escolha a forma de disputa.');
 
   try {
-    const r = await gerar(id, portasCampeonato(createAdminClient()), {
+    const r = await gerar(id, portasCampeonato(createAdminClient(user.id)), {
       forma: corpo.forma,
       grupos: corpo.grupos,
       sementes: corpo.sementes,

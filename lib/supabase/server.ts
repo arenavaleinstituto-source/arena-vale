@@ -124,7 +124,7 @@ export function createPublicClient(): SupabaseClient {
 }
 
 // Cliente com service role (só server-side, ignora RLS — CUIDADO!)
-export function createAdminClient(): SupabaseClient {
+export function createAdminClient(autorId?: string): SupabaseClient {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
@@ -134,6 +134,8 @@ export function createAdminClient(): SupabaseClient {
 
   return createSupabaseClient(url, serviceKey, {
     auth: { persistSession: false, autoRefreshToken: false },
+    // Quem pediu a mudança: o Histórico (migração 0028) anota o nome dessa pessoa.
+    ...(autorId ? { global: { headers: { 'x-arena-autor': autorId } } } : {}),
   });
 }
 

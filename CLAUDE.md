@@ -62,6 +62,8 @@ Five roles in `profiles.role`: `proprietario`, `coordenador`, `moderador`, `capi
 `proprietario` is treated as `coordenador` everywhere except `/proprietario` routes (see [lib/auth/rotas.ts](lib/auth/rotas.ts)).  
 Route protection lives in a middleware-like pattern at the page level using `decidirRota()`. Access can be switched off without losing the role (`profiles.bloqueado`, migration `0026`, RPC `definir_acesso`): `cargo_atual()` returns null and `is_staff()` false while off, so check permissions through them (or `lerCargo`/`cargoDaSessao`), never by reading `profiles.role` directly.
 
+Every staff sign-in and every change to championships, games, teams, súmulas and roles is recorded by DB triggers in `historico` (migration `0028`; append-only, readable only by the owner at `/proprietario/historico`; phrases in `lib/historico/texto.ts`). Server routes that write with the service role on behalf of someone must call `createAdminClient(user.id)`, otherwise the entry shows up as "Automático do site". A new audited table or column must be added to the whitelist in `anotar_historico()`.
+
 ### App Router groups
 
 ```

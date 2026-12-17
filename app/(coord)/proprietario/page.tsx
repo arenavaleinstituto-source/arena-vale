@@ -40,6 +40,9 @@ export default async function ProprietarioPage() {
           <Link href="/" className="rounded-full border border-white/20 px-5 py-2.5 text-sm font-black uppercase tracking-wider text-white hover:border-[#e50914]">
             ← Voltar ao site
           </Link>
+          <Link href="/proprietario/historico" className="rounded-full border border-white/20 px-5 py-2.5 text-sm font-black uppercase tracking-wider text-white hover:border-[#e50914]">
+            Histórico
+          </Link>
           <Link href="/coordenador" className="rounded-full bg-[#e50914] px-5 py-2.5 text-sm font-black uppercase tracking-wider text-white hover:bg-[#ff1f2b]">
             Painel da coordenação →
           </Link>
