@@ -185,6 +185,18 @@ describe('processarUpdate', () => {
     expect(p.guardarArquivo).toHaveBeenCalledWith('telegram/5-7.jpg', new Uint8Array([7, 7]), 'image/jpeg');
   });
 
+  it('tabela da agenda esportiva: a logo vai acima, sem tapar os canais', async () => {
+    const p = portas();
+    await processarUpdate(foto({ caption: 'A agenda esportiva desta QUINTA-FEIRA (17/12/2026)' }), p, ORIGEM);
+    expect(p.carimbar).toHaveBeenCalledWith(expect.objectContaining({ ext: 'jpg' }), 'acima');
+  });
+
+  it('foto comum: a logo continua no canto', async () => {
+    const p = portas();
+    await processarUpdate(foto(), p, ORIGEM);
+    expect(p.carimbar).toHaveBeenCalledWith(expect.objectContaining({ ext: 'jpg' }), 'canto');
+  });
+
   it('se carimbar falhar, guarda a foto original', async () => {
     const p = portas({ carimbar: vi.fn().mockRejectedValue(new Error('sharp')) });
     await processarUpdate(foto(), p, ORIGEM);

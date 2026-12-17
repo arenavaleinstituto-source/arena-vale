@@ -3,6 +3,7 @@
  * Fala com o banco e com a Cloud API só pelas "portas", para poder ser testado sem eles.
  * Padrão análogo ao bot do Telegram (lib/telegram/processar.ts).
  */
+import { lugarDaLogo, type LugarDaLogo } from '@/lib/midia/agenda-esportiva';
 import { servicoDoLink } from '@/lib/midia/links';
 import type { ModoVideo } from '@/lib/midia/noticias';
 import { comandoVincular, extrairRascunhoWA, TITULO_PADRAO, type WaMessage } from './extrair';
@@ -38,8 +39,8 @@ export type PortasWA = {
   /** 'duplicado' quando whatsapp_message_ref já existe. */
   inserirRascunho(dados: DadosRascunhoWA): Promise<{ id: string } | 'duplicado'>;
   enviarMensagem(phone: string, texto: string): Promise<void>;
-  /** Põe a logo da ARENA VALE na imagem (devolve JPEG). */
-  carimbar(arq: Arquivo): Promise<Arquivo>;
+  /** Põe a logo da ARENA VALE na imagem, no canto ou numa faixa acima (devolve JPEG). */
+  carimbar(arq: Arquivo, lugar: LugarDaLogo): Promise<Arquivo>;
 };
 
 const LIMITE_FOTO = 5 * 1024 * 1024;
@@ -104,7 +105,7 @@ async function criarRascunho(
   if (r.imagemMediaId) {
     try {
       const baixado = await p.baixarArquivo(r.imagemMediaId, LIMITE_FOTO);
-      const arq = baixado && (await p.carimbar(baixado).catch((e) => (console.error('[whatsapp] falha ao carimbar', e), baixado)));
+      const arq = baixado && (await p.carimbar(baixado, lugarDaLogo(r.titulo)).catch((e) => (console.error('[whatsapp] falha ao carimbar', e), baixado)));
       if (arq) imagem_url = await p.guardarArquivo(`${base}.${arq.ext}`, arq.bytes, arq.mime);
       else erroMidia = true;
     } catch (e) {

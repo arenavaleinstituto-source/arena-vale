@@ -1,4 +1,4 @@
-import { carimbarLogo } from '@/lib/imagem/marca';
+import { carimbarLogo, carimbarLogoAcima } from '@/lib/imagem/marca';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Arquivo, PortasWA } from './processar';
 import type { ModoVideo } from '@/lib/midia/noticias';
@@ -135,8 +135,9 @@ export function portasWA(admin: SupabaseClient): PortasWA {
       return { id: (data as { id: string }).id };
     },
 
-    async carimbar(arq) {
-      return { bytes: await carimbarLogo(arq.bytes), ext: 'jpg', mime: 'image/jpeg' };
+    async carimbar(arq, lugar) {
+      const carimbo = lugar === 'acima' ? carimbarLogoAcima : carimbarLogo;
+      return { bytes: await carimbo(arq.bytes), ext: 'jpg', mime: 'image/jpeg' };
     },
 
     async enviarMensagem(phone, texto) {

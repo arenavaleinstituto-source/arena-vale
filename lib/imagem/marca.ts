@@ -39,3 +39,23 @@ export async function carimbarLogo(bytes: Uint8Array): Promise<Uint8Array> {
     .toBuffer();
   return new Uint8Array(saida);
 }
+
+/**
+ * Para tabelas (agenda esportiva): a imagem fica inteira, sem nada por cima, e a logo
+ * vai centrada numa faixa preta acrescentada acima dela. Devolve sempre JPEG.
+ */
+export async function carimbarLogoAcima(bytes: Uint8Array): Promise<Uint8Array> {
+  const original = await sharp(bytes).rotate().flatten({ background: '#ffffff' }).jpeg({ quality: 92 }).toBuffer();
+  const { width: w = 0 } = await sharp(original).metadata();
+  const faixa = Math.max(44, Math.round(w * 0.12));
+  const alt = Math.round(faixa * 0.76);
+  const larg = Math.round((alt * 614) / 276);
+  const selo = await sharp(await logo()).resize(larg, alt).png().toBuffer();
+
+  const saida = await sharp(original)
+    .extend({ top: faixa, background: '#0b0b0c' })
+    .composite([{ input: selo, top: Math.round((faixa - alt) / 2), left: Math.max(0, Math.round((w - larg) / 2)) }])
+    .jpeg({ quality: 88 })
+    .toBuffer();
+  return new Uint8Array(saida);
+}

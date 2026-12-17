@@ -1,4 +1,4 @@
-import { carimbarLogo } from '@/lib/imagem/marca';
+import { carimbarLogo, carimbarLogoAcima } from '@/lib/imagem/marca';
 import { montarParceiro } from '@/lib/imagem/parceiro';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Arquivo, PortasBot } from './processar';
@@ -95,8 +95,9 @@ export function portasBot(admin: SupabaseClient): PortasBot {
       if (error || !data) throw new Error(error?.message ?? 'falha ao gravar');
       return { id: (data as { id: string }).id };
     },
-    async carimbar(arq) {
-      return { bytes: await carimbarLogo(arq.bytes), ext: 'jpg', mime: 'image/jpeg' };
+    async carimbar(arq, lugar) {
+      const carimbo = lugar === 'acima' ? carimbarLogoAcima : carimbarLogo;
+      return { bytes: await carimbo(arq.bytes), ext: 'jpg', mime: 'image/jpeg' };
     },
     async montarParceiro(arq, perfil) {
       return { bytes: await montarParceiro(arq.bytes, perfil), ext: 'jpg', mime: 'image/jpeg' };

@@ -2,6 +2,7 @@
  * O que o bot faz com cada mensagem (spec 2026-11-08, seção 4.4; Fase 3, seção 10).
  * Fala com o banco e com o Telegram só pelas "portas", para poder ser testado sem eles.
  */
+import { lugarDaLogo, type LugarDaLogo } from '@/lib/midia/agenda-esportiva';
 import { servicoDoLink } from '@/lib/midia/links';
 import { extrairConfronto } from '@/lib/midia/confronto';
 import type { ModoVideo } from '@/lib/midia/noticias';
@@ -45,8 +46,8 @@ export type PortasBot = {
   enviarMensagem(chatId: number, texto: string): Promise<void>;
   /** Álbum: preenche título e texto do rascunho do grupo se ele ainda estiver com o título padrão. */
   completarAlbum(ref: string, titulo: string, descricao: string): Promise<void>;
-  /** Põe a logo da ARENA VALE na imagem (devolve JPEG). */
-  carimbar(arq: Arquivo): Promise<Arquivo>;
+  /** Põe a logo da ARENA VALE na imagem, no canto ou numa faixa acima (devolve JPEG). */
+  carimbar(arq: Arquivo, lugar: LugarDaLogo): Promise<Arquivo>;
 
   // ── Galeria (Fase 4A) ──
   /** Modo do robô para a pessoa; sem linha → notícias. */
@@ -156,7 +157,7 @@ async function criarRascunho(msgOriginal: TgMessage & { chat: { id: number } }, 
   if (capaId) {
     try {
       const baixado = await p.baixarArquivo(capaId, LIMITE_FOTO);
-      const marcar = (a: Arquivo) => (parceiro ? p.montarParceiro(a, parceiro.perfil) : p.carimbar(a));
+      const marcar = (a: Arquivo) => (parceiro ? p.montarParceiro(a, parceiro.perfil) : p.carimbar(a, lugarDaLogo(r.titulo)));
       const arq = baixado && (await marcar(baixado).catch((e) => (console.error('[telegram] falha ao marcar a imagem', e), baixado)));
       if (arq) imagem_url = await p.guardarArquivo(`${base}${r.fotoFileId ? '' : '-capa'}.${arq.ext}`, arq.bytes, arq.mime);
       else if (r.fotoFileId) erroMidia = true;
