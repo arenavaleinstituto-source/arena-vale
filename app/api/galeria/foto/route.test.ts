@@ -14,7 +14,6 @@ function consulta(tabela: string) {
   let dados: unknown = null;
   for (const m of ['select', 'eq']) q[m] = () => q;
   q.single = () => {
-    if (tabela === 'profiles') dados = { role: cargo };
     if (tabela === 'galeria_fotos') dados = { id: 'f1', album_id: ALBUM, url: 'U', miniatura_url: 'M', largura: 2000, altura: 1500 };
     return Promise.resolve({ data: dados, error: null });
   };
@@ -34,6 +33,7 @@ function consulta(tabela: string) {
 vi.mock('@/lib/supabase/server', () => ({
   createClient: async () => ({
     auth: { getUser: async () => ({ data: { user: usuario } }) },
+    rpc: async () => ({ data: cargo === 'coordenador', error: null }),
     from: consulta,
   }),
   createAdminClient: () => ({

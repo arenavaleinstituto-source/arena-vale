@@ -19,8 +19,8 @@ export async function POST(req: Request): Promise<NextResponse> {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return erro(401, 'Entre de novo no painel.');
-  const { data: perfil } = await supabase.from('profiles').select('role').eq('id', user.id).single();
-  if (perfil?.role !== 'coordenador') return erro(403, 'Sem permissão.');
+  const { data: staff } = await supabase.rpc('is_staff');
+  if (staff !== true) return erro(403, 'Sem permissão.');
 
   const fd = await req.formData().catch(() => null);
   const albumId = String(fd?.get('album_id') ?? '');

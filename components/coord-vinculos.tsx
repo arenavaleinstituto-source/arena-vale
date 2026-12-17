@@ -2,10 +2,13 @@
 
 import { useCallback, useEffect, useId, useState, type FormEvent } from 'react';
 import { createClient } from '@/lib/supabase/client';
+import { AcessoDaPessoa } from '@/components/painel/AcessoDaPessoa';
 
 type Cargo = 'moderador' | 'capitao';
 type Campeonato = { id: string; nome: string; ano: number };
-type Pessoa = { full_name?: string | null; email?: string | null } | null;
+type Pessoa = { full_name?: string | null; email?: string | null; bloqueado?: boolean } | null;
+type Solto = { id: string; full_name?: string | null; email?: string | null };
+type Dados = { lista: Campeonato[]; vinculos: Vinculo[]; desativados: Solto[] };
 type Vinculo = {
   chave: string;
   profileId: string;
@@ -38,18 +41,24 @@ export function CoordVinculos({ cargo }: { cargo: Cargo }) {
   const [senha, setSenha] = useState('');
   const [nomePessoa, setNomePessoa] = useState('');
   const [vinculos, setVinculos] = useState<Vinculo[]>([]);
+  const [desativados, setDesativados] = useState<Solto[]>([]);
   const [msg, setMsg] = useState<{ tipo: 'ok' | 'erro'; texto: string } | null>(null);
   const [ocupado, setOcupado] = useState(false);
 
   /** Busca campeonatos e vínculos (sem mexer no estado — quem chama aplica). */
-  const buscar = useCallback(async (): Promise<{ lista: Campeonato[]; vinculos: Vinculo[] }> => {
+  const buscar = useCallback(async (): Promise<Dados> => {
     const supabase = createClient();
-    const { data: camps } = await supabase.from('campeonatos').select('id, nome, ano').order('ano', { ascending: false });
+    const [{ data: camps }, { data: inativos }] = await Promise.all([
+      supabase.from('campeonatos').select('id, nome, ano').order('ano', { ascending: false }),
+      supabase.from('profiles').select('id, full_name, email').eq('role', cargo).eq('bloqueado', true).order('full_name'),
+    ]);
     const lista = (camps ?? []) as Campeonato[];
+    const desativados = (inativos ?? []) as Solto[];
     if (cargo === 'moderador') {
-      const { data } = await supabase.from('campeonato_moderadores').select('profile_id, campeonato_id, profiles(full_name, email)');
+      const { data } = await supabase.from('campeonato_moderadores').select('profile_id, campeonato_id, profiles(full_name, email, bloqueado)');
       return {
         lista,
+        desativados,
         vinculos: ((data ?? []) as Record<string, unknown>[]).map((v) => ({
           chave: `${v.profile_id}-${v.campeonato_id}`,
           profileId: v.profile_id as string,
@@ -58,9 +67,10 @@ export function CoordVinculos({ cargo }: { cargo: Cargo }) {
         })),
       };
     }
-    const { data } = await supabase.from('time_capitaes').select('id, profile_id, campeonato_id, time_id, profiles(full_name, email), times(nome)');
+    const { data } = await supabase.from('time_capitaes').select('id, profile_id, campeonato_id, time_id, profiles(full_name, email, bloqueado), times(nome)');
     return {
       lista,
+      desativados,
       vinculos: ((data ?? []) as Record<string, unknown>[]).map((v) => ({
         chave: v.id as string,
         capitaoId: v.id as string,
@@ -72,10 +82,11 @@ export function CoordVinculos({ cargo }: { cargo: Cargo }) {
     };
   }, [cargo]);
 
-  const aplicar = useCallback((d: { lista: Campeonato[]; vinculos: Vinculo[] }) => {
+  const aplicar = useCallback((d: Dados) => {
     setCampeonatos(d.lista);
     setCampeonatoId((atual) => atual || d.lista[0]?.id || '');
     setVinculos(d.vinculos);
+    setDesativados(d.desativados);
   }, []);
 
   const carregar = useCallback(async () => aplicar(await buscar()), [aplicar, buscar]);
@@ -136,6 +147,13 @@ export function CoordVinculos({ cargo }: { cargo: Cargo }) {
     else await carregar();
   }
 
+  async function aoMudarAcesso({ erro, texto }: { erro: string | null; texto: string }) {
+    setMsg(erro ? { tipo: 'erro', texto: erro } : { tipo: 'ok', texto });
+    if (!erro) await carregar();
+  }
+
+  // Quem foi desativado e ficou sem nenhum campeonato não aparece na lista de vínculos.
+  const semCampeonato = desativados.filter((d) => !vinculos.some((v) => v.profileId === d.id));
   const doCampeonato = vinculos.filter((v) => !campeonatoId || v.campeonatoId === campeonatoId);
   const nome = (p: Pessoa) => p?.full_name || p?.email || 'Sem nome';
 
@@ -180,12 +198,34 @@ export function CoordVinculos({ cargo }: { cargo: Cargo }) {
               <p className="text-xs text-[var(--text-dim)]">{v.pessoa?.email}</p>
               {cargo === 'capitao' && <p className="text-xs">{v.equipe ? `Equipe cadastrada: ${v.equipe}` : 'Aguardando equipe'}</p>}
             </div>
-            <button type="button" onClick={() => remover(v)} className="btn" aria-label={`Remover vínculo de ${nome(v.pessoa)}`}>
-              Remover vínculo
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <AcessoDaPessoa pessoaId={v.profileId} nome={nome(v.pessoa)} ativo={v.pessoa?.bloqueado !== true} aoMudar={aoMudarAcesso} />
+              <button type="button" onClick={() => remover(v)} className="btn" aria-label={`Remover vínculo de ${nome(v.pessoa)}`}>
+                Remover vínculo
+              </button>
+            </div>
           </li>
         ))}
       </ul>
+
+      {semCampeonato.length > 0 && (
+        <div className="grid gap-2">
+          <h3 className="text-sm font-bold">Desativados sem campeonato</h3>
+          <ul className="grid gap-2">
+            {semCampeonato.map((d) => (
+              <li key={d.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white/[0.04] px-4 py-3">
+                <div>
+                  <p className="font-bold">{nome(d)}</p>
+                  <p className="text-xs text-[var(--text-dim)]">{d.email}</p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <AcessoDaPessoa pessoaId={d.id} nome={nome(d)} ativo={false} aoMudar={aoMudarAcesso} />
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </section>
   );
 }

@@ -5,7 +5,8 @@ import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
-import { cargoDoBanco, destinoPorCargo, type Cargo } from '@/lib/auth/rotas';
+import { cargoDaSessao } from '@/lib/auth/cargo';
+import { destinoPorCargo, type Cargo } from '@/lib/auth/rotas';
 import { ROTULO_CARGO, iniciais } from '@/lib/auth/mensagens';
 import { CARGOS_ENTRAR } from '@/lib/midia/menu';
 import { FormEntrarEquipe } from './FormEntrarEquipe';
@@ -47,9 +48,11 @@ export function EntrarEquipe() {
           data: { user },
         } = await supabase.auth.getUser();
         if (!user) return;
-        const { data } = await supabase.from('profiles').select('role, full_name').eq('id', user.id).maybeSingle();
-        const perfil = data as { role?: string; full_name?: string } | null;
-        const cargo = cargoDoBanco(perfil?.role ?? 'autenticado');
+        const [{ cargo }, { data }] = await Promise.all([
+          cargoDaSessao(supabase),
+          supabase.from('profiles').select('full_name').eq('id', user.id).maybeSingle(),
+        ]);
+        const perfil = data as { full_name?: string } | null;
         if (vivo && ROTULO_CARGO[cargo]) setSessao({ nome: perfil?.full_name ?? '', cargo });
       } catch {
         /* sem sessão: mostra "Entrar" */

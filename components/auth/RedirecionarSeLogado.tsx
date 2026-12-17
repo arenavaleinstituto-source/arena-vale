@@ -3,7 +3,8 @@
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
-import { cargoDoBanco, destinoPorCargo } from '@/lib/auth/rotas';
+import { cargoDaSessao } from '@/lib/auth/cargo';
+import { destinoPorCargo } from '@/lib/auth/rotas';
 
 /** Na página /login: quem já tem sessão (ex.: veio pelo link do e-mail) vai direto ao painel. */
 export function RedirecionarSeLogado({ next = null }: { next?: string | null }) {
@@ -17,8 +18,8 @@ export function RedirecionarSeLogado({ next = null }: { next?: string | null }) 
           data: { user },
         } = await supabase.auth.getUser();
         if (!user || !vivo) return;
-        const { data } = await supabase.from('profiles').select('role').eq('id', user.id).maybeSingle();
-        const destino = destinoPorCargo(cargoDoBanco((data as { role?: string } | null)?.role ?? 'autenticado'), next);
+        const { cargo } = await cargoDaSessao(supabase);
+        const destino = destinoPorCargo(cargo, next);
         if (destino && vivo) router.replace(destino);
       } catch {
         /* fica no formulário */

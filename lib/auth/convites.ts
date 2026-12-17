@@ -10,7 +10,7 @@ export type ResultadoConvite =
 
 /** Operações de banco usadas pelo convite (injetadas para poder testar sem banco). */
 export type PortasConvite = {
-  buscarPerfilPorEmail(email: string): Promise<{ id: string; role: string } | null>;
+  buscarPerfilPorEmail(email: string): Promise<{ id: string; role: string; bloqueado?: boolean } | null>;
   convidarPorEmail(email: string, redirectTo: string, nome?: string | null): Promise<string>;
   /** Cria a conta já confirmada, com a senha definida pela coordenação. */
   criarComSenha(email: string, senha: string, nome: string): Promise<string>;
@@ -21,6 +21,7 @@ export type PortasConvite = {
 
 type Deps = PortasConvite & { quemChama: { cargo: Cargo; ehDono: boolean }; origem: string };
 
+const DESATIVADA = 'Essa conta está desativada. Use o botão Ativar na lista.';
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /**
@@ -44,8 +45,11 @@ export async function convidar(entrada: EntradaConvite, deps: Deps): Promise<Res
   const existente = await deps.buscarPerfilPorEmail(email);
   if (existente?.role === 'coordenador' || existente?.role === 'proprietario') {
     if (entrada.cargo !== 'coordenador') return { ok: false, status: 400, erro: 'Essa pessoa já faz parte da coordenação.' };
+    if (existente.bloqueado) return { ok: false, status: 400, erro: DESATIVADA };
     return { ok: true, jaTinhaConta: true };
   }
+  // Cadastrar de novo não reativa: só o botão Ativar devolve o acesso.
+  if (existente?.bloqueado) return { ok: false, status: 400, erro: DESATIVADA };
   if (existente && (existente.role === 'moderador' || existente.role === 'capitao') && existente.role !== entrada.cargo) {
     return { ok: false, status: 400, erro: `Essa pessoa já é ${ROTULO_CARGO[existente.role].toLowerCase()}. Use outro e-mail.` };
   }
@@ -72,7 +76,11 @@ export function portasSupabase(admin: SupabaseClient): PortasConvite {
       // E-mail exato do Auth (o do perfil pode não ser confiável; ilike trataria _ e % como curinga).
       const { data, error } = await admin.rpc('perfil_por_email', { e: email });
       if (error) throw new Error(error.message);
-      return (data as { id: string; role: string }[] | null)?.[0] ?? null;
+      const conta = (data as { id: string; role: string }[] | null)?.[0];
+      if (!conta) return null;
+      const { data: perfil, error: erroPerfil } = await admin.from('profiles').select('bloqueado').eq('id', conta.id).single();
+      if (erroPerfil) throw new Error(erroPerfil.message);
+      return { ...conta, bloqueado: (perfil as { bloqueado: boolean }).bloqueado };
     },
     async convidarPorEmail(email, redirectTo, nome) {
       const { data, error } = await admin.auth.admin.inviteUserByEmail(email, { redirectTo, data: nome ? { full_name: nome } : undefined });

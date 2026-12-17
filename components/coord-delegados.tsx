@@ -2,8 +2,9 @@
 
 import { useCallback, useEffect, useId, useState, type FormEvent } from 'react';
 import { createClient } from '@/lib/supabase/client';
+import { AcessoDaPessoa } from '@/components/painel/AcessoDaPessoa';
 
-type Delegado = { id: string; full_name?: string | null; email?: string | null };
+type Delegado = { id: string; full_name?: string | null; email?: string | null; bloqueado?: boolean };
 
 /** Gerenciamento de contas de delegado no painel da coordenação. */
 export function CoordDelegados() {
@@ -15,17 +16,18 @@ export function CoordDelegados() {
   const [msg, setMsg] = useState<{ tipo: 'ok' | 'erro'; texto: string } | null>(null);
   const [ocupado, setOcupado] = useState(false);
 
-  const carregar = useCallback(async () => {
-    const supabase = createClient();
-    const { data } = await supabase.from('profiles').select('id, full_name, email').eq('role', 'delegado').order('full_name');
-    setDelegados((data ?? []) as Delegado[]);
+  const buscar = useCallback(async (): Promise<Delegado[]> => {
+    const { data } = await createClient().from('profiles').select('id, full_name, email, bloqueado').eq('role', 'delegado').order('full_name');
+    return (data ?? []) as Delegado[];
   }, []);
+
+  const carregar = useCallback(async () => setDelegados(await buscar()), [buscar]);
 
   useEffect(() => {
     let vivo = true;
-    carregar().then(() => { if (!vivo) setDelegados([]); });
+    buscar().then((d) => { if (vivo) setDelegados(d); });
     return () => { vivo = false; };
-  }, [carregar]);
+  }, [buscar]);
 
   async function cadastrar(e: FormEvent) {
     e.preventDefault();
@@ -69,7 +71,7 @@ export function CoordDelegados() {
 
   async function remover(d: Delegado) {
     const supabase = createClient();
-    const { error } = await supabase.from('profiles').update({ role: 'autenticado' }).eq('id', d.id);
+    const { error } = await supabase.rpc('definir_cargo', { perfil: d.id, cargo: 'autenticado' });
     if (error) setMsg({ tipo: 'erro', texto: error.message });
     else await carregar();
   }
@@ -110,9 +112,20 @@ export function CoordDelegados() {
               <p className="font-bold">{nome(d)}</p>
               <p className="text-xs text-[var(--text-dim)]">{d.email}</p>
             </div>
-            <button type="button" onClick={() => remover(d)} className="btn" aria-label={`Remover delegado ${nome(d)}`}>
-              Remover
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <AcessoDaPessoa
+                pessoaId={d.id}
+                nome={nome(d)}
+                ativo={d.bloqueado !== true}
+                aoMudar={async ({ erro, texto }) => {
+                  setMsg(erro ? { tipo: 'erro', texto: erro } : { tipo: 'ok', texto });
+                  if (!erro) await carregar();
+                }}
+              />
+              <button type="button" onClick={() => remover(d)} className="btn" aria-label={`Remover delegado ${nome(d)}`}>
+                Remover
+              </button>
+            </div>
           </li>
         ))}
       </ul>

@@ -60,7 +60,7 @@ lib/
 
 Five roles in `profiles.role`: `proprietario`, `coordenador`, `moderador`, `capitao`, `delegado`.  
 `proprietario` is treated as `coordenador` everywhere except `/proprietario` routes (see [lib/auth/rotas.ts](lib/auth/rotas.ts)).  
-Route protection lives in a middleware-like pattern at the page level using `decidirRota()`.
+Route protection lives in a middleware-like pattern at the page level using `decidirRota()`. Access can be switched off without losing the role (`profiles.bloqueado`, migration `0026`, RPC `definir_acesso`): `cargo_atual()` returns null and `is_staff()` false while off, so check permissions through them (or `lerCargo`/`cargoDaSessao`), never by reading `profiles.role` directly.
 
 ### App Router groups
 

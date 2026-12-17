@@ -3,8 +3,9 @@
 import { useId, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
-import { cargoDoBanco, destinoPorCargo } from '@/lib/auth/rotas';
-import { MSG, mensagemDeErroLogin } from '@/lib/auth/mensagens';
+import { cargoDaSessao } from '@/lib/auth/cargo';
+import { destinoPorCargo } from '@/lib/auth/rotas';
+import { MSG, mensagemDeErroEmail, mensagemDeErroLogin } from '@/lib/auth/mensagens';
 
 const WHATSAPP = 'https://wa.me/5547988444404?text=Ol%C3%A1%2C%20preciso%20de%20ajuda%20com%20o%20acesso%20%C3%A0%20%C3%A1rea%20da%20equipe%20da%20Arena%20Vale.';
 
@@ -38,11 +39,11 @@ export function FormEntrarEquipe({ next = null, autoFocus = false }: Props) {
         setErro(mensagemDeErroLogin(error));
         return;
       }
-      const { data: perfil } = await supabase.from('profiles').select('role').eq('id', data.user.id).maybeSingle();
-      const destino = destinoPorCargo(cargoDoBanco((perfil as { role?: string } | null)?.role ?? 'autenticado'), next);
+      const { cargo, desativado } = await cargoDaSessao(supabase);
+      const destino = destinoPorCargo(cargo, next);
       if (!destino) {
         await supabase.auth.signOut();
-        setErro(MSG.semCargo);
+        setErro(desativado ? MSG.desativado : MSG.semCargo);
         return;
       }
       router.push(destino);
@@ -62,7 +63,7 @@ export function FormEntrarEquipe({ next = null, autoFocus = false }: Props) {
         email,
         options: { emailRedirectTo: `${origem()}/auth/confirm?next=/login`, shouldCreateUser: false },
       });
-      if (error) setErro(mensagemDeErroLogin(error));
+      if (error) setErro(mensagemDeErroEmail(error));
       else setAviso(MSG.linkEnviado);
     } catch {
       setErro(MSG.conexao);
@@ -75,7 +76,7 @@ export function FormEntrarEquipe({ next = null, autoFocus = false }: Props) {
     if (!email.trim()) return setErro(MSG.informeEmail);
     try {
       const { error } = await createClient().auth.resetPasswordForEmail(email, { redirectTo: `${origem()}/auth/confirm?next=/criar-senha` });
-      if (error) setErro(MSG.conexao);
+      if (error) setErro(mensagemDeErroEmail(error));
       else setAviso(MSG.resetEnviado);
     } catch {
       setErro(MSG.conexao);

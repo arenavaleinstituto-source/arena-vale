@@ -13,8 +13,8 @@ export async function POST(req: Request) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: 'Não autenticado' }, { status: 401 });
-  const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single();
-  if (profile?.role !== 'coordenador') return NextResponse.json({ error: 'Sem permissão' }, { status: 403 });
+  const { data: staff } = await supabase.rpc('is_staff');
+  if (staff !== true) return NextResponse.json({ error: 'Sem permissão' }, { status: 403 });
 
   const body = await req.json();
   const { data, error } = await supabase.from('patrocinadores').insert({ ...body, created_by: user.id }).select().single();
@@ -26,8 +26,8 @@ export async function DELETE(req: Request) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: 'Não autenticado' }, { status: 401 });
-  const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single();
-  if (profile?.role !== 'coordenador') return NextResponse.json({ error: 'Sem permissão' }, { status: 403 });
+  const { data: staff } = await supabase.rpc('is_staff');
+  if (staff !== true) return NextResponse.json({ error: 'Sem permissão' }, { status: 403 });
 
   const { id } = await req.json();
   const { error } = await supabase.from('patrocinadores').delete().eq('id', id);

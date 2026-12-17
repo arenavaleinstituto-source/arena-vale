@@ -52,6 +52,25 @@ describe('FormEntrarEquipe', () => {
     expect(push).not.toHaveBeenCalled();
   });
 
+  it('acesso desativado vê o aviso e é deslogado', async () => {
+    loginOk(null);
+    render(<FormEntrarEquipe />);
+    await entrar();
+    expect(await screen.findByText('Seu acesso está desativado. Fale com a coordenação.')).toBeInTheDocument();
+    expect(sb.auth.signOut).toHaveBeenCalled();
+    expect(push).not.toHaveBeenCalled();
+  });
+
+  it('falha do servidor ao mandar o e-mail não culpa a conexão', async () => {
+    sb = fakeSupabase();
+    sb.auth.resetPasswordForEmail.mockResolvedValue({ error: { status: 500, message: 'Error sending recovery email' } });
+    render(<FormEntrarEquipe />);
+    const u = userEvent.setup();
+    await u.type(screen.getByLabelText('E-mail'), 'pessoa@exemplo.com');
+    await u.click(screen.getByRole('button', { name: 'Esqueci minha senha' }));
+    expect(await screen.findByText(/Não foi possível enviar o e-mail agora/)).toBeInTheDocument();
+  });
+
   it('senha errada mostra "E-mail ou senha inválidos"', async () => {
     sb = fakeSupabase();
     sb.auth.signInWithPassword.mockResolvedValue({ data: { user: null }, error: { code: 'invalid_credentials', status: 400, message: 'Invalid login credentials' } });

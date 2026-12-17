@@ -31,8 +31,10 @@ const EXT_MIME: Record<string, string> = { jpg: 'image/jpeg', jpeg: 'image/jpeg'
 export function portasBot(admin: SupabaseClient): PortasBot {
   return {
     async perfilPorTelegram(telegramId) {
-      const { data } = await admin.from('profiles').select('id, role').eq('telegram_user_id', telegramId).maybeSingle();
-      return (data as { id: string; role: string } | null) ?? null;
+      const { data } = await admin.from('profiles').select('id, role, bloqueado').eq('telegram_user_id', telegramId).maybeSingle();
+      const p = data as { id: string; role: string; bloqueado: boolean } | null;
+      // Acesso desativado no painel: o bot trata como conta sem cargo.
+      return p && { id: p.id, role: p.bloqueado ? 'autenticado' : p.role };
     },
     async vincularCodigo(codigo, telegramId) {
       const agora = new Date();

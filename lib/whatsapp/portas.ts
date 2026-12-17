@@ -52,8 +52,10 @@ async function enviarWA(corpo: Record<string, unknown>): Promise<void> {
 export function portasWA(admin: SupabaseClient): PortasWA {
   return {
     async perfilPorTelefone(phone) {
-      const { data } = await admin.from('profiles').select('id, role').eq('whatsapp_phone', phone).maybeSingle();
-      return (data as { id: string; role: string } | null) ?? null;
+      const { data } = await admin.from('profiles').select('id, role, bloqueado').eq('whatsapp_phone', phone).maybeSingle();
+      const p = data as { id: string; role: string; bloqueado: boolean } | null;
+      // Acesso desativado no painel: o bot trata como conta sem cargo.
+      return p && { id: p.id, role: p.bloqueado ? 'autenticado' : p.role };
     },
 
     async vincularCodigo(codigo, phone) {

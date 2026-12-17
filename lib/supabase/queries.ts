@@ -7,8 +7,8 @@ export async function getDashboardStats() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error('Não autenticado');
-  const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single();
-  if (profile?.role !== 'coordenador') throw new Error('Sem permissão');
+  const { data: staff } = await supabase.rpc('is_staff');
+  if (staff !== true) throw new Error('Sem permissão');
 
   const [insc, campeonatos, times, jogos] = await Promise.all([
     supabase.from('inscricoes').select('id', { count: 'exact', head: true }).eq('status', 'pendente'),

@@ -3,8 +3,9 @@
 import { useId, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
+import { AcessoDaPessoa } from '@/components/painel/AcessoDaPessoa';
 
-export type Coordenador = { id: string; nome: string; email: string };
+export type Coordenador = { id: string; nome: string; email: string; ativo: boolean };
 type Props = { coordenadores: Coordenador[]; limite: number; donoId: string };
 
 const cartao = 'rounded-[24px] border border-white/10 bg-[#151517] p-6';
@@ -113,7 +114,7 @@ export function GestaoCoordenadores({ coordenadores, limite, donoId }: Props) {
 
       <section className={cartao}>
         <h2 className="text-2xl font-black uppercase text-white">Coordenação</h2>
-        <p className="mt-1 text-sm text-white/60">{coordenadores.length} de {limite} vagas ocupadas.</p>
+        <p className="mt-1 text-sm text-white/60">{coordenadores.length} de {limite} vagas ocupadas. Quem está desativado não entra no painel, mas continua ocupando a vaga.</p>
         <ul className="mt-5 grid gap-3">
           {coordenadores.map((c) => (
             <li key={c.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white/[0.04] px-4 py-3">
@@ -130,9 +131,21 @@ export function GestaoCoordenadores({ coordenadores, limite, donoId }: Props) {
                   <button type="button" onClick={() => setConfirmarRemocao(null)} className={`${botao} border border-white/20 text-white`}>Cancelar</button>
                 </span>
               ) : (
-                <button type="button" onClick={() => setConfirmarRemocao(c.id)} aria-label={`Remover ${c.nome || c.email}`} className={`${botao} border border-white/20 text-white hover:border-[#e50914]`}>
-                  Remover
-                </button>
+                <span className="flex flex-wrap items-center gap-2">
+                  <AcessoDaPessoa
+                    pessoaId={c.id}
+                    nome={c.nome || c.email}
+                    ativo={c.ativo}
+                    className={`${botao} border border-white/20 text-white hover:border-[#e50914]`}
+                    aoMudar={({ erro, texto }) => {
+                      setMsg(erro ? { tipo: 'erro', texto: erro } : { tipo: 'ok', texto });
+                      if (!erro) router.refresh();
+                    }}
+                  />
+                  <button type="button" onClick={() => setConfirmarRemocao(c.id)} aria-label={`Remover ${c.nome || c.email}`} className={`${botao} border border-white/20 text-white hover:border-[#e50914]`}>
+                    Remover
+                  </button>
+                </span>
               )}
             </li>
           ))}

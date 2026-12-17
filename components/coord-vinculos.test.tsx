@@ -91,6 +91,21 @@ describe('CoordVinculos', () => {
     expect(screen.getByText('Aguardando equipe')).toBeInTheDocument();
   });
 
+  it('desativa moderador da lista e reativa quem ficou sem campeonato', async () => {
+    sb = fakeConsultas({
+      campeonatos: CAMPS,
+      campeonato_moderadores: [{ profile_id: 'm1', campeonato_id: 'c1', profiles: { full_name: 'Mesa 1', email: 'm@e.com', bloqueado: false } }],
+      profiles: [{ id: 'm2', full_name: 'Mesa 2', email: 'm2@e.com' }],
+    });
+    render(<CoordVinculos cargo="moderador" />);
+    const u = userEvent.setup();
+    await u.click(await screen.findByRole('button', { name: 'Desativar Mesa 1' }));
+    expect(sb.rpc).toHaveBeenLastCalledWith('definir_acesso', { perfil: 'm1', ativo: false });
+    expect(await screen.findByText('O acesso de Mesa 1 foi desativado.')).toBeInTheDocument();
+    await u.click(screen.getByRole('button', { name: 'Ativar Mesa 2' }));
+    expect(sb.rpc).toHaveBeenLastCalledWith('definir_acesso', { perfil: 'm2', ativo: true });
+  });
+
   it('remover vínculo de moderador apaga a linha do campeonato', async () => {
     sb = fakeConsultas({
       campeonatos: CAMPS,

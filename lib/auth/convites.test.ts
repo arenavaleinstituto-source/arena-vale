@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { convidar, type PortasConvite } from './convites';
 
-function portas(over: Partial<PortasConvite> = {}, existente: { id: string; role: string } | null = null) {
+function portas(over: Partial<PortasConvite> = {}, existente: { id: string; role: string; bloqueado?: boolean } | null = null) {
   const p: PortasConvite = {
     buscarPerfilPorEmail: vi.fn().mockResolvedValue(existente),
     convidarPorEmail: vi.fn().mockResolvedValue('novo-id'),
@@ -118,6 +118,14 @@ describe('convidar', () => {
     const p = portas({}, { id: 'm1', role: 'moderador' });
     const r = await convidar({ email: 'a@b.com', cargo: 'capitao', campeonatoId: 'c1' }, { quemChama: coord, origem: ORIGEM, ...p });
     expect(r).toEqual({ ok: false, status: 400, erro: 'Essa pessoa já é moderador. Use outro e-mail.' });
+  });
+
+  it.each([['moderador', coord], ['coordenador', dono]] as const)('cadastrar de novo não reativa %s desativado', async (cargo, quemChama) => {
+    const p = portas({}, { id: 'x1', role: cargo, bloqueado: true });
+    const r = await convidar({ email: 'a@b.com', cargo, campeonatoId: 'c1' }, { quemChama, origem: ORIGEM, ...p });
+    expect(r).toEqual({ ok: false, status: 400, erro: 'Essa conta está desativada. Use o botão Ativar na lista.' });
+    expect(p.definirCargo).not.toHaveBeenCalled();
+    expect(p.vincular).not.toHaveBeenCalled();
   });
 
   it('limite de coordenadores devolve 400 com a mensagem do banco', async () => {

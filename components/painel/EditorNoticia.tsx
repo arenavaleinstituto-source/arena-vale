@@ -165,7 +165,13 @@ export function EditorNoticia({ noticia, modo, diasVideo = 30, onSalvo, onFechar
     // Arquivo de vídeo trocado ou removido: só agora, com a notícia salva, apaga o antigo do armazenamento.
     const antigo = noticia?.video_url?.split('/object/public/noticias/')[1];
     if (antigo && noticia?.video_url !== dados.video_url) await supabase.storage.from('noticias').remove([decodeURIComponent(antigo.split('?')[0])]);
-    setMensagem(status === 'publicado' ? 'Publicada! Já aparece no site em até 1 minuto.' : 'Rascunho salvo.');
+    // Publicou, editou ou tirou do ar: o site descarta a cópia antiga. Se falhar, ele se atualiza sozinho depois.
+    const atualizado =
+      (status === 'publicado' || noticia?.status === 'publicado') &&
+      (await fetch('/api/noticias/atualizar', { method: 'POST' }).then((x) => x.ok, () => false));
+    setMensagem(
+      status !== 'publicado' ? 'Rascunho salvo.' : atualizado ? 'Publicada! Já está no site.' : 'Publicada! Deve aparecer no site em alguns minutos.',
+    );
     const salva = { ...(noticia ?? ({} as NoticiaMidia)), ...(r.data as NoticiaMidia) };
     if (status === 'publicado' && postarStory && !storyPostado) {
       setOcupado(true);

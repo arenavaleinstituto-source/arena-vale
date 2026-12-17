@@ -21,7 +21,12 @@ export function fakeSupabase(opts: { role?: string | null; nome?: string; userId
   return {
     auth,
     from: vi.fn(() => consulta),
-    rpc: vi.fn().mockResolvedValue({ data: opts.dono === true, error: null }),
+    // cargo_atual: null = acesso desativado; sem `role` informado = conta sem cargo.
+    rpc: vi.fn(async (nome: string) =>
+      nome === 'cargo_atual'
+        ? { data: opts.role === undefined ? 'autenticado' : opts.role, error: null }
+        : { data: opts.dono === true, error: null },
+    ),
     perfil: consulta,
   };
 }

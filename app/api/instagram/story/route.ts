@@ -16,8 +16,8 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ status: 'erro', erro: 'Entre de novo no painel.' }, { status: 401 });
-  const { data: perfil } = await supabase.from('profiles').select('role').eq('id', user.id).single();
-  if (perfil?.role !== 'coordenador') return NextResponse.json({ status: 'erro', erro: 'Sem permissão.' }, { status: 403 });
+  const { data: staff } = await supabase.rpc('is_staff');
+  if (staff !== true) return NextResponse.json({ status: 'erro', erro: 'Sem permissão.' }, { status: 403 });
 
   const { id } = (await req.json().catch(() => ({}))) as { id?: string };
   if (!id) return NextResponse.json({ status: 'erro', erro: 'Notícia não informada.' }, { status: 400 });

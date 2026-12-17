@@ -10,7 +10,7 @@ export type SumulaStatus = 'rascunho' | 'pendente_assinatura' | 'validada' | 'co
 export type EventoTipo = 'gol' | 'cartao_amarelo' | 'cartao_vermelho' | 'substituicao' | 'inicio' | 'fim';
 
 // Tipos manuais (rode `supabase gen types typescript --local` para gerar automaticamente)
-export interface Profile { id: string; full_name: string; email: string; role: UserRole; phone?: string; avatar_url?: string; cpf?: string; created_at: string; updated_at: string; }
+export interface Profile { id: string; full_name: string; email: string; role: UserRole; bloqueado: boolean; phone?: string; avatar_url?: string; cpf?: string; created_at: string; updated_at: string; }
 export interface Campeonato { id: string; nome: string; ano: number; categoria?: string; formato?: string; status: CampeonatoStatus; data_inicio?: string; data_fim?: string; logo_url?: string; descricao?: string; created_by?: string; created_at: string; }
 export interface Time { id: string; nome: string; sigla: string; escudo_url?: string; escudo_cor?: string; cidade?: string; fundacao?: string; responsavel_id?: string; created_at: string; }
 export interface Inscricao { id: string; campeonato_id: string; time_id: string; categoria?: string; valor_pago?: number; status: InscricaoStatus; submitted_at: string; approved_at?: string; approved_by?: string; }

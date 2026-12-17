@@ -97,13 +97,14 @@ describe('EditorNoticia', () => {
   });
 
   it('foto: Story só se marcar; desmarcado não chama o Instagram', async () => {
-    const fetchMock = vi.fn();
+    const fetchMock = vi.fn(async (_url: string) => new Response(JSON.stringify({ ok: true })));
     vi.stubGlobal('fetch', fetchMock);
     render(<EditorNoticia noticia={n()} modo="guardar_arquivo" onSalvo={vi.fn()} onFechar={vi.fn()} />);
     expect(screen.getByLabelText('Postar no Story do Instagram ao publicar')).not.toBeChecked();
     await userEvent.setup().click(screen.getByRole('button', { name: 'Publicar' }));
     await waitFor(() => expect(escritas.length).toBe(1));
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(await screen.findByText('Publicada! Já está no site.')).toBeInTheDocument();
+    expect(fetchMock.mock.calls.map(([url]) => url)).not.toContain('/api/instagram/story');
     vi.unstubAllGlobals();
   });
 

@@ -17,7 +17,7 @@ export default async function ProprietarioPage() {
   if (!ehDono || !userId) notFound();
 
   const [{ data: perfis }, { data: marca }] = await Promise.all([
-    supabase.from('profiles').select('id, full_name, email').eq('role', 'coordenador').order('created_at'),
+    supabase.from('profiles').select('id, full_name, email, bloqueado').eq('role', 'coordenador').order('created_at'),
     supabase.from('proprietario').select('limite_coordenadores').eq('profile_id', userId).maybeSingle(),
   ]);
 
@@ -25,6 +25,7 @@ export default async function ProprietarioPage() {
     id: p.id as string,
     nome: (p.full_name as string | null) ?? '',
     email: (p.email as string | null) ?? '',
+    ativo: p.bloqueado !== true,
   }));
   const limite = (marca as { limite_coordenadores?: number } | null)?.limite_coordenadores ?? 3;
 

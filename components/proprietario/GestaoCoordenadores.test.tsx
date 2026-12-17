@@ -9,9 +9,9 @@ vi.mock('@/lib/supabase/client', () => ({ createClient: () => ({ rpc }) }));
 
 import { GestaoCoordenadores } from './GestaoCoordenadores';
 
-const DONO = { id: 'dono', nome: 'Paulo Miranda', email: 'pmmiranda2017@gmail.com' };
-const ANA = { id: 'ana', nome: 'Ana Lima', email: 'ana@exemplo.com' };
-const BETO = { id: 'beto', nome: 'Beto Reis', email: 'beto@exemplo.com' };
+const DONO = { id: 'dono', nome: 'Paulo Miranda', email: 'pmmiranda2017@gmail.com', ativo: true };
+const ANA = { id: 'ana', nome: 'Ana Lima', email: 'ana@exemplo.com', ativo: true };
+const BETO = { id: 'beto', nome: 'Beto Reis', email: 'beto@exemplo.com', ativo: false };
 
 describe('GestaoCoordenadores', () => {
   beforeEach(() => {
@@ -67,6 +67,26 @@ describe('GestaoCoordenadores', () => {
     await u.click(screen.getByRole('button', { name: 'Confirmar remoção' }));
     await waitFor(() => expect(rpc).toHaveBeenCalledWith('definir_cargo', { perfil: 'ana', cargo: 'autenticado' }));
     expect(refresh).toHaveBeenCalled();
+  });
+
+  it('liga e desliga o acesso dos outros, nunca o próprio', async () => {
+    render(<GestaoCoordenadores coordenadores={[DONO, ANA, BETO]} limite={3} donoId="dono" />);
+    expect(screen.queryByRole('button', { name: 'Desativar Paulo Miranda' })).toBeNull();
+    const u = userEvent.setup();
+    await u.click(screen.getByRole('button', { name: 'Desativar Ana Lima' }));
+    expect(rpc).toHaveBeenLastCalledWith('definir_acesso', { perfil: 'ana', ativo: false });
+    expect(await screen.findByText('O acesso de Ana Lima foi desativado.')).toBeInTheDocument();
+    expect(refresh).toHaveBeenCalled();
+    await u.click(screen.getByRole('button', { name: 'Ativar Beto Reis' }));
+    expect(rpc).toHaveBeenLastCalledWith('definir_acesso', { perfil: 'beto', ativo: true });
+  });
+
+  it('erro do banco aparece e a lista não é recarregada', async () => {
+    rpc.mockResolvedValueOnce({ data: null, error: { message: 'Sem permissão.' } });
+    render(<GestaoCoordenadores coordenadores={[DONO, ANA]} limite={3} donoId="dono" />);
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Desativar Ana Lima' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Sem permissão.');
+    expect(refresh).not.toHaveBeenCalled();
   });
 
   it('baixar o limite pede para escolher quem sai e envia remover', async () => {

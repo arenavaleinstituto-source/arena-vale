@@ -3,7 +3,8 @@
 import { useEffect, useId, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
-import { cargoDoBanco, destinoPorCargo } from '@/lib/auth/rotas';
+import { cargoDaSessao } from '@/lib/auth/cargo';
+import { destinoPorCargo } from '@/lib/auth/rotas';
 import { MSG } from '@/lib/auth/mensagens';
 
 const MIN = 8;
@@ -60,11 +61,8 @@ export function FormCriarSenha() {
       const supabase = createClient();
       const { error } = await supabase.auth.updateUser({ password: senha });
       if (error) return setErro(MSG.conexao);
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      const { data } = await supabase.from('profiles').select('role').eq('id', user?.id ?? '').maybeSingle();
-      router.push(destinoPorCargo(cargoDoBanco((data as { role?: string } | null)?.role ?? 'autenticado')) ?? '/');
+      const { cargo } = await cargoDaSessao(supabase);
+      router.push(destinoPorCargo(cargo) ?? '/');
     } catch {
       setErro(MSG.conexao);
     } finally {
