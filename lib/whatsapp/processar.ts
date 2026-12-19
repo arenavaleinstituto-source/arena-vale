@@ -3,7 +3,7 @@
  * Fala com o banco e com a Cloud API só pelas "portas", para poder ser testado sem eles.
  * Padrão análogo ao bot do Telegram (lib/telegram/processar.ts).
  */
-import { lugarDaLogo, type LugarDaLogo } from '@/lib/midia/agenda-esportiva';
+import { AVISO_AGENDA_SEM_FOTO, ehAgendaSemFoto, lugarDaLogo, type LugarDaLogo } from '@/lib/midia/agenda-esportiva';
 import { servicoDoLink } from '@/lib/midia/links';
 import type { ModoVideo } from '@/lib/midia/noticias';
 import { comandoVincular, extrairRascunhoWA, TITULO_PADRAO, type WaMessage } from './extrair';
@@ -91,6 +91,10 @@ async function criarRascunho(
   origem: string,
 ): Promise<void> {
   const r = extrairRascunhoWA(msg);
+  if (msg.type === 'text' && ehAgendaSemFoto({ ...r, temMidia: Boolean(r.video_link) })) {
+    await p.enviarMensagem(phone, AVISO_AGENDA_SEM_FOTO);
+    return;
+  }
   const { modo, dias } = await p.modoVideo();
 
   const guardarVideo = Boolean(r.videoMediaId) && modo === 'guardar_arquivo';

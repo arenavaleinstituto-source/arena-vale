@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
+import { caminhoNoBucket } from '@/lib/midia/bucket';
 import { CATEGORIAS_MIDIA, mapearNoticiaMidia, type ModoVideo, type NoticiaMidia } from '@/lib/midia/noticias';
 import { EditorNoticia } from './EditorNoticia';
 import { VincularTelegram } from './VincularTelegram';
@@ -22,6 +23,9 @@ export function AbaNoticias() {
   const [erro, setErro] = useState(false);
   const [filtro, setFiltro] = useState<Filtro>(SEM_FILTRO);
   const [modo, setModo] = useState<{ modo: ModoVideo; dias: number }>({ modo: 'guardar_arquivo', dias: 30 });
+  const [marcadas, setMarcadas] = useState<Set<string>>(() => new Set());
+  const [excluindo, setExcluindo] = useState(false);
+  const [aviso, setAviso] = useState('');
   const [editando, setEditando] = useState<string | 'nova' | null>(() => params?.get('editar') ?? null);
 
   useEffect(() => {
@@ -64,6 +68,42 @@ export function AbaNoticias() {
       ),
     [lista, filtro],
   );
+
+  // Só contam as marcadas que aparecem com o filtro atual: ninguém apaga o que não está vendo.
+  const selecionadas = visiveis.filter((n) => marcadas.has(n.id));
+  const todasMarcadas = visiveis.length > 0 && selecionadas.length === visiveis.length;
+
+  function marcar(id: string) {
+    setAviso('');
+    setMarcadas((m) => {
+      const nova = new Set(m);
+      if (!nova.delete(id)) nova.add(id);
+      return nova;
+    });
+  }
+
+  /** Apaga de vez as notícias marcadas e os arquivos delas (cartaz e vídeo) guardados no site. */
+  async function excluirSelecionadas() {
+    if (!selecionadas.length) return;
+    const noAr = selecionadas.filter((n) => n.status === 'publicado').length;
+    const quantas = selecionadas.length === 1 ? 'a notícia selecionada' : `as ${selecionadas.length} notícias selecionadas`;
+    const alerta = noAr ? ` ${noAr === 1 ? 'Uma delas está' : `${noAr} delas estão`} no ar e sai do site.` : '';
+    if (!window.confirm(`Excluir ${quantas}?${alerta} As curtidas e os comentários somem junto. Não dá para desfazer.`)) return;
+    setExcluindo(true);
+    setAviso('');
+    const sb = createClient();
+    const { data, error } = await sb.from('noticias').delete().in('id', selecionadas.map((n) => n.id)).select('id');
+    const apagadas = new Set(((data ?? []) as { id: string }[]).map((d) => d.id));
+    const foram = selecionadas.filter((n) => apagadas.has(n.id));
+    const arquivos = foram.flatMap((n) => [n.imagem_url, n.video_url]).map((u) => caminhoNoBucket('noticias', u)).filter((c): c is string => !!c);
+    if (arquivos.length) await sb.storage.from('noticias').remove(arquivos).catch(() => null);
+    if (foram.some((n) => n.status === 'publicado')) await fetch('/api/noticias/atualizar', { method: 'POST' }).catch(() => null);
+    setLista((l) => l.filter((n) => !apagadas.has(n.id)));
+    setMarcadas((m) => new Set([...m].filter((id) => !apagadas.has(id))));
+    setExcluindo(false);
+    if (error || foram.length < selecionadas.length) setAviso(foram.length ? `Excluí ${foram.length}, mas não consegui excluir as outras.` : 'Não consegui excluir as notícias selecionadas.');
+    else setAviso(foram.length === 1 ? 'Notícia excluída.' : `${foram.length} notícias excluídas.`);
+  }
 
   if (editando) {
     const noticia = editando === 'nova' ? null : (lista.find((n) => n.id === editando) ?? null);
@@ -128,6 +168,41 @@ export function AbaNoticias() {
           </select>
         </div>
 
+        {carregado && !erro && visiveis.length > 0 && (
+          <div className="flex flex-wrap items-center gap-3">
+            <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-av-cinza">
+              <input
+                type="checkbox"
+                className="h-5 w-5 accent-av-vermelho"
+                checked={todasMarcadas}
+                onChange={() => {
+                  setAviso('');
+                  setMarcadas(todasMarcadas ? new Set() : new Set(visiveis.map((n) => n.id)));
+                }}
+              />
+              Selecionar todas
+            </label>
+            {selecionadas.length > 0 && (
+              <>
+                <span className="text-sm text-av-branco">
+                  {selecionadas.length === 1 ? '1 selecionada' : `${selecionadas.length} selecionadas`}
+                </span>
+                <button type="button" disabled={excluindo} onClick={() => void excluirSelecionadas()} className="btn-leve !border-av-vermelho/50 !text-av-vermelho-claro disabled:opacity-50">
+                  {excluindo ? 'Excluindo…' : 'Excluir selecionadas'}
+                </button>
+                <button type="button" disabled={excluindo} onClick={() => setMarcadas(new Set())} className="btn-leve disabled:opacity-50">
+                  Desmarcar
+                </button>
+              </>
+            )}
+          </div>
+        )}
+        {aviso && (
+          <p role="status" className="text-sm text-av-cinza">
+            {aviso}
+          </p>
+        )}
+
         {!carregado ? (
           <p className="text-av-cinza">Carregando…</p>
         ) : erro ? (
@@ -139,8 +214,15 @@ export function AbaNoticias() {
         ) : (
           <ul aria-label="Notícias" className="grid gap-2">
             {visiveis.map((n) => (
-              <li key={n.id}>
-                <button type="button" onClick={() => abrir(n.id)} className="flex w-full items-center gap-4 rounded-2xl border border-av-linha bg-av-grafite-2 p-3 text-left hover:border-av-vermelho">
+              <li key={n.id} className={`flex min-w-0 items-center gap-2 rounded-2xl border bg-av-grafite-2 pl-3 hover:border-av-vermelho ${marcadas.has(n.id) ? 'border-av-vermelho' : 'border-av-linha'}`}>
+                <input
+                  type="checkbox"
+                  aria-label={`Selecionar "${n.titulo || 'Sem título'}"`}
+                  className="h-5 w-5 shrink-0 cursor-pointer accent-av-vermelho"
+                  checked={marcadas.has(n.id)}
+                  onChange={() => marcar(n.id)}
+                />
+                <button type="button" onClick={() => abrir(n.id)} className="flex min-w-0 flex-1 items-center gap-4 p-3 pl-1 text-left">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={n.imagem_url || '/og-banner.jpg'} alt="" className="h-16 w-11 shrink-0 rounded-lg object-cover" />
                   <span className="min-w-0 flex-1">

@@ -185,6 +185,19 @@ describe('processarUpdate', () => {
     expect(p.guardarArquivo).toHaveBeenCalledWith('telegram/5-7.jpg', new Uint8Array([7, 7]), 'image/jpeg');
   });
 
+  it('só o texto "Agenda esportiva", sem a tabela: avisa e não cria notícia vazia', async () => {
+    const p = portas();
+    await processarUpdate({ message: { message_id: 8, chat: { id: 5 }, from: { id: 42 }, text: 'Agenda esportiva' } }, p, ORIGEM);
+    expect(p.inserirRascunho).not.toHaveBeenCalled();
+    expect(p.enviarMensagem).toHaveBeenCalledWith(5, expect.stringContaining('legenda'));
+  });
+
+  it('agenda esportiva escrita em texto, com os jogos, continua virando notícia', async () => {
+    const p = portas();
+    await processarUpdate({ message: { message_id: 9, chat: { id: 5 }, from: { id: 42 }, text: 'Agenda esportiva\n20h Flamengo x Paulistano' } }, p, ORIGEM);
+    expect(p.inserirRascunho).toHaveBeenCalled();
+  });
+
   it('tabela da agenda esportiva: a logo vai acima, sem tapar os canais', async () => {
     const p = portas();
     await processarUpdate(foto({ caption: 'A agenda esportiva desta QUINTA-FEIRA (17/12/2026)' }), p, ORIGEM);

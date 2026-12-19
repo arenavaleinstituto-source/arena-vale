@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
+import { pintarTabela } from './tabela';
 
 let logoCache: Buffer | null = null;
 async function logo(): Promise<Buffer> {
@@ -42,10 +43,13 @@ export async function carimbarLogo(bytes: Uint8Array): Promise<Uint8Array> {
 
 /**
  * Para tabelas (agenda esportiva): a imagem fica inteira, sem nada por cima, e a logo
- * vai centrada numa faixa preta acrescentada acima dela. Devolve sempre JPEG.
+ * vai centrada numa faixa preta acrescentada acima dela. As linhas da tabela ganham as
+ * nossas cores; se a imagem não for reconhecida como tabela, fica com as cores originais.
+ * Devolve sempre JPEG.
  */
 export async function carimbarLogoAcima(bytes: Uint8Array): Promise<Uint8Array> {
-  const original = await sharp(bytes).rotate().flatten({ background: '#ffffff' }).jpeg({ quality: 92 }).toBuffer();
+  const pintada = await pintarTabela(bytes).catch((e) => (console.error('[imagem] falha ao pintar a tabela', e), null));
+  const original = await sharp(pintada ?? bytes).rotate().flatten({ background: '#ffffff' }).jpeg({ quality: 92 }).toBuffer();
   const { width: w = 0 } = await sharp(original).metadata();
   const faixa = Math.max(44, Math.round(w * 0.12));
   const alt = Math.round(faixa * 0.76);

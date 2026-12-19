@@ -2,7 +2,7 @@
  * O que o bot faz com cada mensagem (spec 2026-11-08, seção 4.4; Fase 3, seção 10).
  * Fala com o banco e com o Telegram só pelas "portas", para poder ser testado sem eles.
  */
-import { lugarDaLogo, type LugarDaLogo } from '@/lib/midia/agenda-esportiva';
+import { AVISO_AGENDA_SEM_FOTO, ehAgendaSemFoto, lugarDaLogo, type LugarDaLogo } from '@/lib/midia/agenda-esportiva';
 import { servicoDoLink } from '@/lib/midia/links';
 import { extrairConfronto } from '@/lib/midia/confronto';
 import type { ModoVideo } from '@/lib/midia/noticias';
@@ -142,6 +142,10 @@ async function criarRascunho(msgOriginal: TgMessage & { chat: { id: number } }, 
     ? { ...msgOriginal, ...(msgOriginal.text !== undefined ? { text: parceiro.texto } : { caption: parceiro.texto }) }
     : msgOriginal;
   const r = extrairRascunho(msg);
+  if (ehAgendaSemFoto({ ...r, temMidia: Boolean(r.fotoFileId || r.videoFileId || r.video_link || msg.document) })) {
+    await p.enviarMensagem(chat, AVISO_AGENDA_SEM_FOTO);
+    return;
+  }
   const { modo, dias } = await p.modoVideo();
   const guardarVideo = Boolean(r.videoFileId) && modo === 'guardar_arquivo' && (r.videoTamanho ?? 0) <= LIMITE_VIDEO;
   // Vídeo demora para baixar: avisa logo, para ninguém achar que não chegou.
