@@ -15,7 +15,7 @@ export function CabecalhoEquipe({ titulo, subtitulo }: { titulo: string; subtitu
             {subtitulo && <p className="mt-1 text-xs text-av-cinza">{subtitulo}</p>}
           </div>
         </div>
-        <Link href="/" className="btn-leve">
+        <Link href="/" className="btn-leve shrink-0 whitespace-nowrap">
           Ver o site
         </Link>
       </div>

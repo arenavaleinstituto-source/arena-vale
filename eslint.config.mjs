@@ -38,5 +38,5 @@ export default defineConfig([
       '@next/next/no-html-link-for-pages': 'warn',
     },
   },
-  globalIgnores(['.next/**', 'node_modules/**', '.superpowers/**', 'next-env.d.ts']),
+  globalIgnores(['.next/**', 'node_modules/**', '.superpowers/**', '.agents/**', '.claude/**', 'next-env.d.ts']),
 ]);

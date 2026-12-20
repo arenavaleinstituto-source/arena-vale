@@ -72,7 +72,7 @@ export function MeusCampeonatos({ campeonatos, ehCoordenacao, onAbrir, tipo }: P
         <ul className="grid gap-2">
           {lista.map((c) => (
             <li key={c.id} className="flex flex-wrap items-center gap-3 rounded-xl border border-av-linha bg-av-grafite-2 p-3">
-              <span className="min-w-0 flex-1">
+              <span className="min-w-0 flex-1 basis-full sm:basis-0">
                 <strong className="block truncate">
                   {c.nome}
                 </strong>
@@ -89,18 +89,20 @@ export function MeusCampeonatos({ campeonatos, ehCoordenacao, onAbrir, tipo }: P
                   )}
                 </span>
               </span>
-              <Link href={caminhoDoEvento(c)} target="_blank" className="btn-leve">
-                Pré-visualizar
-              </Link>
-              {onAbrir ? (
-                <button type="button" className="btn-forte" onClick={() => onAbrir(c.id)}>
-                  Abrir
-                </button>
-              ) : (
-                <Link href={`?campeonato=${c.id}`} className="btn-forte">
-                  Abrir
+              <span className="flex w-full gap-2 sm:w-auto [&>*]:flex-1 sm:[&>*]:flex-none">
+                <Link href={caminhoDoEvento(c)} target="_blank" className="btn-leve">
+                  Pré-visualizar
                 </Link>
-              )}
+                {onAbrir ? (
+                  <button type="button" className="btn-forte" onClick={() => onAbrir(c.id)}>
+                    Abrir
+                  </button>
+                ) : (
+                  <Link href={`?campeonato=${c.id}`} className="btn-forte">
+                    Abrir
+                  </Link>
+                )}
+              </span>
             </li>
           ))}
         </ul>

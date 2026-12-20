@@ -39,3 +39,6 @@ coverage/
 
 # Superpowers scratch workspace
 .superpowers/
+
+# Arquivos temporários da CLI do Supabase
+supabase/.temp/
