@@ -3,22 +3,50 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { montarStory } from '@/lib/imagem/story';
 import type { ContaInstagram, PortasStory } from './story';
 
-const GRAPH = 'https://graph.instagram.com/v23.0';
+/**
+ * Dois tipos de chave: a do "login do Instagram" começa com IG, fala com graph.instagram.com e vence em 60 dias
+ * (renovada pela rotina diária); a do "login unificado" (usuário do sistema, começa com EAA) fala com
+ * graph.facebook.com e nunca vence.
+ */
+export const chaveDoInstagram = (token: string) => token.startsWith('IG');
+export const enderecoGraph = (token: string) =>
+  chaveDoInstagram(token) ? 'https://graph.instagram.com/v23.0' : 'https://graph.facebook.com/v23.0';
 
-type RespostaGraph = { id?: string; status_code?: string; access_token?: string; error?: { message?: string } };
+type RespostaGraph = {
+  id?: string;
+  user_id?: string | number;
+  status_code?: string;
+  access_token?: string;
+  data?: { instagram_business_account?: { id?: string } }[];
+  error?: { message?: string };
+};
 
-async function graph(metodo: 'GET' | 'POST', caminho: string, params: Record<string, string>): Promise<RespostaGraph> {
+async function graph(metodo: 'GET' | 'POST', caminho: string, params: Record<string, string> & { access_token: string }): Promise<RespostaGraph> {
+  const base = enderecoGraph(params.access_token);
   const corpo = new URLSearchParams(params);
   const r =
     metodo === 'GET'
-      ? await fetch(`${GRAPH}/${caminho}?${corpo}`, { signal: AbortSignal.timeout(20000) })
-      : await fetch(`${GRAPH}/${caminho}`, { method: 'POST', body: corpo, signal: AbortSignal.timeout(20000) });
+      ? await fetch(`${base}/${caminho}?${corpo}`, { signal: AbortSignal.timeout(20000) })
+      : await fetch(`${base}/${caminho}`, { method: 'POST', body: corpo, signal: AbortSignal.timeout(20000) });
   const json = (await r.json().catch(() => ({}))) as RespostaGraph;
   if (!r.ok || json.error) throw new Error(json.error?.message ?? `Instagram respondeu ${r.status}`);
   return json;
 }
 
 const hash = (t: string) => createHash('sha256').update(t).digest('hex');
+
+/** Número da conta do Instagram a partir da chave, para não precisar copiá-lo do painel da Meta. */
+export async function descobrirConta(token: string): Promise<string> {
+  if (chaveDoInstagram(token)) {
+    const r = await graph('GET', 'me', { fields: 'user_id', access_token: token });
+    if (r.user_id) return String(r.user_id);
+  } else {
+    const r = await graph('GET', 'me/accounts', { fields: 'instagram_business_account', access_token: token });
+    const id = r.data?.find((p) => p.instagram_business_account?.id)?.instagram_business_account?.id;
+    if (id) return id;
+  }
+  throw new Error('A chave não está ligada a nenhuma conta do Instagram.');
+}
 
 /**
  * Conta do Instagram: a chave colada na Vercel (INSTAGRAM_ACCESS_TOKEN + INSTAGRAM_USER_ID) entra no banco
@@ -28,21 +56,23 @@ export async function lerConta(admin: SupabaseClient): Promise<ContaInstagram | 
   const envToken = process.env.INSTAGRAM_ACCESS_TOKEN?.trim();
   const envUser = process.env.INSTAGRAM_USER_ID?.trim();
   const { data } = await admin.from('instagram_conta').select('ig_user_id, token, token_env_hash').eq('id', 'main').maybeSingle();
-  if (envToken && envUser && data?.token_env_hash !== hash(envToken)) {
+  if (envToken && data?.token_env_hash !== hash(envToken)) {
+    const userId = envUser || (await descobrirConta(envToken));
     await admin
       .from('instagram_conta')
-      .upsert({ id: 'main', ig_user_id: envUser, token: envToken, token_env_hash: hash(envToken), renovado_em: new Date().toISOString() });
-    return { userId: envUser, token: envToken };
+      .upsert({ id: 'main', ig_user_id: userId, token: envToken, token_env_hash: hash(envToken), renovado_em: new Date().toISOString() });
+    return { userId, token: envToken };
   }
   if (data) return { userId: data.ig_user_id as string, token: data.token as string };
   return null;
 }
 
-/** A chave do Instagram vale 60 dias: renova se a última renovação tiver mais de 7 dias. */
-export async function renovarChaveInstagram(admin: SupabaseClient): Promise<'renovada' | 'em_dia' | 'sem_conta'> {
+/** A chave do login do Instagram vale 60 dias: renova se a última renovação tiver mais de 7 dias. A do usuário do sistema não vence. */
+export async function renovarChaveInstagram(admin: SupabaseClient): Promise<'renovada' | 'em_dia' | 'sem_conta' | 'nao_vence'> {
   await lerConta(admin);
   const { data } = await admin.from('instagram_conta').select('token, renovado_em').eq('id', 'main').maybeSingle();
   if (!data) return 'sem_conta';
+  if (!chaveDoInstagram(data.token as string)) return 'nao_vence';
   if (Date.now() - new Date(data.renovado_em as string).getTime() < 7 * 86400000) return 'em_dia';
   const r = await fetch(`https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token&access_token=${encodeURIComponent(data.token as string)}`);
   const json = (await r.json().catch(() => ({}))) as RespostaGraph;
