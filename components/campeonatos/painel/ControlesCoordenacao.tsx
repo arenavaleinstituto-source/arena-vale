@@ -3,19 +3,21 @@
 import { useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { slugDoNome } from '@/lib/midia/modalidades';
+import type { TipoEvento } from '@/lib/campeonatos/tipos';
 import { CAIXA, CAMPO, ROTULO, TITULO_BLOCO } from './estilos';
 
-type Campeonato = { id: string; nome: string; slug: string; visivel: boolean; fases_destravadas: string[] };
+type Campeonato = { id: string; nome: string; slug: string; tipo?: TipoEvento; visivel: boolean; organizacao: boolean; fases_destravadas: string[] };
 type Vinculo = { profile_id: string; profiles: { full_name: string | null; email: string | null } | null };
 type Perfil = { id: string; full_name: string | null; email: string | null };
 
 const LIMITE = 3;
 const nomeDe = (p: { full_name: string | null; email: string | null } | null | undefined) => p?.full_name || p?.email || 'Moderador';
 
-/** O que só a ARENA VALE muda: liberar no site, endereço, destravar fase, moderadores e apagar. */
+/** O que só a ARENA VALE muda: liberar no site, pacote Organização, endereço, destravar fase, moderadores e apagar. */
 export function ControlesCoordenacao({ campeonato, fasesComResultado, onMudou, onApagado }: { campeonato: Campeonato; fasesComResultado: string[]; onMudou: () => void; onApagado?: () => void }) {
   const sb = createClient();
   const [visivel, setVisivel] = useState(campeonato.visivel);
+  const [organizacao, setOrganizacao] = useState(campeonato.organizacao);
   const [slug, setSlug] = useState(campeonato.slug);
   const [destravadas, setDestravadas] = useState(campeonato.fases_destravadas);
   const [vinculos, setVinculos] = useState<Vinculo[]>([]);
@@ -108,12 +110,20 @@ export function ControlesCoordenacao({ campeonato, fasesComResultado, onMudou, o
         Visível no site
       </label>
 
+      <div className="grid gap-1">
+        <label className={CAIXA}>
+          <input type="checkbox" checked={organizacao} onChange={async (e) => { const v = e.target.checked; if (await mudar({ organizacao: v }, v ? 'Pacote Organização liberado: o moderador já monta a tabela, a chave e o sorteio.' : 'Pacote Organização desligado: só a ARENA VALE organiza este evento.')) setOrganizacao(v); }} />
+          Pacote Organização
+        </label>
+        <p className="text-xs text-av-cinza">Ligado, o moderador monta a forma de disputa, faz o sorteio e gera os jogos. Desligado, só a ARENA VALE organiza; o site mostra tudo do mesmo jeito.</p>
+      </div>
+
       <div className="flex flex-wrap items-end gap-2">
-        <label className={`${ROTULO} flex-1`}>
+        <label className={`${ROTULO} min-w-0 flex-1 basis-full sm:basis-0`}>
           Endereço no site
-          <span className="flex items-center gap-1 text-av-cinza">
-            /campeonatos/
-            <input aria-label="Endereço no site" className={CAMPO} value={slug} onChange={(e) => setSlug(e.target.value)} />
+          <span className="flex min-w-0 items-center gap-1 text-av-cinza">
+            {campeonato.tipo === 'torneio' ? '/torneios/' : '/campeonatos/'}
+            <input aria-label="Endereço no site" className={`${CAMPO} min-w-0 flex-1`} value={slug} onChange={(e) => setSlug(e.target.value)} />
           </span>
         </label>
         <button type="button" className="btn-leve" onClick={salvarEndereco}>Salvar endereço</button>

@@ -11,7 +11,7 @@ vi.mock('./GerenciarCampeonato', () => ({ GerenciarCampeonato: ({ id }: { id: st
 import { ControlesCoordenacao } from './ControlesCoordenacao';
 import { CoordCampeonatos } from '@/components/coord-campeonatos';
 
-const CAMP = { id: 'c1', nome: 'Copa X', slug: 'copa-x-2026', visivel: false, fases_destravadas: [] as string[] };
+const CAMP = { id: 'c1', nome: 'Copa X', slug: 'copa-x-2026', visivel: false, organizacao: false, fases_destravadas: [] as string[] };
 const MODS = (n: number) => Array.from({ length: n }, (_, i) => ({ profile_id: `m${i}`, profiles: { full_name: `Moderador ${i}`, email: `m${i}@x` } }));
 
 describe('CoordCampeonatos', () => {

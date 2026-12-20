@@ -18,6 +18,7 @@ import { CAMPO, ROTULO } from './estilos';
 import { GestaoModalidades } from '@/components/painel/GestaoModalidades';
 import { precisaDeSorteio } from '@/lib/campeonatos/sorteio';
 import { AbaSorteioCampeonato } from './AbaSorteioCampeonato';
+import { SEM_PACOTE } from '@/lib/campeonatos/pacote';
 
 const PASSOS = ['Dados e escudo', 'Times', 'Forma de disputa', 'Regulamento', 'Revisar e gerar'];
 const FORMA_INICIAL: Record<TipoEvento, FormaDisputa> = {
@@ -27,12 +28,17 @@ const FORMA_INICIAL: Record<TipoEvento, FormaDisputa> = {
 
 /** Assistente de criação em 5 passos. O campeonato é criado no fim do passo 1 e nasce escondido. */
 /** `gerirModalidades`: a coordenação cria ou esconde modalidades ali mesmo, na etapa 1. `tipo`: torneio já nasce com a dupla eliminação. */
-export function NovoCampeonato({ onCriado, gerirModalidades = false, tipo = 'campeonato' }: { onCriado: (id: string) => void; gerirModalidades?: boolean; tipo?: TipoEvento }) {
+/** `organiza`: sem o pacote Organização (moderador; o evento nasce sem ele), pula a forma de disputa e a geração: fica em 3 passos. */
+export function NovoCampeonato({ onCriado, gerirModalidades = false, tipo = 'campeonato', organiza = true }: { onCriado: (id: string) => void; gerirModalidades?: boolean; tipo?: TipoEvento; organiza?: boolean }) {
   const palavra = tipo === 'torneio' ? 'torneio' : 'campeonato';
   const minimo = tipo === 'torneio' ? MIN_TIMES : 2;
   const sb = createClient();
   const modalidades = useModalidades();
   const [passo, setPasso] = useState(1);
+  // Números dos passos que valem (sem o pacote: 1, 2 e 4).
+  const passos = organiza ? [1, 2, 3, 4, 5] : [1, 2, 4];
+  const ultimo = passos[passos.length - 1];
+  const vizinho = (p: number, lado: 1 | -1) => passos[Math.min(passos.length - 1, Math.max(0, passos.indexOf(p) + lado))];
   const [vendoModalidades, setVendoModalidades] = useState(false);
   const [id, setId] = useState<string | null>(null);
   const [dados, setDados] = useState({ nome: '', ano: new Date().getFullYear(), modalidade: '', categoria: '' });
@@ -91,7 +97,7 @@ export function NovoCampeonato({ onCriado, gerirModalidades = false, tipo = 'cam
         }
       }
       if (passo === 2 && times.length < minimo) return setMsg(`Inscreva pelo menos ${minimo} times.`);
-      if (passo === 3) {
+      if (passo === 3 || (passo === 2 && !organiza)) {
         setRegulamento((r) => ({ ...(r ?? regulamentoPadrao(tipoPlacarDaModalidade(dados.modalidade || null), forma)), forma }));
       }
       if (passo === 4 && regulamento && id) {
@@ -99,11 +105,12 @@ export function NovoCampeonato({ onCriado, gerirModalidades = false, tipo = 'cam
         if (erro) return setMsg(erro);
         const { error } = await sb.from('campeonatos').update({ regulamento }).eq('id', id);
         if (error) return setMsg(`Não consegui salvar o regulamento: ${error.message}`);
+        if (!organiza) return onCriado(id);
         setPasso(5);
         if (!comSorteio) await simular(id);
         return;
       }
-      setPasso((p) => Math.min(5, p + 1));
+      setPasso((p) => vizinho(p, 1));
     } finally {
       setOcupado(false);
     }
@@ -124,9 +131,9 @@ export function NovoCampeonato({ onCriado, gerirModalidades = false, tipo = 'cam
   return (
     <div className="grid gap-5">
       <ol className="flex flex-wrap gap-2" aria-label="Passos">
-        {PASSOS.map((p, i) => (
-          <li key={p} aria-current={passo === i + 1 ? 'step' : undefined} className={`rounded-full px-3 py-1 font-rotulo text-xs font-bold uppercase tracking-wider ${passo === i + 1 ? 'bg-av-vermelho text-white' : passo > i + 1 ? 'border border-av-vermelho/50 text-av-branco' : 'border border-av-linha text-av-cinza'}`}>
-            {i + 1}. {p}
+        {passos.map((n, i) => (
+          <li key={n} aria-current={passo === n ? 'step' : undefined} className={`rounded-full px-3 py-1 font-rotulo text-xs font-bold uppercase tracking-wider ${passo === n ? 'bg-av-vermelho text-white' : passo > n ? 'border border-av-vermelho/50 text-av-branco' : 'border border-av-linha text-av-cinza'}`}>
+            {i + 1}. {PASSOS[n - 1]}
           </li>
         ))}
       </ol>
@@ -185,6 +192,7 @@ export function NovoCampeonato({ onCriado, gerirModalidades = false, tipo = 'cam
       )}
 
       {passo === 4 && regulamento && <EditorRegulamento valor={regulamento} onChange={setRegulamento} />}
+      {passo === 4 && !organiza && <p className="text-sm text-av-cinza">{SEM_PACOTE} Ao concluir, a ARENA VALE monta os jogos do seu {palavra}.</p>}
 
       {passo === 5 && comSorteio && id && regulamento && (
         <AbaSorteioCampeonato
@@ -217,12 +225,16 @@ export function NovoCampeonato({ onCriado, gerirModalidades = false, tipo = 'cam
       )}
 
       <div className="flex flex-wrap justify-between gap-2">
-        <button type="button" className="btn-leve" disabled={passo === 1 || ocupado || sorteado} onClick={() => (setMsg(''), setPasso((p) => Math.max(1, p - 1)))}>
+        <button type="button" className="btn-leve" disabled={passo === 1 || ocupado || sorteado} onClick={() => (setMsg(''), setPasso((p) => vizinho(p, -1)))}>
           Voltar
         </button>
-        {passo < 5 ? (
+        {passo < ultimo ? (
           <button type="button" className="btn-forte" disabled={ocupado} onClick={continuar}>
             Continuar
+          </button>
+        ) : !organiza ? (
+          <button type="button" className="btn-forte" disabled={ocupado} onClick={continuar}>
+            Concluir
           </button>
         ) : comSorteio ? (
           <button type="button" className={sorteado ? 'btn-forte' : 'btn-leve'} disabled={ocupado} onClick={() => id && onCriado(id)}>

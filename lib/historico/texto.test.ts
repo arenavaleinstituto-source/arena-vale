@@ -24,6 +24,8 @@ describe('frase', () => {
     [{ tipo: 'entrada', acao: 'entrou_desativado' }, 'Tentou entrar com o acesso desativado'],
     [{ tipo: 'campeonatos', acao: 'criou', alvo: 'Copa' }, 'Criou o campeonato Copa'],
     [{ tipo: 'campeonatos', alvo: 'Copa', mudancas: { visivel: de(false, true) } }, 'Liberou o campeonato Copa no site'],
+    [{ tipo: 'campeonatos', alvo: 'Copa', mudancas: { organizacao: de(false, true) } }, 'Liberou o pacote Organização no campeonato Copa'],
+    [{ tipo: 'campeonatos', alvo: 'Copa', mudancas: { organizacao: de(true, false) } }, 'Desligou o pacote Organização do campeonato Copa'],
     [{ tipo: 'campeonatos', alvo: 'Copa', mudancas: { regulamento: de({}, {}) } }, 'Mudou o regulamento do campeonato Copa'],
     [{ tipo: 'campeonatos', alvo: 'Copa', mudancas: { nome: de('a', 'b'), visivel: de(false, true) } }, 'Mudou a configuração do campeonato Copa'],
     [{ acao: 'criou', alvo: '40 jogos', mudancas: { quantidade: 40 } as never }, 'Criou 40 jogos'],

@@ -120,7 +120,8 @@ async function popular(sb: SupabaseClient, senha: string) {
   async function campeonato(nome: string, modalidade: string, placar: TipoPlacar, participantes: Time[], forma: FormaDisputa, visivel = true, semJogos = false, tipo: TipoEvento = 'campeonato') {
     const regulamento = regulamentoPadrao(placar, forma);
     regulamento.secoes.artilharia = placar === 'gols';
-    const c = await inserir('campeonatos', { nome, ano: new Date().getFullYear(), modalidade, categoria: 'Livre', visivel, regulamento, status: 'em_andamento', tipo });
+    // Todos com o pacote Organização; o torneio do moderador fica sem ele mais abaixo (para testar os dois jeitos).
+    const c = await inserir('campeonatos', { nome, ano: new Date().getFullYear(), modalidade, categoria: 'Livre', visivel, regulamento, status: 'em_andamento', tipo, organizacao: true });
     const inscricoes = new Map<string, string>();
     for (const t of participantes) {
       const i = await inserir('inscricoes', { campeonato_id: c.id, time_id: t.id, status: 'aprovada', categoria: 'Livre' });
@@ -224,6 +225,10 @@ async function popular(sb: SupabaseClient, senha: string) {
   await inserir('campeonato_moderadores', { profile_id: moderador, campeonato_id: futsal.id });
   await inserir('campeonato_moderadores', { profile_id: moderador, campeonato_id: sorteio.id });
   await inserir('campeonato_moderadores', { profile_id: moderador, campeonato_id: torneio.id });
+  {
+    const { error } = await sb.from('campeonatos').update({ organizacao: false }).eq('id', torneio.id);
+    if (error) throw new Error(`pacote do torneio: ${error.message}`);
+  }
   const [timeA, timeB] = [primeiras[1].time_casa_id, primeiras[1].time_visitante_id];
   await inserir('time_capitaes', { profile_id: capitaoA, campeonato_id: futsal.id, time_id: timeA });
   await inserir('time_capitaes', { profile_id: capitaoB, campeonato_id: futsal.id, time_id: timeB });

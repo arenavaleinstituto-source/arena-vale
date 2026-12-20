@@ -42,6 +42,7 @@ export function MeusCampeonatos({ campeonatos, ehCoordenacao, onAbrir, tipo }: P
         <NovoCampeonato
           tipo={criando}
           gerirModalidades={ehCoordenacao}
+          organiza={ehCoordenacao}
           onCriado={(id) => {
             setCriando(null);
             if (onAbrir) return onAbrir(id);

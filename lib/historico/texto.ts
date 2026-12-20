@@ -56,7 +56,7 @@ const DE_LISTA = new Set(['status', 'formato', 'wo', 'tipo']);
 
 const CAMPOS: Record<string, string> = {
   nome: 'Nome', ano: 'Ano', modalidade: 'Modalidade', categoria: 'Categoria', formato: 'Formato', status: 'Situação',
-  data_inicio: 'Início', data_fim: 'Fim', descricao: 'Descrição', slug: 'Endereço da página', visivel: 'Aparece no site', fases_destravadas: 'Fases destravadas',
+  data_inicio: 'Início', data_fim: 'Fim', descricao: 'Descrição', slug: 'Endereço da página', visivel: 'Aparece no site', fases_destravadas: 'Fases destravadas', organizacao: 'Pacote Organização',
   data: 'Data e hora', local: 'Local', fase: 'Fase', rodada: 'Rodada', grupo: 'Grupo',
   time_casa_id: 'Time da casa', time_visitante_id: 'Time visitante', nome_casa_custom: 'Nome da casa', nome_visitante_custom: 'Nome do visitante',
   placar: 'Placar', penaltis_casa: 'Pênaltis da casa', penaltis_visitante: 'Pênaltis do visitante', wo: 'W.O. a favor de', parciais: 'Parciais',
@@ -137,6 +137,7 @@ export function frase(l: LinhaHistorico): string {
       if (acao === 'criou') return `Criou o campeonato ${alvo}`;
       if (acao === 'apagou') return `Apagou o campeonato ${alvo}`;
       if (so('visivel')) return m.visivel.depois ? `Liberou o campeonato ${alvo} no site` : `Escondeu o campeonato ${alvo} do site`;
+      if (so('organizacao')) return m.organizacao.depois ? `Liberou o pacote Organização no campeonato ${alvo}` : `Desligou o pacote Organização do campeonato ${alvo}`;
       if (so('ordem_sorteio')) return `Fez sorteio no campeonato ${alvo}`;
       if (so('regulamento')) return `Mudou o regulamento do campeonato ${alvo}`;
       if (so('logo_url')) return `Trocou o escudo do campeonato ${alvo}`;

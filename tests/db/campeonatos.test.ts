@@ -102,9 +102,51 @@ describe('campeonatos (0023)', () => {
     });
   });
 
+  describe('pacote Organização (0030)', () => {
+    it('campeonato novo nasce sem o pacote', async () => {
+      const m = await clienteComo(c.moderador);
+      const { data: id } = await m.rpc('criar_campeonato', { p_nome: 'Copa Sem Pacote', p_ano: 2026, p_modalidade: null, p_categoria: null });
+      expect((await campeonatoDoBanco(id as string)).organizacao).toBe(false);
+    });
+
+    it('sem o pacote, o moderador não organiza; com ele, organiza; a coordenação sempre organiza', async () => {
+      const semPacote = await campeonatoNovo({ visivel: true });
+      await ligarModerador(c.moderador, semPacote);
+      const m = await clienteComo(c.moderador);
+      expect((await m.rpc('pode_organizar_campeonato', { c: semPacote })).data).toBe(false);
+      expect((await m.rpc('pode_editar_campeonato', { c: semPacote })).data).toBe(true);
+      expect((await m.from('jogos').insert({ campeonato_id: semPacote, status: 'agendado' })).error).not.toBeNull();
+      expect((await m.rpc('pode_organizar_campeonato', { c: c.campA })).data).toBe(true);
+
+      const coord = await clienteComo(await criarUsuario('coordenador'));
+      expect((await coord.rpc('pode_organizar_campeonato', { c: semPacote })).data).toBe(true);
+      expect((await coord.from('jogos').insert({ campeonato_id: semPacote, status: 'agendado' })).error).toBeNull();
+    });
+
+    it('sem o pacote, o moderador ainda lança resultado nos jogos que a ARENA VALE montou', async () => {
+      const semPacote = await campeonatoNovo({ visivel: true });
+      await ligarModerador(c.moderador, semPacote);
+      const j = await inserir('jogos', { campeonato_id: semPacote, time_casa_id: c.casa, time_visitante_id: c.fora, status: 'agendado' });
+      const m = await clienteComo(c.moderador);
+      expect((await m.from('jogos').update({ placar_casa: 2, placar_visitante: 1 }).eq('id', j.id)).error).toBeNull();
+      expect((await jogo(j.id)).placar_casa).toBe(2);
+    });
+
+    it('só a coordenação liga ou desliga o pacote', async () => {
+      const m = await clienteComo(c.moderador);
+      const { error } = await m.from('campeonatos').update({ organizacao: false }).eq('id', c.campA);
+      expect(error?.message).toMatch(/Só a ARENA VALE muda isso\./);
+      expect((await campeonatoDoBanco(c.campA)).organizacao).toBe(true);
+
+      const coord = await clienteComo(await criarUsuario('coordenador'));
+      expect((await coord.from('campeonatos').update({ organizacao: false }).eq('id', c.campA)).error).toBeNull();
+      expect((await campeonatoDoBanco(c.campA)).organizacao).toBe(false);
+    });
+  });
+
   describe('poder só no campeonato cadastrado', () => {
     it('moderador ligado a A e C mexe nos dois e não em B', async () => {
-      const campC = await campeonatoNovo({ visivel: true });
+      const campC = await campeonatoNovo({ visivel: true, organizacao: true });
       await ligarModerador(c.moderador, campC);
       const jogoC = (await inserir('jogos', { campeonato_id: campC, data: null, time_casa_id: c.casa, time_visitante_id: c.fora })).id;
       const m = await clienteComo(c.moderador);

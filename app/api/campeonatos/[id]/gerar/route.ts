@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createAdminClient, createClient } from '@/lib/supabase/server';
 import { UUID_RE } from '@/lib/midia/galeria';
+import { SEM_PACOTE } from '@/lib/campeonatos/pacote';
 import { portasCampeonato } from '@/lib/campeonatos/portas';
 import { gerar } from '@/lib/campeonatos/servico';
 import { aleatorioComSemente } from '@/lib/campeonatos/gerar';
@@ -33,6 +34,8 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   if (!user) return erro(401, 'Entre de novo no painel.');
   const { data: pode } = await supabase.rpc('pode_editar_campeonato', { c: id });
   if (pode !== true) return erro(403, 'Sem permissão.');
+  const { data: organiza } = await supabase.rpc('pode_organizar_campeonato', { c: id });
+  if (organiza !== true) return erro(403, SEM_PACOTE);
 
   const corpo = (await req.json().catch(() => null)) as Corpo | null;
   if (!corpo?.forma || typeof corpo.forma !== 'object') return erro(400, 'Escolha a forma de disputa.');
