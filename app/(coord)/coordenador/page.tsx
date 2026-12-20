@@ -3,7 +3,7 @@ import { Suspense } from 'react';
 import { createClient } from '@/lib/supabase/server';
 import { lerCargo } from '@/lib/auth/cargo';
 import { enderecoDeLogin } from '@/lib/auth/rotas';
-import { getDashboardStats, getInscricoes, getPatrocinadores } from '@/lib/supabase/queries';
+import { getDashboardStats, getPatrocinadores } from '@/lib/supabase/queries';
 import { CoordShell } from '@/components/coord-shell';
 import { lerConfigSite } from '@/lib/midia/config';
 import { buscarVideosYT, estaAoVivo } from '@/lib/midia/youtube';
@@ -27,10 +27,9 @@ export default async function CoordenadorPage({ searchParams }: { searchParams: 
   if (cargo !== 'coordenador') redirect('/acesso-negado');
 
   const config = await lerConfigSite();
-  const [{ data: perfil }, stats, inscricoes, patrocinadores, videos, aoVivoDetectado] = await Promise.all([
+  const [{ data: perfil }, stats, patrocinadores, videos, aoVivoDetectado] = await Promise.all([
     supabase.from('profiles').select('*').eq('id', userId).single(),
     getDashboardStats().catch(() => STATS_VAZIO),
-    getInscricoes().catch(() => []),
     getPatrocinadores(false).catch(() => []),
     buscarVideosYT(config.youtubeChannelId),
     estaAoVivo(config.youtubeChannelId),
@@ -43,7 +42,6 @@ export default async function CoordenadorPage({ searchParams }: { searchParams: 
         <CoordShell
           user={user}
           stats={{ ...stats, videos: videos.length }}
-          inscricoes={inscricoes ?? []}
           patrocinadores={patrocinadores ?? []}
           aoVivoDetectado={aoVivoDetectado}
         />

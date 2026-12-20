@@ -4,7 +4,9 @@ import { useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { useModalidades } from '@/lib/midia/useModalidades';
 import { regulamentoPadrao, tipoPlacarDaModalidade, validarRegulamento } from '@/lib/campeonatos/regulamento';
-import type { FormaDisputa, JogoGerado, Regulamento } from '@/lib/campeonatos/tipos';
+import type { FormaDisputa, JogoGerado, Regulamento, TipoEvento } from '@/lib/campeonatos/tipos';
+import { MIN_TIMES } from '@/lib/campeonatos/dupla';
+import { MATA_PADRAO } from '@/lib/campeonatos/sugestoes';
 import { EditorFormaDisputa } from './EditorFormaDisputa';
 import { EditorRegulamento } from './EditorRegulamento';
 import { EnquadrarImagem } from './EnquadrarImagem';
@@ -14,13 +16,20 @@ import { TimesDoCampeonato, type TimeInscrito } from './TimesDoCampeonato';
 import { enviarEscudo, gerarJogos } from './api';
 import { CAMPO, ROTULO } from './estilos';
 import { GestaoModalidades } from '@/components/painel/GestaoModalidades';
+import { precisaDeSorteio } from '@/lib/campeonatos/sorteio';
+import { AbaSorteioCampeonato } from './AbaSorteioCampeonato';
 
 const PASSOS = ['Dados e escudo', 'Times', 'Forma de disputa', 'Regulamento', 'Revisar e gerar'];
-const FORMA_INICIAL: FormaDisputa = { tipo: 'pontos_corridos', ida_volta: false, final_entre: null, mata: null };
+const FORMA_INICIAL: Record<TipoEvento, FormaDisputa> = {
+  campeonato: { tipo: 'pontos_corridos', ida_volta: false, final_entre: null, mata: null },
+  torneio: { tipo: 'dupla_eliminacao', desempate: MATA_PADRAO.desempate, sets_melhor_de: MATA_PADRAO.sets_melhor_de, recompra: null },
+};
 
 /** Assistente de criação em 5 passos. O campeonato é criado no fim do passo 1 e nasce escondido. */
-/** `gerirModalidades`: a coordenação cria ou esconde modalidades ali mesmo, na etapa 1. */
-export function NovoCampeonato({ onCriado, gerirModalidades = false }: { onCriado: (id: string) => void; gerirModalidades?: boolean }) {
+/** `gerirModalidades`: a coordenação cria ou esconde modalidades ali mesmo, na etapa 1. `tipo`: torneio já nasce com a dupla eliminação. */
+export function NovoCampeonato({ onCriado, gerirModalidades = false, tipo = 'campeonato' }: { onCriado: (id: string) => void; gerirModalidades?: boolean; tipo?: TipoEvento }) {
+  const palavra = tipo === 'torneio' ? 'torneio' : 'campeonato';
+  const minimo = tipo === 'torneio' ? MIN_TIMES : 2;
   const sb = createClient();
   const modalidades = useModalidades();
   const [passo, setPasso] = useState(1);
@@ -30,7 +39,7 @@ export function NovoCampeonato({ onCriado, gerirModalidades = false }: { onCriad
   const [arquivo, setArquivo] = useState<File | null>(null);
   const [escudo, setEscudo] = useState<Blob | null>(null);
   const [times, setTimes] = useState<TimeInscrito[]>([]);
-  const [forma, setForma] = useState<FormaDisputa>(FORMA_INICIAL);
+  const [forma, setForma] = useState<FormaDisputa>(FORMA_INICIAL[tipo]);
   const [grupos, setGrupos] = useState<Record<string, string[]>>({});
   const [sementes, setSementes] = useState<string[]>([]);
   const [regulamento, setRegulamento] = useState<Regulamento | null>(null);
@@ -38,6 +47,9 @@ export function NovoCampeonato({ onCriado, gerirModalidades = false }: { onCriad
   const [avisos, setAvisos] = useState<string[]>([]);
   const [msg, setMsg] = useState('');
   const [ocupado, setOcupado] = useState(false);
+  // Grupos ou chave sorteados: no passo 5 os jogos saem do sorteador, não da prévia.
+  const [sorteado, setSorteado] = useState(false);
+  const comSorteio = precisaDeSorteio(forma);
 
   // Uma semente por assistente: a prévia revisada e a geração para valer fazem o mesmo sorteio.
   const [semente] = useState(() => Math.floor(Math.random() * 2 ** 31));
@@ -56,7 +68,7 @@ export function NovoCampeonato({ onCriado, gerirModalidades = false }: { onCriad
     setOcupado(true);
     try {
       if (passo === 1) {
-        if (!dados.nome.trim()) return setMsg('Informe o nome do campeonato.');
+        if (!dados.nome.trim()) return setMsg(`Informe o nome do ${palavra}.`);
         let campId = id;
         if (!campId) {
           const { data, error } = await sb.rpc('criar_campeonato', {
@@ -64,8 +76,9 @@ export function NovoCampeonato({ onCriado, gerirModalidades = false }: { onCriad
             p_ano: dados.ano,
             p_modalidade: dados.modalidade || null,
             p_categoria: dados.categoria.trim() || null,
+            p_tipo: tipo,
           });
-          if (error || !data) return setMsg(error?.message ?? 'Não consegui criar o campeonato.');
+          if (error || !data) return setMsg(error?.message ?? `Não consegui criar o ${palavra}.`);
           campId = String(data);
           setId(campId);
         } else {
@@ -74,10 +87,10 @@ export function NovoCampeonato({ onCriado, gerirModalidades = false }: { onCriad
         }
         if (escudo) {
           const r = await enviarEscudo('campeonatos', campId, escudo);
-          if (!r.ok) setMsg(`Campeonato criado, mas o escudo não foi: ${r.erro}`);
+          if (!r.ok) setMsg(`${palavra === 'torneio' ? 'Torneio criado' : 'Campeonato criado'}, mas o escudo não foi: ${r.erro}`);
         }
       }
-      if (passo === 2 && times.length < 2) return setMsg('Inscreva pelo menos 2 times.');
+      if (passo === 2 && times.length < minimo) return setMsg(`Inscreva pelo menos ${minimo} times.`);
       if (passo === 3) {
         setRegulamento((r) => ({ ...(r ?? regulamentoPadrao(tipoPlacarDaModalidade(dados.modalidade || null), forma)), forma }));
       }
@@ -87,7 +100,7 @@ export function NovoCampeonato({ onCriado, gerirModalidades = false }: { onCriad
         const { error } = await sb.from('campeonatos').update({ regulamento }).eq('id', id);
         if (error) return setMsg(`Não consegui salvar o regulamento: ${error.message}`);
         setPasso(5);
-        await simular(id);
+        if (!comSorteio) await simular(id);
         return;
       }
       setPasso((p) => Math.min(5, p + 1));
@@ -121,7 +134,7 @@ export function NovoCampeonato({ onCriado, gerirModalidades = false }: { onCriad
       {passo === 1 && (
         <div className="grid gap-4">
           <label className={ROTULO}>
-            Nome do campeonato
+            Nome do {palavra}
             <input className={CAMPO} value={dados.nome} maxLength={80} onChange={(e) => setDados({ ...dados, nome: e.target.value })} />
           </label>
           <div className="grid gap-4 sm:grid-cols-3">
@@ -154,8 +167,8 @@ export function NovoCampeonato({ onCriado, gerirModalidades = false }: { onCriad
             </div>
           )}
           <label className={ROTULO}>
-            Escudo do campeonato (opcional)
-            <input type="file" accept="image/png,image/jpeg,image/webp" className="text-sm" onChange={(e) => (setArquivo(e.target.files?.[0] ?? null), setEscudo(null))} />
+            Escudo do {palavra} (opcional)
+            <input type="file" accept="image/png,image/jpeg,image/webp" className="input-arquivo" onChange={(e) => (setArquivo(e.target.files?.[0] ?? null), setEscudo(null))} />
           </label>
           {arquivo && !escudo && <EnquadrarImagem key={`${arquivo.name}-${arquivo.size}-${arquivo.lastModified}`} arquivo={arquivo} onPronto={setEscudo} />}
           {escudo && <p className="text-sm text-av-branco">Escudo pronto ✓</p>}
@@ -166,14 +179,26 @@ export function NovoCampeonato({ onCriado, gerirModalidades = false }: { onCriad
 
       {passo === 3 && (
         <div className="grid gap-4">
-          <EditorFormaDisputa valor={forma} tipoPlacar={tipoPlacarDaModalidade(dados.modalidade || null)} travada={false} temCampanha onChange={setForma} />
-          <MontagemManual forma={forma} times={times} grupos={grupos} sementes={sementes} onGrupos={setGrupos} onSementes={setSementes} />
+          <EditorFormaDisputa valor={forma} tipoPlacar={tipoPlacarDaModalidade(dados.modalidade || null)} travada={false} temCampanha quantosTimes={times.length} onChange={setForma} />
+          {!comSorteio && <MontagemManual forma={forma} times={times} grupos={grupos} sementes={sementes} onGrupos={setGrupos} onSementes={setSementes} />}
         </div>
       )}
 
       {passo === 4 && regulamento && <EditorRegulamento valor={regulamento} onChange={setRegulamento} />}
 
-      {passo === 5 && (
+      {passo === 5 && comSorteio && id && regulamento && (
+        <AbaSorteioCampeonato
+          campeonato={{ id, visivel: false, regulamento, ordem_sorteio: {} }}
+          times={times}
+          temJogos={false}
+          travada={false}
+          ehCoordenacao={false}
+          onMudou={() => setSorteado(true)}
+          onIrParaForma={() => setPasso(3)}
+        />
+      )}
+
+      {passo === 5 && !comSorteio && (
         <div className="grid gap-3">
           <p className="text-sm text-av-cinza">Confira os jogos antes de gerar. Datas, horários e locais ficam “a definir” e você preenche depois.</p>
           {previa ? <ListaJogosGerados jogos={previa} nomes={nomes} /> : !msg && <p className="text-av-cinza">Montando os jogos…</p>}
@@ -192,12 +217,16 @@ export function NovoCampeonato({ onCriado, gerirModalidades = false }: { onCriad
       )}
 
       <div className="flex flex-wrap justify-between gap-2">
-        <button type="button" className="btn-leve" disabled={passo === 1 || ocupado} onClick={() => (setMsg(''), setPasso((p) => Math.max(1, p - 1)))}>
+        <button type="button" className="btn-leve" disabled={passo === 1 || ocupado || sorteado} onClick={() => (setMsg(''), setPasso((p) => Math.max(1, p - 1)))}>
           Voltar
         </button>
         {passo < 5 ? (
           <button type="button" className="btn-forte" disabled={ocupado} onClick={continuar}>
             Continuar
+          </button>
+        ) : comSorteio ? (
+          <button type="button" className={sorteado ? 'btn-forte' : 'btn-leve'} disabled={ocupado} onClick={() => id && onCriado(id)}>
+            {sorteado ? 'Concluir' : 'Sortear depois'}
           </button>
         ) : (
           <button type="button" className="btn-forte" disabled={ocupado || !previa} onClick={gerarParaValer}>

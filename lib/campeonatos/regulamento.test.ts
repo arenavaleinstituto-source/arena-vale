@@ -129,3 +129,42 @@ describe('ida e volta por fase no regulamento gravado', () => {
     expect(lidoSujo.forma.tipo === 'mata_mata' && lidoSujo.forma.mata.ida_volta_fases).toEqual(['Final']);
   });
 });
+
+describe('dupla eliminação (torneio)', () => {
+  const desempate = { prorrogacao: false, gol_fora: false, final: 'penaltis' as const };
+  const dupla = { tipo: 'dupla_eliminacao' as const, desempate, sets_melhor_de: 3 as const, recompra: { valor: 50, ate_rodada: 2 } };
+  const ler = (forma: unknown) => lerRegulamento({ forma }, { formatoAntigo: null, modalidade: 'futebol7' });
+
+  it('lerRegulamento lê dupla eliminação com recompra', () => {
+    expect(ler(dupla).forma).toEqual(dupla);
+  });
+
+  it('torneio sem regulamento (ou com forma de campeonato) lê a dupla eliminação padrão', () => {
+    const ctx = { formatoAntigo: null, modalidade: 'futebol7', tipo: 'torneio' as const };
+    expect(lerRegulamento(null, ctx).forma.tipo).toBe('dupla_eliminacao');
+    expect(lerRegulamento({ forma: { tipo: 'pontos_corridos', ida_volta: false, final_entre: null, mata: null } }, ctx).forma.tipo).toBe('dupla_eliminacao');
+    expect(lerRegulamento({ forma: dupla }, ctx).forma).toEqual(dupla);
+    expect(lerRegulamento(null, ctx).formato_antigo).toBe(false);
+  });
+
+  it('lerRegulamento aceita recompra null', () => {
+    expect(ler({ ...dupla, recompra: null }).forma).toEqual({ ...dupla, recompra: null });
+  });
+
+  it('forma dupla inválida cai no padrão', () => {
+    expect(ler({ ...dupla, recompra: { valor: 'x', ate_rodada: 2 } }).forma.tipo).toBe('pontos_corridos');
+    expect(ler({ ...dupla, sets_melhor_de: 4 }).forma.tipo).toBe('pontos_corridos');
+  });
+
+  it('validarRegulamento recusa recompra sem valor ou sem rodada', () => {
+    const r = regulamentoPadrao('gols', dupla);
+    expect(validarRegulamento(r)).toBeNull();
+    expect(validarRegulamento(regulamentoPadrao('gols', { ...dupla, recompra: { valor: 0, ate_rodada: 2 } }))).toBe('Informe o valor da recompra.');
+    expect(validarRegulamento(regulamentoPadrao('gols', { ...dupla, recompra: { valor: 30, ate_rodada: 0 } }))).toBe('Escolha até que rodada vale a recompra.');
+    expect(validarRegulamento(regulamentoPadrao('gols', { ...dupla, recompra: null }))).toBeNull();
+  });
+
+  it('W.O. de sets segue o melhor de da dupla', () => {
+    expect(regulamentoPadrao('sets', { ...dupla, sets_melhor_de: 5 }).wo_placar).toEqual({ vencedor: 3, perdedor: 0 });
+  });
+});

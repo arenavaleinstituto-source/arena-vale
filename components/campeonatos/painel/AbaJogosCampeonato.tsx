@@ -6,6 +6,7 @@ import { classificar } from '@/lib/campeonatos/classificacao';
 import { rotuloDaVaga } from '@/lib/campeonatos/vagas';
 import type { JogoCalc, Regulamento, Sorteios, Vaga } from '@/lib/campeonatos/tipos';
 import { FormResultado, type ValoresResultado } from '@/components/moderador/FormResultado';
+import { DetalhesDoJogo } from '@/components/jogo/DetalhesDoJogo';
 import { recalcularVagas } from './api';
 import { CAMPO, ROTULO, TITULO_BLOCO } from './estilos';
 
@@ -366,6 +367,20 @@ function JogoNoPainel({ jogo, jogos, campeonatoId, regulamento: r, nomeCasa, nom
           </select>
         </label>
       )}
+
+      <DetalhesDoJogo
+        jogoId={jogo.id}
+        campeonatoId={campeonatoId}
+        casa={{ id: jogo.casa ?? '', nome: nomeCasa }}
+        fora={{ id: jogo.visitante ?? '', nome: nomeFora }}
+        placar={{ casa: jogo.placar_casa ?? 0, fora: jogo.placar_visitante ?? 0 }}
+        comGols={r.tipo_placar === 'gols'}
+        encerrado={encerrado}
+        ehCoordenacao={ehCoordenacao}
+        jogo={jogo}
+        jogos={jogos}
+        onApagado={onGravou}
+      />
 
       {msg && <p role="alert" className="text-sm text-av-vermelho-claro">{msg}</p>}
     </fieldset>

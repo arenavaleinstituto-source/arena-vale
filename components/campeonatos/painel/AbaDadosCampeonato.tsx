@@ -92,7 +92,7 @@ export function AbaDadosCampeonato({ campeonato, onMudou }: { campeonato: Campeo
           <EscudoCampeonato campeonato={{ nome: f.nome, logo_url: logo }} tamanho={96} />
           <label className={ROTULO}>
             Trocar o escudo do campeonato
-            <input type="file" accept="image/png,image/jpeg,image/webp" className="text-sm" onChange={(e) => setArquivo(e.target.files?.[0] ?? null)} />
+            <input type="file" accept="image/png,image/jpeg,image/webp" className="input-arquivo" onChange={(e) => setArquivo(e.target.files?.[0] ?? null)} />
           </label>
         </div>
         {arquivo && <EnquadrarImagem key={`${arquivo.name}-${arquivo.size}-${arquivo.lastModified}`} arquivo={arquivo} onPronto={usarEscudo} textoBotao="Usar este escudo" />}

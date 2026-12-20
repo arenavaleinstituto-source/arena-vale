@@ -47,7 +47,7 @@ describe('AbaFormaCampeonato', () => {
   afterEach(() => vi.unstubAllGlobals());
 
   const abrir = () =>
-    render(<AbaFormaCampeonato campeonatoId="c1" regulamento={regulamentoPadrao('gols')} times={TIMES} temJogos travada={false} onMudou={vi.fn()} />);
+    render(<AbaFormaCampeonato campeonatoId="c1" regulamento={regulamentoPadrao('gols')} times={TIMES} temJogos travada={false} onMudou={vi.fn()} onIrParaSorteio={vi.fn()} />);
 
   it('com jogos gerados, pergunta e recria com formaMudou', async () => {
     fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ ok: true, jogos: [], avisos: ['O Jogo 3 já foi disputado e foi mantido.'] }) });

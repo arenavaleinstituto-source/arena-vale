@@ -3,10 +3,10 @@
 import { useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { useModalidades } from '@/lib/midia/useModalidades';
+import { CAMPO } from '@/components/campeonatos/painel/estilos';
 
 type Linha = { id: string; modalidade: string | null; equipe_casa: string; equipe_fora: string; data_hora: string; local: string | null; status: string | null };
 
-const CAMPO = 'px-3 py-3 rounded-[10px] bg-[#08080a] border border-white/10 text-base text-av-branco';
 const TRES_HORAS_MS = 3 * 3600 * 1000;
 
 function quando(iso: string): string {
@@ -96,7 +96,7 @@ export function AgendaTransmissoes() {
 
   return (
     <div className="panel">
-      <h2 className="font-serif text-xl font-bold">📺 Transmissões avulsas</h2>
+      <h2 className="font-display text-2xl font-extrabold uppercase">📺 Transmissões avulsas</h2>
       <p className="mt-1 mb-5 text-sm text-av-cinza">
         Jogos transmitidos que não são de um campeonato do site. Entram na agenda e na página Transmissões (link no rodapé). Para
         um jogo de campeonato, marque &quot;Terá transmissão&quot; nele, mais abaixo.
@@ -132,7 +132,7 @@ export function AgendaTransmissoes() {
         </label>
       </div>
 
-      <button onClick={adicionar} disabled={salvando} className="btn-primary mt-5">
+      <button onClick={adicionar} disabled={salvando} className="btn-forte mt-5 disabled:opacity-50">
         {salvando ? 'Salvando...' : '+ Adicionar transmissão'}
       </button>
       {mensagem && <p className="mt-4 text-sm text-[var(--primary)]">{mensagem}</p>}

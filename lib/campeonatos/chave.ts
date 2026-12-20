@@ -2,6 +2,17 @@ import type { JogoGerado, OpcoesMataMata, Vaga } from './tipos';
 
 export type Entrada = { time: string } | { vaga: Vaga };
 
+/** Ordem de semeadura padrão (melhor × pior) para N potência de 2: 4 → [1,4,2,3]. */
+export function semeadura(n: number): number[] {
+  let s = [1];
+  while (s.length < n) {
+    const total = s.length * 2;
+    s = s.flatMap((x) => [x, total + 1 - x]);
+  }
+  return s;
+}
+
+
 const NOMES_DAS_FASES: Record<number, string> = {
   2: 'Final',
   4: 'Semifinal',

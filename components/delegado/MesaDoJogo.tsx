@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
+import { GolsECartoes } from '@/components/jogo/GolsECartoes';
 
 export type JogoDelegado = {
   id: string;
@@ -15,7 +16,11 @@ export type JogoDelegado = {
   nome_visitante_custom: string | null;
   casa: { id: string; nome: string } | null;
   fora: { id: string; nome: string } | null;
+  /** Falso em vôlei e basquete: ali só os cartões são registrados. */
+  comGols?: boolean;
 };
+
+const SITUACAO: Record<string, string> = { agendado: 'Agendado', finalizado: 'Finalizado', cancelado: 'Cancelado', adiado: 'Adiado' };
 
 const A_DEFINIR = 'A definir';
 
@@ -27,6 +32,7 @@ function CartaoJogo({ jogo: inicial, ehCoordenador }: { jogo: JogoDelegado; ehCo
   const [editandoFora, setEditandoFora] = useState(false);
   const [nomeCasa, setNomeCasa] = useState(jogo.nome_casa_custom ?? jogo.casa?.nome ?? '');
   const [nomeFora, setNomeFora] = useState(jogo.nome_visitante_custom ?? jogo.fora?.nome ?? '');
+  const [golDe, setGolDe] = useState<{ time: string; vez: number } | null>(null);
   const [ultimoGol, setUltimoGol] = useState<'casa' | 'fora' | null>(null);
 
   async function salvarNome(campo: 'nome_casa_custom' | 'nome_visitante_custom', valor: string) {
@@ -42,6 +48,9 @@ function CartaoJogo({ jogo: inicial, ehCoordenador }: { jogo: JogoDelegado; ehCo
     if (error) { setMsg(`Erro: ${error.message}`); return; }
     setJogo((j) => ({ ...j, [campo]: novoValor }));
     setUltimoGol(time);
+    // Abre o registro de quem fez o gol já no time certo.
+    const marcou = time === 'casa' ? jogo.casa : jogo.fora;
+    if (marcou) setGolDe((g) => ({ time: marcou.id, vez: (g?.vez ?? 0) + 1 }));
     setMsg('');
   }
 
@@ -74,9 +83,9 @@ function CartaoJogo({ jogo: inicial, ehCoordenador }: { jogo: JogoDelegado; ehCo
   return (
     <div className="panel grid gap-6">
       <div className="text-center text-xs text-[var(--text-dim)]">
-        {jogo.data ? new Date(jogo.data).toLocaleString('pt-BR') : A_DEFINIR} · {jogo.local || 'Local não informado'}
+        {jogo.data ? new Date(jogo.data).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : A_DEFINIR} · {jogo.local || 'Local não informado'}
         <span className={`ml-2 inline-block rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${jogo.status === 'ao_vivo' ? 'bg-red-600 text-white' : 'bg-white/10'}`}>
-          {jogo.status === 'ao_vivo' ? '🔴 AO VIVO' : jogo.status}
+          {jogo.status === 'ao_vivo' ? '🔴 AO VIVO' : (SITUACAO[jogo.status] ?? jogo.status)}
         </span>
       </div>
 
@@ -115,15 +124,13 @@ function CartaoJogo({ jogo: inicial, ehCoordenador }: { jogo: JogoDelegado; ehCo
           <div className="grid grid-cols-2 gap-3">
             <button
               onClick={() => gol('casa')}
-              style={{ height: '72px', fontSize: '1.25rem' }}
-              className="btn-forte rounded-xl font-bold"
+              className="btn-forte min-h-[72px] !text-lg"
             >
               + GOL {exibirCasa.toUpperCase()}
             </button>
             <button
               onClick={() => gol('fora')}
-              style={{ height: '72px', fontSize: '1.25rem' }}
-              className="btn-forte rounded-xl font-bold"
+              className="btn-forte min-h-[72px] !text-lg"
             >
               + GOL {exibirFora.toUpperCase()}
             </button>
@@ -131,28 +138,40 @@ function CartaoJogo({ jogo: inicial, ehCoordenador }: { jogo: JogoDelegado; ehCo
 
           <div className="grid grid-cols-2 gap-2">
             {ultimoGol ? (
-              <button onClick={() => desfazer(ultimoGol)} className="btn col-span-2 text-sm">
+              <button onClick={() => desfazer(ultimoGol)} className="btn-leve col-span-2">
                 − Desfazer último gol ({ultimoGol === 'casa' ? exibirCasa : exibirFora})
               </button>
             ) : (
               <>
-                <button onClick={() => desfazer('casa')} className="btn text-xs">− {exibirCasa}</button>
-                <button onClick={() => desfazer('fora')} className="btn text-xs">− {exibirFora}</button>
+                <button onClick={() => desfazer('casa')} className="btn-leve">− {exibirCasa}</button>
+                <button onClick={() => desfazer('fora')} className="btn-leve">− {exibirFora}</button>
               </>
             )}
           </div>
 
           {jogo.status === 'agendado' && (
-            <button onClick={() => mudarStatus('ao_vivo')} className="btn-forte text-sm py-3">
+            <button onClick={() => mudarStatus('ao_vivo')} className="btn-forte py-3">
               🔴 Iniciar jogo
             </button>
           )}
           {jogo.status === 'ao_vivo' && (
-            <button onClick={() => mudarStatus('finalizado')} className="btn text-sm py-3 border-green-500/40 text-green-300">
+            <button onClick={() => mudarStatus('finalizado')} className="btn-leve !border-emerald-500/50 py-3 !text-emerald-300">
               ✓ Finalizar jogo
             </button>
           )}
         </>
+      )}
+
+      {jogo.casa && jogo.fora && (!finalizado || ehCoordenador) && (
+        <GolsECartoes
+          jogoId={jogo.id}
+          campeonatoId={jogo.campeonato_id}
+          casa={{ id: jogo.casa.id, nome: exibirCasa }}
+          fora={{ id: jogo.fora.id, nome: exibirFora }}
+          placar={{ casa: jogo.placar_casa, fora: jogo.placar_visitante }}
+          comGols={jogo.comGols !== false}
+          golDe={golDe}
+        />
       )}
 
       {finalizado && (

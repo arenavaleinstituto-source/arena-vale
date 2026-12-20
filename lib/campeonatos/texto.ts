@@ -1,5 +1,5 @@
 import { slugDoNome } from '@/lib/midia/modalidades';
-import type { Criterio, OpcoesMataMata, Pontuacao, Regulamento, TipoPlacar } from './tipos';
+import type { Criterio, DesempateMataMata, FormaDisputa, OpcoesMataMata, Pontuacao, Regulamento, TipoPlacar } from './tipos';
 import { fasesEmIdaEVolta } from './chave';
 
 export function slugCampeonato(nome: string, ano: number): string {
@@ -36,6 +36,7 @@ function formaDisputa(r: Regulamento, modalidade: string): string {
     if (f.mata.ida_volta_fases) return `O campeonato de ${modalidade} é disputado em mata-mata.`;
     return `O campeonato de ${modalidade} é disputado em mata-mata, em ${f.mata.ida_volta ? 'ida e volta' : 'jogo único'}.`;
   }
+  if (f.tipo === 'dupla_eliminacao') return `O torneio de ${modalidade} é disputado em dupla eliminação.`;
   const extras = f.melhores_extras > 0
     ? ` e os ${f.melhores_extras} melhores colocados entre os demais`
     : '';
@@ -73,17 +74,56 @@ function textoMata(m: OpcoesMataMata, t: TipoPlacar): string[] {
   if (t === 'sets') {
     out.push(`Os jogos são no formato melhor de ${m.sets_melhor_de} sets. Se o jogo empatar, o set de ouro decide.`);
   } else {
-    const d = m.desempate;
-    const regras: string[] = [];
-    if (d.prorrogacao) regras.push('prorrogação');
-    if (d.gol_fora && fases.length > 0) regras.push('gol fora de casa como critério');
-    regras.push(d.final === 'penaltis' ? 'pênaltis' : 'melhor campanha');
-    out.push(`Em caso de empate, a decisão segue esta ordem: ${regras.join(', depois ')}.`);
+    out.push(textoDesempate(m.desempate, fases.length > 0));
   }
   return out;
 }
 
+function textoDesempate(d: DesempateMataMata, temIdaVolta: boolean): string {
+  const regras: string[] = [];
+  if (d.prorrogacao) regras.push('prorrogação');
+  if (d.gol_fora && temIdaVolta) regras.push('gol fora de casa como critério');
+  regras.push(d.final === 'penaltis' ? 'pênaltis' : 'melhor campanha');
+  return `Em caso de empate, a decisão segue esta ordem: ${regras.join(', depois ')}.`;
+}
+
+const reais = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }).replace(/\u00a0/g, ' ');
+
+/** Regulamento do torneio: dupla eliminação, sem tabela de pontos. */
+function regulamentoDoTorneio(r: Regulamento, f: Extract<FormaDisputa, { tipo: 'dupla_eliminacao' }>, modalidade: string): Secao[] {
+  const secoes: Secao[] = [
+    {
+      titulo: 'Forma de disputa',
+      paragrafos: [
+        `O torneio de ${modalidade} é disputado em dupla eliminação: o time só sai depois de perder duas vezes.`,
+        'Todos começam na chave principal. Quem perde pela primeira vez cai na chave dos perdedores e continua jogando; quem perde de novo está fora.',
+        'Na final, o campeão da chave principal enfrenta o campeão da chave dos perdedores. Se o time que veio dos perdedores vencer, os dois ficam com uma derrota e jogam um jogo extra para decidir o campeão.',
+        'O 3º lugar é de quem perder a final da chave dos perdedores.',
+      ],
+    },
+    {
+      titulo: 'Desempate',
+      paragrafos: [
+        r.tipo_placar === 'sets'
+          ? `Os jogos são no formato melhor de ${f.sets_melhor_de} sets. Se o jogo empatar, o set de ouro decide.`
+          : textoDesempate(f.desempate, false),
+      ],
+    },
+  ];
+  if (f.recompra) {
+    secoes.push({
+      titulo: 'Recompra',
+      paragrafos: [
+        `Quem for eliminado até a Rodada ${f.recompra.ate_rodada} da chave dos perdedores pode pagar ${reais(f.recompra.valor)} e voltar ao torneio. Vale uma recompra por time.`,
+        'Quem paga volta na Repescagem, contra um time que venceu aquela rodada. As vagas são limitadas: quando são mais times do que vagas, fica com a vaga quem garantir primeiro, e a ordem dos jogos é sorteada. Se ninguém ocupar uma vaga, o adversário passa direto.',
+      ],
+    });
+  }
+  return secoes;
+}
+
 export function regulamentoEmTexto(r: Regulamento, nomeModalidade: string): Secao[] {
+  if (r.forma.tipo === 'dupla_eliminacao') return [...regulamentoDoTorneio(r, r.forma, nomeModalidade), ...secoesFinais(r)];
   const unidade = r.tipo_placar === 'sets' ? 'sets' : r.tipo_placar === 'cestas' ? 'cestas' : 'gols';
   const secoes: Secao[] = [
     { titulo: 'Forma de disputa', paragrafos: [formaDisputa(r, nomeModalidade)] },
@@ -98,11 +138,15 @@ export function regulamentoEmTexto(r: Regulamento, nomeModalidade: string): Seca
     r.forma.tipo === 'pontos_corridos' ? (r.forma.final_entre ? r.forma.mata : null) : r.forma.mata;
   if (mata) secoes.push({ titulo: 'Mata-mata', paragrafos: textoMata(mata, r.tipo_placar) });
 
-  secoes.push({
+  return [...secoes, ...secoesFinais(r)];
+}
+
+/** W.O. e regras adicionais: iguais em campeonato e torneio. */
+function secoesFinais(r: Regulamento): Secao[] {
+  const secoes: Secao[] = [{
     titulo: 'W.O.',
     paragrafos: [`Quem não comparece perde por W.O. O placar é ${r.wo_placar.vencedor} a ${r.wo_placar.perdedor} para o time presente.`],
-  });
-
+  }];
   const extras = r.regras_adicionais.trim();
   if (extras) {
     secoes.push({ titulo: 'Regras adicionais', paragrafos: extras.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean) });

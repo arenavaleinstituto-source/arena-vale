@@ -1,13 +1,14 @@
 import Link from 'next/link';
 import type { ResumoCampeonato } from '@/lib/campeonatos/busca';
+import { caminhoDoEvento } from '@/lib/campeonatos/caminho';
 import { EscudoCampeonato } from './EscudoCampeonato';
 
-/** Cartão da lista de campeonatos: escudo grande no topo, nome, modalidade · ano e a fase atual. */
+/** Cartão da lista de campeonatos e torneios: escudo grande no topo, nome, modalidade · ano e a fase atual. */
 export function CartaoCampeonato({ c, nomeModalidade }: { c: ResumoCampeonato; nomeModalidade?: string }) {
   const modalidade = nomeModalidade ?? c.modalidade ?? '';
   return (
     <Link
-      href={`/campeonatos/${c.slug}`}
+      href={caminhoDoEvento(c)}
       className="group flex flex-col items-center gap-3 rounded-xl border border-av-linha bg-av-grafite-2 p-5 text-center transition hover:border-av-vermelho focus-visible:border-av-vermelho"
     >
       <EscudoCampeonato campeonato={c} tamanho={112} className="transition group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100" />

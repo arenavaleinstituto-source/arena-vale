@@ -1,11 +1,13 @@
 import { classificar, compararCampanhas, type LinhaTabela } from './classificacao';
+import { CHAVE_RECOMPRA } from './dupla';
 import type { DesempateMataMata, JogoCalc, Regulamento, Sorteios, Vaga } from './tipos';
 
 type Decisao = { vencedor: string; perdedor: string };
 type Campanha = (time: string) => LinhaTabela;
 
 const DESEMPATE_PADRAO: DesempateMataMata = { prorrogacao: false, gol_fora: false, final: 'penaltis' };
-const desempateDe = (r: Regulamento): DesempateMataMata => r.forma.mata?.desempate ?? DESEMPATE_PADRAO;
+const desempateDe = (r: Regulamento): DesempateMataMata =>
+  (r.forma.tipo === 'dupla_eliminacao' ? r.forma.desempate : r.forma.mata?.desempate) ?? DESEMPATE_PADRAO;
 
 /** Maior contagem vence; igual → null. */
 function porContagem(a: string, na: number, b: string, nb: number): Decisao | null {
@@ -204,6 +206,10 @@ export function resolverVagas(
     if (!ida) return { time: null };
     const idVolta = voltaDe.get(ida.id);
     const volta = idVolta ? trabalho.get(idVolta) : undefined;
+    // Torneio: jogo cancelado com um time só (repescagem sem recompra) → esse time passa direto.
+    if (r.forma.tipo === 'dupla_eliminacao' && !volta && ida.status === 'cancelado' && Boolean(ida.casa) !== Boolean(ida.visitante)) {
+      return { time: quem === 'vencedor' ? (ida.casa ?? ida.visitante) : null };
+    }
     const d = decidirConfronto(volta ? [ida, volta] : [ida], r, campanha);
     return { time: d ? d[quem] : null };
   };
@@ -216,6 +222,7 @@ export function resolverVagas(
       case 'vencedor': return alvoConfronto(v.jogo, 'vencedor');
       case 'perdedor': return alvoConfronto(v.jogo, 'perdedor');
       case 'semente': return { time: gravado };
+      case 'recompra': return { time: sorteios[CHAVE_RECOMPRA]?.[v.indice - 1] || null };
     }
   };
 
@@ -259,6 +266,7 @@ export function rotuloDaVaga(v: Vaga, jogosPorOrdem: Map<number, { fase: string;
     case 'extra': return `${v.indice}º melhor ${v.posicao}º colocado`;
     case 'vencedor': return `Vencedor do Jogo ${v.jogo}`;
     case 'semente': return `Cabeça de chave ${v.indice}`;
+    case 'recompra': return `Recompra nº ${v.indice}`;
     case 'perdedor': {
       const origem = jogosPorOrdem.get(v.jogo);
       if (!origem) return `Perdedor do Jogo ${v.jogo}`;

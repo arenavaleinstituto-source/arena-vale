@@ -1,3 +1,4 @@
+import type { SituacaoRecompras } from '@/lib/campeonatos/servico';
 import type { FormaDisputa, JogoGerado } from '@/lib/campeonatos/tipos';
 
 export type CorpoGerar = { forma: FormaDisputa; grupos?: Record<string, string[]>; sementes?: string[]; formaMudou?: boolean; simular: boolean; semente?: number };
@@ -42,3 +43,52 @@ export async function enviarEscudo(destino: 'campeonatos' | 'times', id: string,
     return { ok: false, erro: 'Não consegui enviar o escudo. Verifique a conexão.' };
   }
 }
+
+export type RespostaSorteio = { ok: true; ordem: string[]; em: string; avisos: string[] } | { ok: false; erro: string };
+
+/** Faz o sorteio das chaves no site (vale o primeiro; `refazer` só a coordenação). */
+export async function sortearChaves(campeonatoId: string, corpo: { cabecas?: string[]; refazer?: boolean }): Promise<RespostaSorteio> {
+  try {
+    const r = await fetch(`/api/campeonatos/${campeonatoId}/sorteio`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(corpo),
+    });
+    const j = (await r.json()) as RespostaSorteio;
+    return j?.ok ? j : { ok: false, erro: (j as { erro?: string })?.erro ?? 'Não consegui fazer o sorteio.' };
+  } catch {
+    return { ok: false, erro: 'Não consegui falar com o site. Verifique a conexão.' };
+  }
+}
+
+// ---- recompras do torneio (só a coordenação) ----
+
+export type Resposta<T extends object = object> = ({ ok: true } & T) | { ok: false; erro: string };
+
+async function chamarRecompras<T extends object>(caminho: string, metodo: 'GET' | 'POST', corpo: unknown, falha: string): Promise<Resposta<T>> {
+  try {
+    const r = await fetch(`/api/campeonatos/${caminho}`, {
+      method: metodo,
+      ...(metodo === 'POST' ? { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo ?? {}) } : {}),
+    });
+    const j = (await r.json()) as Resposta<T>;
+    return j?.ok ? j : { ok: false, erro: (j as { erro?: string })?.erro ?? falha };
+  } catch {
+    return { ok: false, erro: 'Não consegui falar com o site. Verifique a conexão.' };
+  }
+}
+
+/** Situação das recompras (quem pode, vagas, quem já fez); null se não deu para ler. */
+export async function lerRecompras(id: string): Promise<SituacaoRecompras | null> {
+  const r = await chamarRecompras<{ situacao: SituacaoRecompras }>(`${id}/recompras`, 'GET', null, 'Não consegui ler as recompras.');
+  return r.ok ? r.situacao : null;
+}
+
+export const registrarRecompraApi = (id: string, timeId: string) =>
+  chamarRecompras<{ id: string; cobrancaId: string }>(`${id}/recompras`, 'POST', { time_id: timeId }, 'Não consegui registrar a recompra.');
+
+export const mexerNaRecompraApi = (id: string, recompraId: string, acao: 'pagar' | 'cancelar') =>
+  chamarRecompras(`${id}/recompras/${recompraId}`, 'POST', { acao }, 'Não consegui mudar a recompra.');
+
+export const fecharRecomprasApi = (id: string) =>
+  chamarRecompras<{ sorteadas: string[]; canceladas: string[]; avisos: string[] }>(`${id}/recompras/fechar`, 'POST', {}, 'Não consegui fechar as recompras.');

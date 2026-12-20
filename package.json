@@ -16,7 +16,10 @@
     "test": "vitest run",
     "db:seed": "tsx --env-file=.env.local scripts/seed.ts",
     "test:db": "vitest run -c vitest.db.config.ts",
-    "db:teste:resetar": "tsx scripts/db/resetar-banco-teste.ts"
+    "db:teste:resetar": "tsx scripts/db/resetar-banco-teste.ts",
+    "db:teste:popular": "tsx scripts/db/popular-teste.ts",
+    "db:copia": "tsx scripts/db/copia-seguranca.ts",
+    "dev:teste": "tsx scripts/db/dev-teste.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
@@ -24,6 +27,7 @@
     "clsx": "2.1.1",
     "lucide-react": "1.61.0",
     "next": "16.4.6",
+    "qrcode": "^1.5.4",
     "react": "19.2.6",
     "react-dom": "19.2.6",
     "sharp": "^0.35.5",
@@ -36,6 +40,7 @@
     "@testing-library/user-event": "^14.6.8",
     "@types/node": "22.19.17",
     "@types/pg": "^8.23.1",
+    "@types/qrcode": "^1.5.6",
     "@types/react": "19.2.7",
     "@types/react-dom": "19.2.3",
     "@vitejs/plugin-react": "^6.2.1",

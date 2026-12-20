@@ -36,6 +36,7 @@ export default function PrivacidadePage() {
               <li><strong className="text-[#d4d4d8]">Dados de atletas e equipes:</strong> time, categoria, posição, estatísticas de jogo, fotos e vídeos de partidas</li>
               <li><strong className="text-[#d4d4d8]">Dados de responsáveis</strong> (para atletas menores de idade, na Escolinha): nome do responsável, CPF, endereço, dados de contato</li>
               <li><strong className="text-[#d4d4d8]">Dados financeiros:</strong> informações de pagamento de mensalidades e inscrições (processadas via chave PIX ou meios de pagamento informados; não armazenamos dados completos de cartão de crédito)</li>
+              <li><strong className="text-[#d4d4d8]">Conta do torcedor:</strong> nome, e-mail, curtidas e comentários em notícias. O nome e o comentário liberado aparecem no site. A conta pode ser excluída a qualquer momento em Minha conta, e as curtidas e os comentários somem junto</li>
               <li><strong className="text-[#d4d4d8]">Dados de navegação:</strong> endereço IP, tipo de dispositivo, páginas visitadas, cookies e identificadores semelhantes</li>
               <li><strong className="text-[#d4d4d8]">Comunicações:</strong> mensagens trocadas pelo WhatsApp ou formulários do site</li>
             </ul>

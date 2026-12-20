@@ -18,11 +18,12 @@ async function abrirMenu() {
 }
 
 describe('EntrarEquipe', () => {
-  it('visitante: "Entrar" abre o menu com Coordenação, Moderador e Capitão', async () => {
+  it('visitante: "Entrar" abre o menu da equipe e a conta do torcedor', async () => {
     sb = fakeSupabase();
     render(<EntrarEquipe />);
     await abrirMenu();
-    expect(screen.getAllByRole('menuitem').map((m) => m.textContent)).toEqual(['Coordenação', 'Moderador', 'Capitão']);
+    expect(screen.getAllByRole('menuitem').map((m) => m.textContent)).toEqual(['Coordenação', 'Moderador', 'Capitão', 'Minha conta']);
+    expect(screen.getByRole('menuitem', { name: 'Minha conta' })).toHaveAttribute('href', '/conta');
   });
 
   it('cada opção abre o login com o rótulo do cargo; Esc fecha', async () => {

@@ -1,6 +1,7 @@
 import { MetadataRoute } from 'next';
 import { buscarAlbuns } from '@/lib/midia/galeria-busca';
 import { buscarCampeonatosPublicos } from '@/lib/campeonatos/busca';
+import { caminhoDoEvento } from '@/lib/campeonatos/caminho';
 
 /**
  * SITEMAP
@@ -22,6 +23,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // Conteúdo editorial — era o que faltava.
     { path: '/noticias', changeFrequency: 'daily', priority: 0.95 },
     { path: '/campeonatos', changeFrequency: 'daily', priority: 0.9 },
+    { path: '/torneios', changeFrequency: 'daily', priority: 0.9 },
     { path: '/atletasdestaques', changeFrequency: 'weekly', priority: 0.8 },
     { path: '/ao-vivo', changeFrequency: 'weekly', priority: 0.4 },
     { path: '/videos', changeFrequency: 'daily', priority: 0.8 },
@@ -50,7 +52,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: pagina.priority,
     })),
     ...campeonatos.map((c) => ({
-      url: `${baseUrl}/campeonatos/${c.slug}`,
+      url: `${baseUrl}${caminhoDoEvento(c)}`,
       lastModified: agora,
       changeFrequency: (c.encerrado ? 'monthly' : 'daily') as 'monthly' | 'daily',
       priority: c.encerrado ? 0.5 : 0.8,

@@ -118,6 +118,10 @@ export function AbaNoticias() {
           modo={modo.modo}
           diasVideo={modo.dias}
           onFechar={() => abrir(null)}
+          onApagada={(id) => {
+            setLista((l) => l.filter((x) => x.id !== id));
+            abrir(null);
+          }}
           onSalvo={(salva) => {
             const n = mapearNoticiaMidia(salva as unknown as Record<string, unknown>);
             setLista((l) => (l.some((x) => x.id === n.id) ? l.map((x) => (x.id === n.id ? n : x)) : [n, ...l]));

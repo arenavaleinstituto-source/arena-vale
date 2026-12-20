@@ -1,10 +1,10 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { fakeConsultas } from '../fake-consultas';
 
-vi.mock('@/lib/supabase/client', () => ({
-  createClient: () => ({ from: () => ({ update: () => ({ eq: () => Promise.resolve({ error: null }) }) }) }),
-}));
+const sb = fakeConsultas({ jogadores: [{ id: 'a1', nome: 'Beto', numero_camisa: 9, posicao: null, foto_url: null }] });
+vi.mock('@/lib/supabase/client', () => ({ createClient: () => sb }));
 
 import { MesaDoJogo, type JogoDelegado } from './MesaDoJogo';
 
@@ -37,5 +37,17 @@ describe('MesaDoJogo', () => {
     render(<MesaDoJogo jogos={[{ ...base, fora: null, data: null }]} ehCoordenador={false} />);
     expect(screen.getAllByText('A definir').length).toBeGreaterThan(0);
     expect(screen.queryByText(/Invalid Date/)).toBeNull();
+  });
+
+  it('depois do gol, registra quem marcou no time certo', async () => {
+    sb.escritas.length = 0;
+    render(<MesaDoJogo jogos={[base]} ehCoordenador={false} />);
+    const u = userEvent.setup();
+    await screen.findByText('Nada registrado ainda.');
+    await u.click(screen.getByRole('button', { name: '+ GOL TIGRES' }));
+    await waitFor(() => expect(screen.getByLabelText('Time')).toHaveValue('t2'));
+    await u.selectOptions(screen.getByLabelText('Atleta'), 'a1');
+    await u.click(screen.getByRole('button', { name: 'Registrar' }));
+    await waitFor(() => expect(sb.escritas.find((e) => e.tabela === 'eventos_jogo' && e.op === 'insert')?.payload).toMatchObject({ jogo_id: 'j1', tipo: 'gol', time_id: 't2', jogador_id: 'a1' }));
   });
 });

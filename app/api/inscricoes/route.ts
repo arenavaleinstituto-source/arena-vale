@@ -1,54 +1,49 @@
 import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/server';
+import { soDigitos } from '@/lib/atletas/cpf';
+import { faltasDoPedido, lerPedido } from '@/lib/inscricao/pedido';
 
-const CATEGORIAS = ['Sub-9','Sub-10','Sub-11','Sub-12','Sub-13','Sub-14','Sub-15','Sub-16','Sub-17','Sub-18','Sub-19','Sub-20'];
+const MAX_POR_HORA = 3;
 
-export async function POST(req: Request) {
-  try {
-    const form = await req.formData();
-    const categoria = String(form.get('categoria') ?? '').trim();
-    const atletas = JSON.parse(String(form.get('atletas') ?? '[]'));
-    if (!CATEGORIAS.includes(categoria) || !Array.isArray(atletas) || atletas.length === 0) {
-      return NextResponse.json({ ok: false, error: 'Informe uma categoria válida e pelo menos um atleta.' }, { status: 400 });
-    }
-    if (String(form.get('autorizacao_responsavel')) !== 'true') {
-      return NextResponse.json({ ok: false, error: 'A autorização do responsável é obrigatória.' }, { status: 400 });
-    }
-    const admin = createAdminClient();
-    const paths: string[] = [];
-    const atletasComFotos = [];
-    const requestId = crypto.randomUUID();
-    for (let index = 0; index < atletas.length; index++) {
-      const atleta = atletas[index];
-      const foto = form.get(`foto_${index}`);
-      let foto_path = null;
-      if (foto instanceof File && foto.size > 0) {
-        const ext = foto.name.split('.').pop()?.toLowerCase() || 'jpg';
-        foto_path = `${requestId}/${index}.${ext}`;
-        const upload = await admin.storage.from('atletas-privado').upload(foto_path, Buffer.from(await foto.arrayBuffer()), { contentType: foto.type || 'image/jpeg', upsert: false });
-        if (upload.error) throw upload.error;
-        paths.push(foto_path);
-      }
-      atletasComFotos.push({ ...atleta, foto_path });
-    }
-    const { data, error } = await admin.from('solicitacoes_inscricao').insert({
-      equipe_nome: String(form.get('equipe_nome') ?? '').trim(),
-      equipe_sigla: String(form.get('equipe_sigla') ?? '').trim() || null,
-      cidade: String(form.get('cidade') ?? '').trim() || null,
-      responsavel_nome: String(form.get('responsavel_nome') ?? '').trim(),
-      responsavel_cpf: String(form.get('responsavel_cpf') ?? '').trim(),
-      responsavel_email: String(form.get('responsavel_email') ?? '').trim(),
-      responsavel_telefone: String(form.get('responsavel_telefone') ?? '').trim(),
-      categoria,
-      campeonato_id: String(form.get('campeonato_id') ?? '').trim() || null,
-      atletas: atletasComFotos,
-      fotos_paths: paths,
-      autorizacao_responsavel: true,
-      status: 'pendente'
-    }).select().single();
-    if (error) throw error;
-    return NextResponse.json({ ok: true, data });
-  } catch (error) {
-    return NextResponse.json({ ok: false, error: error instanceof Error ? error.message : 'Não foi possível enviar a inscrição.' }, { status: 400 });
+/**
+ * POST /api/inscricoes — pedido de inscrição da página /inscricao.
+ * Grava com a service role (o público não escreve na tabela) e aparece no painel, aba Inscrições.
+ */
+export async function POST(req: Request): Promise<NextResponse> {
+  const corpo = (await req.json().catch(() => null)) as Record<string, unknown> | null;
+  // Campo escondido na página: só robô preenche.
+  if (corpo && typeof corpo.site === 'string' && corpo.site) return NextResponse.json({ ok: true });
+
+  const p = lerPedido(corpo);
+  const faltas = faltasDoPedido(p);
+  if (faltas.length) return NextResponse.json({ ok: false, faltas }, { status: 400 });
+
+  const admin = createAdminClient();
+  const umaHora = new Date(Date.now() - 3_600_000).toISOString();
+  const { data: recentes, error: erroBusca } = await admin
+    .from('solicitacoes_inscricao')
+    .select('id')
+    .eq('responsavel_telefone', p.telefone)
+    .gte('created_at', umaHora)
+    .limit(MAX_POR_HORA);
+  if (!erroBusca && (recentes?.length ?? 0) >= MAX_POR_HORA) {
+    return NextResponse.json({ ok: false, faltas: ['Já recebemos inscrições com este WhatsApp há pouco. Tente de novo mais tarde.'] }, { status: 429 });
   }
+
+  const { error } = await admin.from('solicitacoes_inscricao').insert({
+    equipe_nome: p.equipe,
+    cidade: p.cidade,
+    modalidade: p.modalidade,
+    categoria: p.categoria,
+    responsavel_nome: p.responsavel,
+    responsavel_cpf: soDigitos(p.documento),
+    responsavel_telefone: p.telefone,
+    responsavel_email: p.email || null,
+    campeonato_id: p.campeonatoId,
+    atletas: p.atletas,
+    autorizacao_responsavel: true,
+    status: 'pendente',
+  });
+  if (error) return NextResponse.json({ ok: false, faltas: ['Não consegui gravar a inscrição agora. Tente de novo em alguns minutos.'] }, { status: 500 });
+  return NextResponse.json({ ok: true });
 }

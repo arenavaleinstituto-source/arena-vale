@@ -22,7 +22,7 @@ describe('CoordCampeonatos', () => {
         { id: 'c2', nome: 'Liga Liberada', ano: 2026, slug: 'liga-liberada-2026', visivel: true, modalidade: 'futsal' },
       ],
     });
-    render(<CoordCampeonatos />);
+    render(<CoordCampeonatos tipo="campeonato" />);
     const lista = await screen.findByRole('region', { name: 'Aguardando liberação' });
     expect(within(lista).getByText('Copa Escondida')).toBeInTheDocument();
     expect(within(lista).queryByText('Liga Liberada')).toBeNull();

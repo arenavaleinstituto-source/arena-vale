@@ -10,15 +10,16 @@ export async function getDashboardStats() {
   const { data: staff } = await supabase.rpc('is_staff');
   if (staff !== true) throw new Error('Sem permissão');
 
-  const [insc, campeonatos, times, jogos] = await Promise.all([
+  const [insc, pedidos, campeonatos, times, jogos] = await Promise.all([
     supabase.from('inscricoes').select('id', { count: 'exact', head: true }).eq('status', 'pendente'),
+    supabase.from('solicitacoes_inscricao').select('id', { count: 'exact', head: true }).eq('status', 'pendente'),
     supabase.from('campeonatos').select('id', { count: 'exact', head: true }),
     supabase.from('times').select('id', { count: 'exact', head: true }),
     supabase.from('jogos').select('id', { count: 'exact', head: true }),
   ]);
 
   return {
-    inscricoes_pendentes: insc.count ?? 0,
+    inscricoes_pendentes: (insc.count ?? 0) + (pedidos.count ?? 0),
     campeonatos: campeonatos.count ?? 0,
     equipes: times.count ?? 0,
     jogos: jogos.count ?? 0,

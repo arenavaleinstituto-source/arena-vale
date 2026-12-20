@@ -5,6 +5,11 @@ import { createClient } from '@/lib/supabase/client';
 import { recalcularVagas } from '@/components/campeonatos/painel/api';
 import { AgendaTransmissoes } from '@/components/painel/AgendaTransmissoes';
 import { mapearConfig } from '@/lib/midia/config-padrao';
+import { lerRegulamento } from '@/lib/campeonatos/regulamento';
+import { CAMPO, ROTULO } from '@/components/campeonatos/painel/estilos';
+import { DetalhesDoJogo } from '@/components/jogo/DetalhesDoJogo';
+
+const SITUACAO: Record<string, string> = { agendado: 'Agendado', ao_vivo: 'Ao vivo', finalizado: 'Finalizado', cancelado: 'Cancelado', adiado: 'Adiado' };
 
 /** `transmissoes` vem como objeto único (jogo_id é único) ou lista, conforme a consulta. */
 function temTransmissao(t: unknown): boolean {
@@ -38,7 +43,7 @@ export function CoordJogos() {
       await Promise.all([
         supabase.from('jogos').select('*, delegado_id, transmissoes(id)').order('data', { ascending: true }),
         supabase.from('times').select('id, nome').order('nome'),
-        supabase.from('campeonatos').select('id, nome').order('nome'),
+        supabase.from('campeonatos').select('id, nome, formato, modalidade, regulamento').order('nome'),
         supabase.from('profiles').select('id, full_name, email').eq('role', 'delegado').order('full_name'),
       ]);
 
@@ -51,6 +56,18 @@ export function CoordJogos() {
   function nomeTime(id: string | null) {
     if (!id) return 'A definir';
     return times.find((time) => time.id === id)?.nome || 'Time';
+  }
+
+  /** Vôlei e basquete não têm autor de gol: ali só os cartões são registrados. */
+  function ehDeGols(campeonatoId: string | null) {
+    const c = campeonatos.find((x) => x.id === campeonatoId);
+    return lerRegulamento(c?.regulamento, { formatoAntigo: c?.formato ?? null, modalidade: c?.modalidade ?? null }).tipo_placar === 'gols';
+  }
+
+  async function aoApagar(jogo: any) {
+    setMensagem('Jogo apagado.');
+    if (jogo.campeonato_id) await recalcularVagas(jogo.campeonato_id);
+    await carregar();
   }
 
   /** Link do canal para a linha de `transmissoes` (o player do site segue o canal do YouTube). */
@@ -90,7 +107,8 @@ export function CoordJogos() {
       campeonato_id: campeonatoId,
       time_casa_id: timeCasaId,
       time_visitante_id: timeVisitanteId,
-      data: new Date(data).toISOString(),
+      // A coluna guarda o horário de Brasília, sem fuso: vai como foi digitado.
+      data: `${data}:00`,
       local: local || null,
       delegado_id: delegadoId || null,
       placar_casa: 0,
@@ -170,74 +188,55 @@ export function CoordJogos() {
   }
 
   return (
-    <div className="grid gap-6">
-      <div className="panel">
-        <h2 className="font-serif text-xl font-bold mb-5">
-          ⚽ Cadastrar jogo
-        </h2>
-
-        <div className="grid md:grid-cols-2 gap-4">
-          <select
-            value={campeonatoId}
-            onChange={(e) => setCampeonatoId(e.target.value)}
-            className="px-3 py-3 rounded-[10px] bg-[#08080a] border border-white/10"
-          >
-            <option value="">Selecione o campeonato</option>
-            {campeonatos.map((campeonato) => (
-              <option key={campeonato.id} value={campeonato.id}>
-                {campeonato.nome}
-              </option>
-            ))}
-          </select>
-
-          <input
-            type="datetime-local"
-            value={data}
-            onChange={(e) => setData(e.target.value)}
-            className="px-3 py-3 rounded-[10px] bg-[#08080a] border border-white/10"
-          />
-
-          <select
-            value={timeCasaId}
-            onChange={(e) => setTimeCasaId(e.target.value)}
-            className="px-3 py-3 rounded-[10px] bg-[#08080a] border border-white/10"
-          >
-            <option value="">Time da casa</option>
-            {times.map((time) => (
-              <option key={time.id} value={time.id}>
-                {time.nome}
-              </option>
-            ))}
-          </select>
-
-          <select
-            value={timeVisitanteId}
-            onChange={(e) => setTimeVisitanteId(e.target.value)}
-            className="px-3 py-3 rounded-[10px] bg-[#08080a] border border-white/10"
-          >
-            <option value="">Time visitante</option>
-            {times.map((time) => (
-              <option key={time.id} value={time.id}>
-                {time.nome}
-              </option>
-            ))}
-          </select>
-
-          <input
-            value={local}
-            onChange={(e) => setLocal(e.target.value)}
-            placeholder="Local da partida"
-            className="self-end px-3 py-3 rounded-[10px] bg-[#08080a] border border-white/10"
-          />
-
+    <div className="grid gap-5">
+      <div className="panel grid gap-4">
+        <h2 className="font-display text-2xl font-extrabold uppercase">Cadastrar jogo</h2>
+        <div className="grid items-end gap-4 sm:grid-cols-2">
+          <label className={ROTULO}>
+            Campeonato
+            <select value={campeonatoId} onChange={(e) => setCampeonatoId(e.target.value)} className={CAMPO}>
+              <option value="">Selecione o campeonato</option>
+              {campeonatos.map((campeonato) => (
+                <option key={campeonato.id} value={campeonato.id}>
+                  {campeonato.nome}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className={ROTULO}>
+            Dia e horário
+            <input type="datetime-local" value={data} onChange={(e) => setData(e.target.value)} className={CAMPO} />
+          </label>
+          <label className={ROTULO}>
+            Mandante
+            <select value={timeCasaId} onChange={(e) => setTimeCasaId(e.target.value)} className={CAMPO}>
+              <option value="">Time da casa</option>
+              {times.map((time) => (
+                <option key={time.id} value={time.id}>
+                  {time.nome}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className={ROTULO}>
+            Visitante
+            <select value={timeVisitanteId} onChange={(e) => setTimeVisitanteId(e.target.value)} className={CAMPO}>
+              <option value="">Time visitante</option>
+              {times.map((time) => (
+                <option key={time.id} value={time.id}>
+                  {time.nome}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className={ROTULO}>
+            Onde vai ser
+            <input value={local} onChange={(e) => setLocal(e.target.value)} placeholder="Local da partida" className={CAMPO} />
+          </label>
           {/* O delegado escolhido aqui entra com o próprio login e lança o placar na Mesa do Jogo. */}
-          <label className="grid gap-1 text-sm text-av-cinza">
+          <label className={ROTULO}>
             Delegado (opcional)
-            <select
-              value={delegadoId}
-              onChange={(e) => setDelegadoId(e.target.value)}
-              className="px-3 py-3 rounded-[10px] bg-[#08080a] border border-white/10 text-base text-av-branco"
-            >
+            <select value={delegadoId} onChange={(e) => setDelegadoId(e.target.value)} className={CAMPO}>
               <option value="">{delegados.length ? 'Escolher depois' : 'Nenhum delegado cadastrado: convide na aba Delegados'}</option>
               {delegados.map((d) => (
                 <option key={d.id} value={d.id}>
@@ -247,22 +246,15 @@ export function CoordJogos() {
             </select>
           </label>
         </div>
-
-        <label className="mt-4 flex items-center gap-3 text-av-branco">
-          <input type="checkbox" checked={comTransmissao} onChange={(e) => setComTransmissao(e.target.checked)} className="h-5 w-5 accent-[#e50914]" />
+        <label className="flex items-center gap-3 text-av-branco">
+          <input type="checkbox" checked={comTransmissao} onChange={(e) => setComTransmissao(e.target.checked)} className="h-5 w-5 shrink-0 accent-[#e50914]" />
           📺 Terá transmissão (aparece na página Transmissões, com link no rodapé)
         </label>
-
-        <button
-          onClick={criarJogo}
-          disabled={salvando}
-          className="btn-primary mt-5"
-        >
+        <button type="button" onClick={criarJogo} disabled={salvando} className="btn-forte w-fit disabled:opacity-50">
           {salvando ? 'Salvando...' : '+ Criar jogo'}
         </button>
-
         {mensagem && (
-          <p className="text-sm text-[var(--primary)] mt-4">
+          <p role="status" className="text-sm text-av-vermelho-claro">
             {mensagem}
           </p>
         )}
@@ -270,142 +262,88 @@ export function CoordJogos() {
 
       <AgendaTransmissoes />
 
-      <div className="panel">
-        <h2 className="font-serif text-xl font-bold mb-5">
-          Jogos cadastrados
-        </h2>
-
-        {jogos.length === 0 && (
-          <p className="text-[var(--text-mute)]">
-            Nenhum jogo cadastrado.
-          </p>
-        )}
-
-        <div className="grid gap-4">
-          {jogos.map((jogo) => (
-            <div
-              key={jogo.id}
-              className="border-b border-white/10 pb-4"
-            >
-              <div className="flex justify-between gap-4 flex-wrap">
-                <div>
-                  <strong>
-                    {nomeTime(jogo.time_casa_id)} x{' '}
-                    {nomeTime(jogo.time_visitante_id)}
-                  </strong>
-
-                  <p className="text-xs text-[var(--text-mute)] mt-1">
-                    {jogo.data ? new Date(jogo.data).toLocaleString('pt-BR') : 'A definir'} ·{' '}
-                    {jogo.local || 'Local não informado'}
-                  </p>
-                </div>
-
-                <span className="text-xs text-[var(--text-mute)]">
-                  {jogo.status}
-                </span>
-              </div>
-
-              <div className="flex items-center gap-3 mt-4">
-                <strong>{nomeTime(jogo.time_casa_id)}</strong>
-
-                <button
-                  onClick={() =>
-                    atualizarPlacar(
-                      jogo,
-                      'placar_casa',
-                      jogo.placar_casa - 1
-                    )
-                  }
-                  className="px-3 py-1 rounded border border-white/10"
-                >
-                  −
-                </button>
-
-                <strong className="text-xl">{jogo.placar_casa}</strong>
-
-                <button
-                  onClick={() =>
-                    atualizarPlacar(
-                      jogo,
-                      'placar_casa',
-                      jogo.placar_casa + 1
-                    )
-                  }
-                  className="px-3 py-1 rounded border border-white/10"
-                >
-                  +
-                </button>
-
-                <span>×</span>
-
-                <button
-                  onClick={() =>
-                    atualizarPlacar(
-                      jogo,
-                      'placar_visitante',
-                      jogo.placar_visitante - 1
-                    )
-                  }
-                  className="px-3 py-1 rounded border border-white/10"
-                >
-                  −
-                </button>
-
-                <strong className="text-xl">
-                  {jogo.placar_visitante}
+      <div className="panel grid gap-4">
+        <h2 className="font-display text-2xl font-extrabold uppercase">Jogos cadastrados</h2>
+        {jogos.length === 0 && <p className="text-av-cinza">Nenhum jogo cadastrado.</p>}
+        {jogos.map((jogo) => (
+          <div key={jogo.id} className="grid gap-4 rounded-2xl border border-av-linha bg-av-grafite-2 p-4">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="min-w-0">
+                <strong className="block">
+                  {nomeTime(jogo.time_casa_id)} x {nomeTime(jogo.time_visitante_id)}
                 </strong>
-
-                <button
-                  onClick={() =>
-                    atualizarPlacar(
-                      jogo,
-                      'placar_visitante',
-                      jogo.placar_visitante + 1
-                    )
-                  }
-                  className="px-3 py-1 rounded border border-white/10"
-                >
-                  +
-                </button>
-
-                <strong>{nomeTime(jogo.time_visitante_id)}</strong>
+                <small className="text-xs text-av-cinza">
+                  {jogo.data ? new Date(jogo.data).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : 'A definir'} · {jogo.local || 'Local não informado'}
+                </small>
               </div>
+              <span className="rounded-full border border-av-linha px-3 py-1 font-rotulo text-xs font-bold uppercase tracking-wider text-av-cinza">{SITUACAO[jogo.status] ?? jogo.status}</span>
+            </div>
 
-              <label className="grid gap-1 text-xs mt-3">
+            <div className="grid gap-3 sm:grid-cols-2">
+              {(
+                [
+                  ['placar_casa', jogo.time_casa_id],
+                  ['placar_visitante', jogo.time_visitante_id],
+                ] as const
+              ).map(([campo, time]) => (
+                <div key={campo} className="flex items-center gap-3 rounded-2xl border border-av-linha bg-av-preto px-4 py-2">
+                  <strong className="min-w-0 flex-1 truncate text-sm">{nomeTime(time)}</strong>
+                  <button type="button" onClick={() => atualizarPlacar(jogo, campo, (jogo[campo] ?? 0) - 1)} className="grid h-10 w-10 place-items-center rounded-full border border-av-linha">
+                    −
+                  </button>
+                  <strong className="w-8 text-center font-display text-2xl font-extrabold tabular-nums">{jogo[campo] ?? 0}</strong>
+                  <button type="button" onClick={() => atualizarPlacar(jogo, campo, (jogo[campo] ?? 0) + 1)} className="grid h-10 w-10 place-items-center rounded-full border border-av-linha">
+                    +
+                  </button>
+                </div>
+              ))}
+            </div>
+
+            <div className="grid items-end gap-3 sm:grid-cols-2">
+              <label className={ROTULO}>
                 Delegado do jogo
-                <select
-                  value={jogo.delegado_id ?? ''}
-                  onChange={(e) => atribuirDelegado(jogo.id, e.target.value || null)}
-                  className="input text-sm"
-                >
+                <select value={jogo.delegado_id ?? ''} onChange={(e) => atribuirDelegado(jogo.id, e.target.value || null)} className={CAMPO}>
                   <option value="">Sem delegado</option>
                   {delegados.map((d) => (
-                    <option key={d.id} value={d.id}>{d.full_name ?? d.email}</option>
+                    <option key={d.id} value={d.id}>
+                      {d.full_name ?? d.email}
+                    </option>
                   ))}
                 </select>
               </label>
-
-              <label className="mt-3 flex items-center gap-2 text-sm">
-                <input
-                  type="checkbox"
-                  checked={temTransmissao(jogo.transmissoes)}
-                  onChange={(e) => void marcarTransmissao(jogo.id, e.target.checked)}
-                  className="h-4 w-4 accent-[#e50914]"
-                />
-                📺 Terá transmissão
-              </label>
-
-              {jogo.status !== 'finalizado' && (
-                <button
-                  onClick={() => finalizarJogo(jogo)}
-                  className="mt-4 text-xs px-3 py-2 rounded-full border border-green-500/30 bg-green-500/10 text-green-300"
-                >
-                  ✓ Finalizar jogo
-                </button>
-              )}
+              <div className="flex min-h-[52px] flex-wrap items-center justify-between gap-3">
+                <label className="flex items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={temTransmissao(jogo.transmissoes)}
+                    onChange={(e) => void marcarTransmissao(jogo.id, e.target.checked)}
+                    className="h-5 w-5 accent-[#e50914]"
+                  />
+                  📺 Terá transmissão
+                </label>
+                {jogo.status !== 'finalizado' && (
+                  <button type="button" onClick={() => finalizarJogo(jogo)} className="btn-forte">
+                    ✓ Finalizar jogo
+                  </button>
+                )}
+              </div>
             </div>
-          ))}
-        </div>
+
+            <DetalhesDoJogo
+              jogoId={jogo.id}
+              campeonatoId={jogo.campeonato_id}
+              casa={{ id: jogo.time_casa_id, nome: nomeTime(jogo.time_casa_id) }}
+              fora={{ id: jogo.time_visitante_id, nome: nomeTime(jogo.time_visitante_id) }}
+              placar={{ casa: jogo.placar_casa ?? 0, fora: jogo.placar_visitante ?? 0 }}
+              comGols={ehDeGols(jogo.campeonato_id)}
+              encerrado={jogo.status === 'finalizado'}
+              ehCoordenacao
+              jogo={jogo}
+              jogos={jogos.filter((x) => x.campeonato_id === jogo.campeonato_id)}
+              onApagado={() => aoApagar(jogo)}
+            />
+          </div>
+        ))}
       </div>
     </div>
   );

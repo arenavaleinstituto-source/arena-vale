@@ -37,6 +37,10 @@ describe('frase', () => {
     [{ tipo: 'profiles', alvo: 'Caio', mudancas: { role: de('capitao', 'autenticado') } }, 'Tirou o cargo de Caio (era capitão)'],
     [{ tipo: 'profiles', alvo: 'Caio', mudancas: { role: de('autenticado', 'moderador') } }, 'Deu a Caio o cargo de moderador'],
     [{ tipo: 'profiles', alvo: 'Caio', mudancas: { bloqueado: de(false, true) } }, 'Desativou o acesso de Caio'],
+    [{ tipo: 'recompras', acao: 'criou', alvo: 'Azul' }, 'Registrou a recompra do time Azul'],
+    [{ tipo: 'recompras', alvo: 'Azul', mudancas: { status: de('ativa', 'cancelada') } }, 'Cancelou a recompra do time Azul'],
+    [{ tipo: 'recompras', acao: 'apagou', alvo: 'Azul' }, 'Apagou a recompra do time Azul'],
+    [{ tipo: 'campeonatos', acao: 'criou', alvo: 'Copa', mudancas: { tipo: de(null, 'torneio') } }, 'Criou o campeonato Copa'],
   ])('%j → %s', (p, texto) => {
     expect(frase(linha(p))).toBe(texto);
   });

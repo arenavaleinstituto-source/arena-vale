@@ -6,6 +6,7 @@ import { Cartaz } from '@/components/midia/Cartaz';
 import { CATEGORIAS_MIDIA, faltasParaPublicar, type ModoVideo, type NoticiaMidia } from '@/lib/midia/noticias';
 import { idYoutube, servicoDoLink } from '@/lib/midia/links';
 import { extrairConfronto, limparConfronto } from '@/lib/midia/confronto';
+import { caminhoNoBucket } from '@/lib/midia/bucket';
 import { useModalidades } from '@/lib/midia/useModalidades';
 import { capturarQuadro, reduzirImagem } from '@/lib/ui/imagem';
 
@@ -47,10 +48,10 @@ function formDe(n: NoticiaMidia | null): Form {
   };
 }
 
-type Props = { noticia: NoticiaMidia | null; modo: ModoVideo; diasVideo?: number; onSalvo: (n: NoticiaMidia) => void; onFechar: () => void };
+type Props = { noticia: NoticiaMidia | null; modo: ModoVideo; diasVideo?: number; onSalvo: (n: NoticiaMidia) => void; onApagada?: (id: string) => void; onFechar: () => void };
 
 /** Editor de notícia (spec 2026-11-08, 4.3): uma pessoa da coordenação edita e publica, sem segunda aprovação. */
-export function EditorNoticia({ noticia, modo, diasVideo = 30, onSalvo, onFechar }: Props) {
+export function EditorNoticia({ noticia, modo, diasVideo = 30, onSalvo, onApagada, onFechar }: Props) {
   const supabase = createClient();
   const modalidades = useModalidades();
   const [f, setF] = useState<Form>(() => formDe(noticia));
@@ -189,6 +190,24 @@ export function EditorNoticia({ noticia, modo, diasVideo = 30, onSalvo, onFechar
       }
     }
     onSalvo(salva);
+  }
+
+  /** Apaga de vez: a notícia e os arquivos dela (cartaz e vídeo) guardados no site. */
+  async function apagar() {
+    if (!noticia) return;
+    setMensagem('');
+    if (!window.confirm(`Apagar a notícia "${noticia.titulo || 'Sem título'}"? As curtidas e os comentários somem junto. Não dá para desfazer.`)) return;
+    setOcupado(true);
+    const { data, error } = await supabase.from('noticias').delete().eq('id', noticia.id).select('id');
+    if (error || !data?.length) {
+      setOcupado(false);
+      return setMensagem('Não consegui apagar a notícia.');
+    }
+    const arquivos = [noticia.imagem_url, noticia.video_url].map((u) => caminhoNoBucket('noticias', u)).filter((c): c is string => !!c);
+    if (arquivos.length) await supabase.storage.from('noticias').remove(arquivos);
+    if (noticia.status === 'publicado') await fetch('/api/noticias/atualizar', { method: 'POST' }).catch(() => null);
+    setOcupado(false);
+    onApagada?.(noticia.id);
   }
 
   const ytId = idYoutube(f.video_link.trim());
@@ -363,6 +382,11 @@ export function EditorNoticia({ noticia, modo, diasVideo = 30, onSalvo, onFechar
           <button type="button" disabled={ocupado} onClick={onFechar} className="btn-leve disabled:opacity-50">
             ← Voltar à lista
           </button>
+          {noticia && (
+            <button type="button" disabled={ocupado} onClick={() => void apagar()} className="btn-leve !border-av-vermelho/50 !text-av-vermelho-claro disabled:opacity-50 sm:ml-auto">
+              Apagar notícia
+            </button>
+          )}
         </div>
       </div>
 

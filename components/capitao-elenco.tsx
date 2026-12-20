@@ -146,7 +146,7 @@ export function CapitaoElenco({ timeId, inscricaoId, elencoInicial, outrasInscri
               type="file"
               accept="image/png,image/jpeg,image/webp"
               onChange={(e) => setFoto(e.target.files?.[0] ?? null)}
-              className="text-sm text-av-branco file:mr-3 file:rounded-full file:border-0 file:bg-av-vermelho file:px-4 file:py-2 file:font-rotulo file:font-bold file:uppercase file:text-white"
+              className="input-arquivo"
             />
           </label>
         </div>

@@ -20,7 +20,7 @@ export type Detalhe = { campo: string; antes: string; depois: string };
 /** Grupos do filtro "O que fez" e as tabelas de cada um. */
 export const GRUPOS = [
   { id: 'entradas', rotulo: 'Entradas no site', tipos: ['entrada'] },
-  { id: 'campeonatos', rotulo: 'Campeonatos', tipos: ['campeonatos'] },
+  { id: 'campeonatos', rotulo: 'Campeonatos e torneios', tipos: ['campeonatos', 'recompras'] },
   { id: 'jogos', rotulo: 'Jogos, gols e cartões', tipos: ['jogos', 'eventos_jogo'] },
   { id: 'sumulas', rotulo: 'Súmulas', tipos: ['sumulas'] },
   { id: 'times', rotulo: 'Times, inscrições e atletas', tipos: ['times', 'inscricoes', 'inscricao_atletas'] },
@@ -49,6 +49,7 @@ const VALORES: Record<string, string> = {
   pendente: 'Pendente', aprovada: 'Aprovada', recusada: 'Recusada', cancelada: 'Cancelada',
   rascunho: 'Rascunho', pendente_assinatura: 'Esperando assinaturas', validada: 'Validada', contestada: 'Contestada',
   casa: 'Casa', visitante: 'Visitante',
+  ativa: 'Ativa', campeonato: 'Campeonato', torneio: 'Torneio', dupla_eliminacao: 'Dupla eliminação',
 };
 /** Só estes campos têm valores de lista; nos outros o texto é da pessoa e aparece como foi escrito. */
 const DE_LISTA = new Set(['status', 'formato', 'wo', 'tipo']);
@@ -61,7 +62,7 @@ const CAMPOS: Record<string, string> = {
   placar: 'Placar', penaltis_casa: 'Pênaltis da casa', penaltis_visitante: 'Pênaltis do visitante', wo: 'W.O. a favor de', parciais: 'Parciais',
   arbitro: 'Árbitro', delegado_id: 'Delegado', sigla: 'Sigla', cidade: 'Cidade', escudo_cor: 'Cor do escudo', time_id: 'Time', valor_pago: 'Valor pago',
   jogador_id: 'Atleta', numero_camisa: 'Camisa', posicao: 'Posição', arbitro_nome: 'Árbitro', observacoes: 'Observações', motivo_contestacao: 'Motivo da contestação',
-  jogador_nome: 'Atleta', minuto: 'Minuto', tipo: 'Tipo', contra: 'Gol contra',
+  jogador_nome: 'Atleta', minuto: 'Minuto', tipo: 'Tipo', contra: 'Gol contra', cobranca_id: 'Cobrança Pix',
 };
 /** Partes do regulamento. O que não estiver aqui aparece com o próprio nome, sem os "_". */
 const REGULAMENTO: Record<string, string> = {
@@ -181,6 +182,10 @@ export function frase(l: LinhaHistorico): string {
     case 'time_capitaes':
       if (acao === 'mudou') return `Mudou o time do capitão ${alvo}`;
       return acao === 'apagou' ? `Tirou ${alvo} de capitão` : `Colocou ${alvo} como capitão`;
+    case 'recompras':
+      if (acao === 'criou') return `Registrou a recompra do time ${alvo}`;
+      if (acao === 'apagou') return `Apagou a recompra do time ${alvo}`;
+      return m.status?.depois === 'cancelada' ? `Cancelou a recompra do time ${alvo}` : `Mudou a recompra do time ${alvo}`;
     case 'profiles':
       if (m.role) {
         return m.role.depois === 'autenticado'

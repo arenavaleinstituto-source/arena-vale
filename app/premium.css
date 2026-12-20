@@ -499,7 +499,7 @@ main > .topo-pagina:first-child { margin-top: calc(-1 * var(--altura-topo)); pad
 }
 
 /* ---------- layout novo (skill layout-arena-vale): cartões escuros, borda fina, pílulas e opções selecionáveis ----------
-   Só em /patrocinio: o dono preferiu manter a tela inicial como era. */
+   Em /patrocinio, /inscricao, /conta e /pagar: o dono preferiu manter a tela inicial como era. */
 :root { --fundo: #0b0b10; --cartao: #15151d; --cartao-2: #1a1a24; --borda: #262633; }
 .pagina-loja { background: var(--fundo); padding: 20px max(20px, env(safe-area-inset-right, 0px)) 72px max(20px, env(safe-area-inset-left, 0px)); display: grid; gap: 20px; }
 .pagina-loja > * { width: 100%; max-width: 1160px; margin-inline: auto; min-width: 0; }
@@ -515,6 +515,10 @@ main > .topo-pagina:first-child { margin-top: calc(-1 * var(--altura-topo)); pad
 .quadro h2 + p { margin-top: 10px; }
 .quadro-img { position: relative; aspect-ratio: 16 / 9; border-radius: 18px; overflow: hidden; background: #060609; box-shadow: 0 0 44px -14px rgba(229, 9, 20, .55); }
 .quadro-img img { object-fit: cover; }
+fieldset.quadro { margin: 0; }
+.campo-loja { display: grid; gap: 6px; align-content: end; min-width: 0; font-size: 14px; color: var(--cinza); }
+.campo-loja .input { border-color: var(--borda); border-radius: 16px; background: var(--fundo); min-height: 52px; }
+.quadro li .campo-loja .input { background: var(--cartao); }
 .pilulas { display: flex; flex-wrap: wrap; gap: 8px; }
 .pilula { display: inline-flex; align-items: center; gap: 6px; flex: none; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--borda); background: var(--cartao-2); color: #e4e4e8; font-size: 13px; font-weight: 600; line-height: 1.3; white-space: nowrap; }
 .pilula svg { width: 14px; height: 14px; fill: currentColor; }
@@ -554,6 +558,13 @@ main > .topo-pagina:first-child { margin-top: calc(-1 * var(--altura-topo)); pad
 }
 @media (min-width: 961px) { .loja-grade { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 24px; } }
 
+/* ---------- sorteio das chaves (aba Sorteio do campeonato e do painel) ---------- */
+@keyframes sorteio-cai { from { opacity: 0; transform: translateY(-14px) scale(.96); } }
+@keyframes sorteio-pulsa { 50% { opacity: .55; } }
+.sorteio-cai { animation: sorteio-cai .45s var(--ease) both; }
+.sorteio-espera { animation: sorteio-pulsa 2.4s ease-in-out infinite; }
+.sorteio-globo { background: radial-gradient(ellipse at 50% 0%, rgba(229,9,20,.16), transparent 70%), var(--grafite-2); }
+
 /* ---------- movimento reduzido: tudo parado ---------- */
 @media (prefers-reduced-motion: reduce) {
   .logo-3d-brilho, .hero-premium .hero-texto > *, .hero-noticias, .palco .camada, .palco .palco-foto, .hero-premium .luz { animation: none !important; }
@@ -564,6 +575,7 @@ main > .topo-pagina:first-child { margin-top: calc(-1 * var(--altura-topo)); pad
   .av-btn:hover::after { animation: none; }
   .circuito-halo { animation: none; opacity: .8; }
   .acao:active { transform: none; }
+  .sorteio-cai, .sorteio-espera { animation: none; }
   .circuito-atalho, .circuito-atalho:hover, .circuito-atalho:active { transform: none; transition: none; }
   :is(.av-btn, .jogo, .mod-c, .ini, .patro, .cargo, .impacto > div, .cartaz, .corte, .video .thumb, .album .capa, .servico a, .canal, .qs-tempos li, .seu-camp-lista li, .banner-torneio):hover { transform: none; }
   :is(.cartaz .cartaz-img, .video .thumb img, .servico img, .banner-torneio img) { transition: none; }

@@ -12,6 +12,8 @@ import { CARGOS_ENTRAR } from '@/lib/midia/menu';
 import { FormEntrarEquipe } from './FormEntrarEquipe';
 
 type Sessao = { nome: string; cargo: Cargo } | null;
+/** Conta sem cargo de equipe é de torcedor (curte e comenta notícias). */
+const rotulo = (cargo: Cargo) => ROTULO_CARGO[cargo] ?? 'Torcedor';
 
 function IconePessoa() {
   return (
@@ -24,7 +26,7 @@ function IconePessoa() {
 /**
  * Botão "Entrar" do cabeçalho (spec Fase 3, seção 4).
  * Visitante: abre o menu "ÁREA DA EQUIPE" (Coordenação / Moderador / Capitão);
- * cada opção abre o painel lateral de login. O rótulo é só visual — depois do
+ * cada opção abre o painel lateral de login; embaixo, o torcedor vai para /conta. O rótulo é só visual — depois do
  * login o destino vem do cargo no banco (`destinoPorCargo`).
  * Logado: avatar com iniciais e cargo — o dono aparece como "Coordenador".
  */
@@ -48,12 +50,12 @@ export function EntrarEquipe() {
           data: { user },
         } = await supabase.auth.getUser();
         if (!user) return;
-        const [{ cargo }, { data }] = await Promise.all([
+        const [{ cargo, desativado }, { data }] = await Promise.all([
           cargoDaSessao(supabase),
           supabase.from('profiles').select('full_name').eq('id', user.id).maybeSingle(),
         ]);
         const perfil = data as { full_name?: string } | null;
-        if (vivo && ROTULO_CARGO[cargo]) setSessao({ nome: perfil?.full_name ?? '', cargo });
+        if (vivo && (ROTULO_CARGO[cargo] || (cargo === 'autenticado' && !desativado))) setSessao({ nome: perfil?.full_name ?? '', cargo });
       } catch {
         /* sem sessão: mostra "Entrar" */
       }
@@ -115,7 +117,7 @@ export function EntrarEquipe() {
   }
 
   if (sessao) {
-    const painel = destinoPorCargo(sessao.cargo) ?? '/';
+    const painel = destinoPorCargo(sessao.cargo) ?? '/conta';
     return (
       <div className="relative" ref={caixaRef}>
         <button
@@ -123,7 +125,7 @@ export function EntrarEquipe() {
           type="button"
           onClick={() => setMenu((v) => !v)}
           aria-expanded={menu}
-          aria-label={`Conta: ${ROTULO_CARGO[sessao.cargo]}`}
+          aria-label={`Conta: ${rotulo(sessao.cargo)}`}
           className="flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] p-1.5 transition hover:border-av-vermelho min-[1700px]:pr-4"
         >
           <span className="grid h-8 w-8 place-items-center rounded-full bg-gradient-to-br from-av-vermelho to-[#7a0b10] text-xs font-black text-white">
@@ -131,13 +133,13 @@ export function EntrarEquipe() {
           </span>
           <span className="hidden text-left leading-tight min-[1700px]:grid">
             <span className="max-w-[9rem] truncate text-xs font-bold text-white">{sessao.nome || 'Minha conta'}</span>
-            <span className="text-[10px] uppercase tracking-widest text-white/50">{ROTULO_CARGO[sessao.cargo]}</span>
+            <span className="text-[10px] uppercase tracking-widest text-white/50">{rotulo(sessao.cargo)}</span>
           </span>
         </button>
         {menu && (
           <div className="menu-entrar">
             <Link href={painel} onClick={() => setMenu(false)}>
-              Meu painel
+              {sessao.cargo === 'autenticado' ? 'Minha conta' : 'Meu painel'}
             </Link>
             <button type="button" onClick={sair} className="text-left">
               Sair
@@ -181,6 +183,10 @@ export function EntrarEquipe() {
               {cargo}
             </button>
           ))}
+          <span className="me-tit">Torcedor</span>
+          <Link href="/conta" role="menuitem" onClick={() => setMenuEntrar(false)}>
+            Minha conta
+          </Link>
         </div>
       )}
       {cargoLogin &&

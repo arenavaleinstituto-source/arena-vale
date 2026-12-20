@@ -4,7 +4,7 @@ import type { ResumoCampeonato } from '@/lib/campeonatos/busca';
 
 const resumo: ResumoCampeonato = {
   id: 'c1', slug: 'copa-futsal-2026', nome: 'Copa Futsal', ano: 2026, categoria: null, modalidade: 'futsal',
-  logo_url: null, status: 'em_andamento', fase_atual: 'Rodada 2', encerrado: false,
+  logo_url: null, status: 'em_andamento', fase_atual: 'Rodada 2', encerrado: false, tipo: 'campeonato',
 };
 
 vi.mock('@/lib/midia/modalidades-busca', () => ({ buscarModalidades: async () => [{ slug: 'futsal', nome: 'Futsal', frase: 'O palco do futsal é aqui.' }] }));

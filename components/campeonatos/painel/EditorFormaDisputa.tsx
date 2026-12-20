@@ -3,11 +3,10 @@
 import type { FormaDisputa, OpcoesMataMata, TipoPlacar } from '@/lib/campeonatos/tipos';
 import { CAIXA, CAMPO, CAMPO_CURTO, ROTULO, TITULO_BLOCO } from './estilos';
 import { FASES_DO_MATA, fasesEmIdaEVolta } from '@/lib/campeonatos/chave';
+import { MATA_PADRAO, sugestaoEscolhida, sugestoesDeForma } from '@/lib/campeonatos/sugestoes';
+import { EditorDupla } from './EditorDupla';
 
-export const MATA_PADRAO: OpcoesMataMata = {
-  ida_volta: false, final_ida_volta: false, terceiro_lugar: false, chave: 'sorteio',
-  desempate: { prorrogacao: false, gol_fora: false, final: 'penaltis' }, sets_melhor_de: 3,
-};
+export { MATA_PADRAO };
 
 const TIPOS: { tipo: FormaDisputa['tipo']; rotulo: string }[] = [
   { tipo: 'pontos_corridos', rotulo: 'Pontos corridos' },
@@ -17,7 +16,8 @@ const TIPOS: { tipo: FormaDisputa['tipo']; rotulo: string }[] = [
 
 /** Forma nova ao trocar o tipo, aproveitando as opções do mata-mata que já existiam. */
 function formaDoTipo(tipo: FormaDisputa['tipo'], atual: FormaDisputa): FormaDisputa {
-  const mata = atual.mata ?? MATA_PADRAO;
+  const mata = (atual.tipo === 'dupla_eliminacao' ? null : atual.mata) ?? MATA_PADRAO;
+  if (tipo === 'dupla_eliminacao') return { tipo, desempate: mata.desempate, sets_melhor_de: mata.sets_melhor_de, recompra: null };
   if (tipo === 'pontos_corridos') return { tipo, ida_volta: false, final_entre: null, mata: null };
   if (tipo === 'mata_mata') return { tipo, mata };
   return { tipo, grupos: 2, passam_por_grupo: 2, melhores_extras: 0, montagem: 'sorteio', ida_volta_grupos: false, mata };
@@ -105,13 +105,56 @@ function OpcoesDoMataMata({ mata, tipoPlacar, comChave, temCampanha, onChange }:
   );
 }
 
-type Props = { valor: FormaDisputa; tipoPlacar: TipoPlacar; travada: boolean; temCampanha: boolean; onChange: (f: FormaDisputa) => void };
+type Props = {
+  valor: FormaDisputa; tipoPlacar: TipoPlacar; travada: boolean; temCampanha: boolean; onChange: (f: FormaDisputa) => void;
+  /** Com o número de times, mostra jeitos prontos de disputa para ele (ex.: 8 times → 2 grupos de 4 + semifinal). */
+  quantosTimes?: number;
+  /** Mostra os jeitos prontos de disputa (só antes de haver jogos). */
+  sugerir?: boolean;
+};
+
+function Sugestoes({ n, valor, onChange }: { n: number; valor: FormaDisputa; onChange: (f: FormaDisputa) => void }) {
+  const lista = sugestoesDeForma(n);
+  if (!lista.length) return null;
+  const escolhida = sugestaoEscolhida(lista, valor);
+  return (
+    <div className="grid gap-2">
+      <span className={TITULO_BLOCO}>Jeitos prontos para {n} times</span>
+      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        {lista.map((s) => (
+          <button
+            key={s.id}
+            type="button"
+            aria-pressed={escolhida === s.id}
+            onClick={() => onChange(s.forma)}
+            className={`grid content-start gap-1 rounded-xl border p-4 text-left transition-colors ${escolhida === s.id ? 'border-av-vermelho bg-av-vermelho/10' : 'border-av-linha bg-av-grafite-2 hover:border-av-cinza'}`}
+          >
+            <strong className="font-rotulo text-sm font-bold uppercase tracking-wider">{s.titulo}</strong>
+            <span className="text-sm text-av-cinza">{s.detalhe}</span>
+            <span className="font-rotulo text-xs font-bold uppercase tracking-wider text-av-amarelo">{s.jogos} jogos</span>
+          </button>
+        ))}
+      </div>
+      <p className="text-xs text-av-cinza">Escolha um jeito pronto ou monte do seu jeito logo abaixo. Dá para ajustar os detalhes depois de escolher.</p>
+    </div>
+  );
+}
 
 /** Escolha da forma de disputa e das opções de cada uma (spec 4.1). */
-export function EditorFormaDisputa({ valor, tipoPlacar, travada, temCampanha, onChange }: Props) {
+export function EditorFormaDisputa({ valor, tipoPlacar, travada, temCampanha, onChange, quantosTimes, sugerir = true }: Props) {
+  // Torneio: só existe a dupla eliminação, sem trocar de forma nem sugestões.
+  if (valor.tipo === 'dupla_eliminacao') {
+    return (
+      <div className="grid gap-4">
+        {travada && <p className="rounded-xl border border-av-amarelo/40 bg-av-amarelo/10 px-4 py-3 text-sm text-av-amarelo">Já há resultados: só as fases que ainda não começaram podem mudar.</p>}
+        <EditorDupla valor={valor} tipoPlacar={tipoPlacar} quantosTimes={quantosTimes} onChange={onChange} />
+      </div>
+    );
+  }
   const campanha = temCampanha && valor.tipo !== 'mata_mata';
   return (
     <div className="grid gap-4">
+      {sugerir && !travada && quantosTimes != null && quantosTimes >= 2 && <Sugestoes n={quantosTimes} valor={valor} onChange={onChange} />}
       <div className="flex flex-wrap gap-2" role="group" aria-label="Forma de disputa">
         {TIPOS.map((t) => (
           <button

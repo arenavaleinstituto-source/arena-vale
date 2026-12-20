@@ -83,10 +83,10 @@ export function destinoPorCargo(cargo: Cargo, next?: string | null, ehDono = fal
   return padrao;
 }
 
-/** Destino depois de confirmar um link de e-mail (convite, link de acesso, nova senha). */
+/** Destino depois de confirmar um link de e-mail (convite, link de acesso, nova senha, conta do torcedor). */
 export function destinoConfirmacao(next: string | null | undefined, origem?: string): string {
   const caminho = caminhoInterno(next, origem);
-  if (caminho && (dentroDe(caminho.split('?')[0], '/criar-senha') || dentroDaEquipe(caminho))) return caminho;
+  if (caminho && (['/criar-senha', '/conta'].some((p) => dentroDe(caminho.split('?')[0], p)) || dentroDaEquipe(caminho))) return caminho;
   return '/login';
 }
 

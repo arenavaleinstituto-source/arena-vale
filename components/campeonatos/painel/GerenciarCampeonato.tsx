@@ -4,12 +4,16 @@ import { useCallback, useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { lerRegulamento } from '@/lib/campeonatos/regulamento';
 import { gruposDosJogos, paraJogoCalc } from '@/lib/campeonatos/portas';
-import type { Regulamento, Sorteios } from '@/lib/campeonatos/tipos';
+import type { Regulamento, Sorteios, TipoEvento } from '@/lib/campeonatos/tipos';
+import { caminhoDoEvento } from '@/lib/campeonatos/caminho';
 import { AbaJogosCampeonato, type JogoDoPainel } from './AbaJogosCampeonato';
 import { AbaTimesCampeonato } from './AbaTimesCampeonato';
 import { AbaFormaCampeonato } from './AbaFormaCampeonato';
 import { AbaRegulamentoCampeonato } from './AbaRegulamentoCampeonato';
 import { AbaDadosCampeonato } from './AbaDadosCampeonato';
+import { AbaSorteioCampeonato } from './AbaSorteioCampeonato';
+import { AbaRecompras } from './AbaRecompras';
+import { lerSorteio, precisaDeSorteio } from '@/lib/campeonatos/sorteio';
 import { ControlesCoordenacao } from './ControlesCoordenacao';
 import { fasesComResultado } from '@/lib/campeonatos/trava';
 import type { TimeInscrito } from './TimesDoCampeonato';
@@ -19,6 +23,7 @@ export type CampeonatoDoPainel = {
   nome: string;
   ano: number;
   slug: string;
+  tipo: TipoEvento;
   visivel: boolean;
   modalidade: string | null;
   categoria: string | null;
@@ -37,11 +42,13 @@ export type DadosDoPainel = {
   delegados: { id: string; nome: string }[];
 };
 
-export type Aba = 'jogos' | 'times' | 'forma' | 'regulamento' | 'dados';
+export type Aba = 'jogos' | 'times' | 'forma' | 'sorteio' | 'recompras' | 'regulamento' | 'dados';
 const ABAS: [Aba, string][] = [
   ['jogos', 'Jogos'],
   ['times', 'Times'],
   ['forma', 'Forma de disputa'],
+  ['sorteio', 'Sorteio'],
+  ['recompras', 'Recompras'],
   ['regulamento', 'Regulamento'],
   ['dados', 'Dados e escudo'],
 ];
@@ -53,7 +60,7 @@ const COLUNAS_JOGO =
 export async function carregarPainel(id: string, ehCoordenacao: boolean): Promise<DadosDoPainel | null> {
   const sb = createClient();
   const [{ data: c }, { data: insc }, { data: js }, { data: dels }] = await Promise.all([
-    sb.from('campeonatos').select('id,nome,ano,slug,visivel,modalidade,categoria,status,logo_url,formato,regulamento,ordem_sorteio,fases_destravadas').eq('id', id).maybeSingle(),
+    sb.from('campeonatos').select('id,nome,ano,slug,tipo,visivel,modalidade,categoria,status,logo_url,formato,regulamento,ordem_sorteio,fases_destravadas').eq('id', id).maybeSingle(),
     sb.from('inscricoes').select('id,status,time:times(id,nome,sigla,escudo_url,escudo_cor)').eq('campeonato_id', id).eq('status', 'aprovada'),
     sb.from('jogos').select(COLUNAS_JOGO).eq('campeonato_id', id).order('ordem', { ascending: true, nullsFirst: false }),
     ehCoordenacao ? sb.from('profiles').select('id,full_name,email').eq('role', 'delegado').order('full_name') : Promise.resolve({ data: [] }),
@@ -63,9 +70,10 @@ export async function carregarPainel(id: string, ehCoordenacao: boolean): Promis
   return {
     campeonato: {
       ...(linha as unknown as CampeonatoDoPainel),
-      regulamento: lerRegulamento(linha.regulamento, { formatoAntigo: (linha.formato as string | null) ?? null, modalidade: (linha.modalidade as string | null) ?? null }),
+      regulamento: lerRegulamento(linha.regulamento, { formatoAntigo: (linha.formato as string | null) ?? null, modalidade: (linha.modalidade as string | null) ?? null, tipo: linha.tipo === 'torneio' ? 'torneio' : 'campeonato' }),
       ordem_sorteio: (linha.ordem_sorteio as Sorteios | null) ?? {},
       fases_destravadas: (linha.fases_destravadas as string[] | null) ?? [],
+      tipo: linha.tipo === 'torneio' ? 'torneio' : 'campeonato',
     },
     times: ((insc ?? []) as unknown as { id: string; time: TimeInscrito | null }[]).filter((i) => i.time).map((i) => ({ ...(i.time as TimeInscrito), inscricao_id: i.id })),
     jogos: ((js ?? []) as Record<string, unknown>[]).map((l) => ({ ...paraJogoCalc(l as never), data: (l.data as string | null) ?? null, local: (l.local as string | null) ?? null, delegado_id: (l.delegado_id as string | null) ?? null })),
@@ -101,13 +109,19 @@ export function GerenciarCampeonato({ id, ehCoordenacao, onApagado }: Props) {
     };
   }, [id, ehCoordenacao]);
 
-  if (erro) return <p className="panel text-av-cinza">Não encontrei este campeonato, ou você não tem acesso a ele.</p>;
+  if (erro) return <p className="panel text-av-cinza">Não encontrei este campeonato ou torneio, ou você não tem acesso a ele.</p>;
   if (!dados) return <p className="panel text-av-cinza">Carregando…</p>;
   const c = dados.campeonato;
   const nomes = Object.fromEntries(dados.times.map((t) => [t.id, { nome: t.nome }]));
   const temJogos = dados.jogos.length > 0;
   const travada = dados.jogos.some((j) => j.status === 'finalizado' || j.status === 'ao_vivo');
   const mudou = () => void recarregar();
+  // A aba Sorteio só aparece quando a forma de disputa pede sorteio (ou ele já foi feito).
+  const comSorteio = (!c.regulamento.formato_antigo && precisaDeSorteio(c.regulamento.forma)) || Boolean(lerSorteio(c.ordem_sorteio));
+  // Recompras: só a coordenação, e só em torneio com recompra ligada.
+  const forma = c.regulamento.forma;
+  const comRecompras = ehCoordenacao && c.tipo === 'torneio' && forma.tipo === 'dupla_eliminacao' && forma.recompra != null;
+  const abas = ABAS.filter(([a]) => (a !== 'sorteio' || comSorteio) && (a !== 'recompras' || comRecompras));
 
   return (
     <div className="grid gap-5">
@@ -119,7 +133,7 @@ export function GerenciarCampeonato({ id, ehCoordenacao, onApagado }: Props) {
           {!c.visivel && (
             <span className="rounded-full border border-av-amarelo/60 px-3 py-0.5 font-rotulo text-xs font-bold uppercase tracking-wider text-av-amarelo">Aguardando liberação da ARENA VALE</span>
           )}
-          <a href={`/campeonatos/${c.slug}`} target="_blank" rel="noreferrer" className="btn-leve ml-auto">
+          <a href={caminhoDoEvento(c)} target="_blank" rel="noreferrer" className="btn-leve ml-auto">
             Pré-visualizar
           </a>
         </div>
@@ -127,7 +141,7 @@ export function GerenciarCampeonato({ id, ehCoordenacao, onApagado }: Props) {
           <ControlesCoordenacao campeonato={c} fasesComResultado={[...fasesComResultado(dados.jogos)]} onMudou={mudou} onApagado={onApagado} />
         )}
         <nav aria-label="Abas do campeonato" className="flex flex-wrap gap-2">
-          {ABAS.map(([a, rotulo]) => (
+          {abas.map(([a, rotulo]) => (
             <button
               key={a}
               type="button"
@@ -156,8 +170,29 @@ export function GerenciarCampeonato({ id, ehCoordenacao, onApagado }: Props) {
           <AbaTimesCampeonato campeonatoId={c.id} times={dados.times} temJogos={temJogos} ehCoordenacao={ehCoordenacao} onMudou={mudou} onTimesMudaram={() => setAba('forma')} />
         )}
         {aba === 'forma' && (
-          <AbaFormaCampeonato key={JSON.stringify(c.regulamento.forma)} campeonatoId={c.id} regulamento={c.regulamento} times={dados.times} temJogos={temJogos} travada={travada} onMudou={mudou} />
+          <AbaFormaCampeonato
+            key={JSON.stringify(c.regulamento.forma)}
+            campeonatoId={c.id}
+            regulamento={c.regulamento}
+            times={dados.times}
+            temJogos={temJogos}
+            travada={travada}
+            onMudou={mudou}
+            onIrParaSorteio={() => setAba('sorteio')}
+          />
         )}
+        {aba === 'sorteio' && (
+          <AbaSorteioCampeonato
+            campeonato={c}
+            times={dados.times}
+            temJogos={temJogos}
+            travada={travada}
+            ehCoordenacao={ehCoordenacao}
+            onMudou={mudou}
+            onIrParaForma={() => setAba('forma')}
+          />
+        )}
+        {aba === 'recompras' && comRecompras && <AbaRecompras campeonatoId={c.id} onMudou={mudou} />}
         {aba === 'regulamento' && <AbaRegulamentoCampeonato campeonatoId={c.id} regulamento={c.regulamento} onMudou={mudou} />}
         {aba === 'dados' && <AbaDadosCampeonato campeonato={c} onMudou={mudou} />}
       </div>

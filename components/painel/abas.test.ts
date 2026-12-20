@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ABAS_COORD, abaValida } from './abas';
 
 describe('abas do painel da coordenação', () => {
-  it('15 abas, nesta ordem', () => {
+  it('19 abas, nesta ordem', () => {
     expect(ABAS_COORD.map((a) => a.id)).toEqual([
       'visao',
       'aovivo',
@@ -11,12 +11,16 @@ describe('abas do painel da coordenação', () => {
       'videos',
       'jogos',
       'campeonatos',
+      'torneios',
+      'equipes',
       'inscricoes',
       'sumulas',
       'moderadores',
       'delegados',
       'capitaes',
+      'comentarios',
       'patrocinadores',
+      'pagamentos',
       'destaques',
       'config',
     ]);
@@ -28,15 +32,24 @@ describe('abas do painel da coordenação', () => {
       'Vídeos',
       'Agenda e jogos',
       'Campeonatos',
+      'Torneios',
+      'Equipes',
       'Inscrições',
       'Súmulas',
       'Moderadores',
       'Delegados',
       'Capitães',
+      'Comentários',
       'Patrocinadores',
+      'Pagamentos',
       'Atletas destaque',
       'Configurações',
     ]);
+  });
+
+  it('ABAS_COORD tem Torneios logo depois de Campeonatos', () => {
+    const ids = ABAS_COORD.map((a) => a.id) as string[];
+    expect(ids[ids.indexOf('campeonatos') + 1]).toBe('torneios');
   });
 
   it('aba desconhecida ou vazia vira Visão geral', () => {

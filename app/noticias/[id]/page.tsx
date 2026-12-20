@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { PlayerNoticia } from '@/components/midia/PlayerNoticia';
 import { CartazNoticia } from '@/components/midia/CartazNoticia';
 import { Fileira } from '@/components/midia/Fileira';
+import { ConversaNoticia } from '@/components/noticias/ConversaNoticia';
 import { buscarNoticia, buscarNoticiasPublicadas } from '@/lib/midia/noticias-busca';
 import { CATEGORIAS_MIDIA } from '@/lib/midia/noticias';
 import { formatarDataExtensoBR } from '@/lib/content/texto';
@@ -53,6 +54,9 @@ export default async function NoticiaPage({ params }: Props) {
               </p>
             ))}
             {n.fonte && <p className="text-sm text-av-cinza">Fonte: {n.fonte}</p>}
+          </div>
+          <div className="mx-auto w-full max-w-3xl">
+            <ConversaNoticia noticiaId={n.id} />
           </div>
         </div>
       </article>

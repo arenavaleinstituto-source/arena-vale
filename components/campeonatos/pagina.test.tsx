@@ -25,7 +25,7 @@ function pagina(forma: FormaDisputa, jogos: ReturnType<typeof jogo>[], extra: Pa
   return {
     campeonato: {
       id: 'c1', slug: 'copa-x-2026', nome: 'Copa X', ano: 2026, categoria: null, modalidade: 'futsal', logo_url: null,
-      status: 'em_andamento', fase_atual: null, encerrado: false, visivel: true, regulamento: regulamentoPadrao('gols', forma), ...extra,
+      status: 'em_andamento', fase_atual: null, encerrado: false, visivel: true, tipo: 'campeonato', regulamento: regulamentoPadrao('gols', forma), ...extra,
     },
     times, jogos, grupos, sorteios: {},
   };
@@ -40,11 +40,49 @@ vi.mock('@/lib/midia/modalidades-busca', () => ({ buscarModalidades: async () =>
 const notFound = vi.fn(() => {
   throw new Error('NEXT_NOT_FOUND');
 });
-vi.mock('next/navigation', () => ({ notFound: () => notFound() }));
+const redirect = vi.fn((url: string) => {
+  throw new Error(`NEXT_REDIRECT ${url}`);
+});
+vi.mock('next/navigation', () => ({ redirect: (u: string) => redirect(u), notFound: () => notFound(), useRouter: () => ({ replace: vi.fn() }), usePathname: () => '/campeonatos/copa-x-2026' }));
 
 import Pagina from '@/app/campeonatos/[slug]/page';
+import PaginaTorneio from '@/app/torneios/[slug]/page';
 
 const abrir = (aba?: string) => Pagina({ params: Promise.resolve({ slug: 'copa-x-2026' }), searchParams: Promise.resolve(aba ? { aba } : {}) });
+
+const DUPLA: FormaDisputa = { tipo: 'dupla_eliminacao', desempate: { prorrogacao: false, gol_fora: false, final: 'penaltis' }, sets_melhor_de: 3, recompra: null };
+const abrirTorneio = (aba?: string) => PaginaTorneio({ params: Promise.resolve({ slug: 'copa-x-2026' }), searchParams: Promise.resolve(aba ? { aba } : {}) });
+
+describe('página do torneio', () => {
+  beforeEach(() => {
+    publica = null;
+    sessao = null;
+    redirect.mockClear();
+  });
+
+  it('torneio aberto pelo endereço de campeonatos vai para /torneios, mantendo a aba', async () => {
+    publica = pagina(DUPLA, [jogo({ id: 'f', fase: 'Principal: Final', casa: 'a', visitante: 'b' })], { tipo: 'torneio' });
+    await expect(abrir('jogos')).rejects.toThrow('NEXT_REDIRECT');
+    expect(redirect).toHaveBeenCalledWith('/torneios/copa-x-2026?aba=jogos');
+  });
+
+  it('campeonato aberto pelo endereço de torneios vai para /campeonatos', async () => {
+    publica = pagina({ tipo: 'mata_mata', mata: MATA }, [jogo({ id: 'f', casa: 'a', visitante: 'b' })]);
+    await expect(abrirTorneio()).rejects.toThrow('NEXT_REDIRECT');
+    expect(redirect).toHaveBeenCalledWith('/campeonatos/copa-x-2026');
+  });
+
+  it('mostra as abas Chave principal e Chave dos perdedores, com links em /torneios', async () => {
+    publica = pagina(DUPLA, [jogo({ id: 'f', fase: 'Principal: Final', casa: 'a', visitante: 'b' }), jogo({ id: 'p', ordem: 2, fase: 'Perdedores: Final', casa: 'c', visitante: 'd' })], { tipo: 'torneio' });
+    render(await abrirTorneio());
+    const abas = screen.getByRole('navigation', { name: 'Seções do torneio' });
+    expect(within(abas).getByRole('link', { name: 'Chave principal' })).toHaveAttribute('href', '/torneios/copa-x-2026?aba=principal');
+    expect(within(abas).getByRole('link', { name: 'Chave dos perdedores' })).toBeInTheDocument();
+    expect(within(abas).queryByRole('link', { name: 'Classificação' })).toBeNull();
+    expect(screen.getByRole('region', { name: 'Principal: Final' })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Perdedores: Final' })).toBeNull();
+  });
+});
 
 describe('página do campeonato', () => {
   beforeEach(() => {
@@ -111,5 +149,41 @@ describe('página do campeonato', () => {
     render(await abrir('jogos'));
     expect(screen.getByText('20/11 · 19:30')).toBeInTheDocument();
     expect(screen.getAllByText('A definir').length).toBeGreaterThan(0);
+  });
+
+  describe('aba Sorteio', () => {
+    const GRUPOS: FormaDisputa = { tipo: 'grupos_mata_mata', grupos: 2, passam_por_grupo: 1, melhores_extras: 0, montagem: 'sorteio', ida_volta_grupos: false, mata: MATA };
+
+    it('antes do sorteio é a primeira aba e mostra que está aguardando', async () => {
+      publica = pagina(GRUPOS, []);
+      render(await abrir());
+      const abas = screen.getByRole('navigation', { name: 'Seções do campeonato' });
+      expect(within(abas).getAllByRole('link')[0].textContent).toBe('Sorteio');
+      expect(screen.getByText('Aguardando o sorteio')).toBeInTheDocument();
+    });
+
+    it('depois do sorteio vai para o fim e mostra os grupos sorteados', async () => {
+      publica = {
+        ...pagina(GRUPOS, [jogo({ id: 'g1', ordem: 1, fase: 'Fase de grupos', grupo: 'A', rodada: 1, casa: 'a', visitante: 'c' })], {}, { A: ['a', 'c'], B: ['b', 'd'] }),
+        sorteios: { chaves: ['a', 'b', 'c', 'd'], 'chaves:em': ['2026-12-19T21:00:00.000Z'] },
+      };
+      render(await abrir());
+      const abas = screen.getByRole('navigation', { name: 'Seções do campeonato' });
+      const nomes = within(abas).getAllByRole('link').map((l) => l.textContent);
+      expect(nomes[0]).toBe('Classificação');
+      expect(nomes).toContain('Sorteio');
+      render(await abrir('sorteio'));
+      expect(screen.getByText('Sorteio realizado')).toBeInTheDocument();
+      expect(screen.getByText('Feito em 19/12 às 18:00')).toBeInTheDocument();
+      expect(within(screen.getByRole('region', { name: 'Grupo A' })).getByText('Águias')).toBeInTheDocument();
+      expect(within(screen.getByRole('region', { name: 'Grupo B' })).getByText('Lobos')).toBeInTheDocument();
+    });
+
+    it('pontos corridos não tem aba Sorteio', async () => {
+      publica = pagina({ tipo: 'pontos_corridos', ida_volta: false, final_entre: null, mata: null }, []);
+      render(await abrir());
+      const abas = screen.getByRole('navigation', { name: 'Seções do campeonato' });
+      expect(within(abas).queryByText('Sorteio')).toBeNull();
+    });
   });
 });

@@ -70,14 +70,14 @@ describe('CoordCampeonatos', () => {
   });
 
   it('cria pelo assistente: a modalidade tem as 4 opções', async () => {
-    render(<CoordCampeonatos />);
+    render(<CoordCampeonatos tipo="campeonato" />);
     await userEvent.setup().click(await screen.findByRole('button', { name: '+ Novo campeonato' }));
     const select = await screen.findByLabelText('Modalidade');
     expect(Array.from((select as HTMLSelectElement).options).map((o) => o.textContent)).toEqual(['Escolha', 'Futsal', 'Society', 'Basquete', 'Vôlei']);
   });
 
   it('nome vazio não cria', async () => {
-    render(<CoordCampeonatos />);
+    render(<CoordCampeonatos tipo="campeonato" />);
     const u = userEvent.setup();
     await u.click(await screen.findByRole('button', { name: '+ Novo campeonato' }));
     await u.click(screen.getByRole('button', { name: 'Continuar' }));

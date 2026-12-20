@@ -101,6 +101,7 @@ describe('destinoConfirmacao (links de e-mail)', () => {
     expect(destinoConfirmacao('//evil.com')).toBe('/login');
     expect(destinoConfirmacao(null)).toBe('/login');
     expect(destinoConfirmacao('/noticias')).toBe('/login');
+    expect(destinoConfirmacao('/conta')).toBe('/conta');
   });
 });
 

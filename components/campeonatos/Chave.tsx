@@ -5,8 +5,8 @@ import Link from 'next/link';
 import type { TimeDaPagina } from '@/lib/campeonatos/busca';
 import { EscudoTime } from './EscudoTime';
 
-export type LadoChave = { time?: TimeDaPagina; rotulo?: string; provavel?: string };
-export type ConfrontoChave = { id: string; casa: LadoChave; visitante: LadoChave; placar: string | null; quando: string };
+export type LadoChave = { time?: TimeDaPagina; rotulo?: string; provavel?: string; selo?: string };
+export type ConfrontoChave = { id: string; casa: LadoChave; visitante: LadoChave; placar: string | null; quando: string; nota?: string };
 export type FaseChave = { fase: string; confrontos: ConfrontoChave[] };
 
 function Lado({ l }: { l: LadoChave }) {
@@ -14,7 +14,10 @@ function Lado({ l }: { l: LadoChave }) {
     return (
       <span className="flex min-w-0 items-center gap-2">
         <EscudoTime time={l.time} tamanho={24} />
-        <span className="truncate font-bold">{l.time.nome}</span>
+        <span className="min-w-0">
+          <span className="block truncate font-bold">{l.time.nome}</span>
+          {l.selo && <span className="mt-0.5 inline-block rounded-full border border-av-vermelho/60 px-2 py-px font-rotulo text-[10px] font-bold uppercase tracking-wider text-av-branco">{l.selo}</span>}
+        </span>
       </span>
     );
   }
@@ -27,9 +30,9 @@ function Lado({ l }: { l: LadoChave }) {
 }
 
 /** Chave do mata-mata: colunas por fase no computador; uma fase por vez no celular. */
-export function Chave({ fases }: { fases: FaseChave[] }) {
+export function Chave({ fases, vazio = 'A chave aparece quando os jogos do mata-mata forem gerados.' }: { fases: FaseChave[]; vazio?: string }) {
   const [atual, setAtual] = useState(0);
-  if (!fases.length) return <p className="vazio">A chave aparece quando os jogos do mata-mata forem gerados.</p>;
+  if (!fases.length) return <p className="vazio">{vazio}</p>;
   return (
     <div className="grid gap-4">
       <div className="flex items-center justify-between gap-3 md:hidden">
@@ -52,6 +55,7 @@ export function Chave({ fases }: { fases: FaseChave[] }) {
                 <span className="flex justify-between gap-2 border-t border-av-linha pt-1.5 font-rotulo text-xs font-bold uppercase tracking-wider text-av-cinza">
                   <span>{c.quando}</span>
                   {c.placar && <span className="text-av-branco">{c.placar}</span>}
+                  {c.nota && <span className="text-av-amarelo">{c.nota}</span>}
                 </span>
               </Link>
             ))}

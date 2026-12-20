@@ -29,8 +29,8 @@ describe('SiteHeader', () => {
     render(<SiteHeader />);
     const menu = screen.getByRole('navigation', { name: 'Menu principal' });
     const links = Array.from(menu.querySelectorAll('a'));
-    expect(links.map((a) => a.textContent?.trim())).toEqual(['Início', 'Campeonatos', 'Notícias', 'Agenda', 'Modalidades', 'Projeto Social']);
-    expect(links.map((a) => a.getAttribute('href'))).toEqual(['/', '/campeonatos', '/noticias', '/agenda', '/modalidades', '/projetosocial']);
+    expect(links.map((a) => a.textContent?.trim())).toEqual(['Início', 'Campeonatos', 'Torneios', 'Notícias', 'Agenda', 'Modalidades', 'Projeto Social']);
+    expect(links.map((a) => a.getAttribute('href'))).toEqual(['/', '/campeonatos', '/torneios', '/noticias', '/agenda', '/modalidades', '/projetosocial']);
   });
 
   it('Transmissões sem destaque: nada no cabeçalho, só no menu ☰', async () => {
@@ -113,7 +113,7 @@ describe('SiteHeader', () => {
     await u.click(botao);
     const cel = screen.getByRole('navigation', { name: 'Menu do celular' });
     const textos = Array.from(cel.querySelectorAll('a')).map((a) => a.textContent?.trim());
-    expect(textos).toEqual(['Início', 'Campeonatos', 'Notícias', 'Agenda', 'Modalidades', 'Projeto Social', 'Atletas Destaques', 'Galeria', 'Transmissões', 'Anuncie']);
+    expect(textos).toEqual(['Início', 'Campeonatos', 'Torneios', 'Notícias', 'Agenda', 'Modalidades', 'Projeto Social', 'Atletas Destaques', 'Galeria', 'Transmissões', 'Anuncie']);
     expect(screen.getByRole('button', { name: 'Fechar menu' })).toHaveAttribute('aria-expanded', 'true');
     expect(document.body.style.overflow).toBe('hidden');
   });

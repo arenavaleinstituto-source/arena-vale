@@ -1,5 +1,5 @@
 import type {
-  Criterio, DesempateMataMata, FormaDisputa, OpcoesMataMata, Pontuacao, Regulamento, TipoPlacar,
+  Criterio, DesempateMataMata, FormaDisputa, OpcoesMataMata, OpcoesRecompra, Pontuacao, Regulamento, TipoEvento, TipoPlacar,
 } from './tipos';
 
 const TIPOS: TipoPlacar[] = ['gols', 'sets', 'cestas'];
@@ -32,7 +32,7 @@ function criteriosPadrao(t: TipoPlacar): Criterio[] {
 
 export function regulamentoPadrao(t: TipoPlacar, forma?: FormaDisputa): Regulamento {
   const f: FormaDisputa = forma ?? { tipo: 'pontos_corridos', ida_volta: false, final_entre: null, mata: null };
-  const melhorDe = f.mata?.sets_melhor_de === 5 ? 5 : 3;
+  const melhorDe = (f.tipo === 'dupla_eliminacao' ? f.sets_melhor_de : f.mata?.sets_melhor_de) === 5 ? 5 : 3;
   const wo =
     t === 'sets' ? { vencedor: melhorDe === 5 ? 3 : 2, perdedor: 0 }
     : t === 'cestas' ? { vencedor: 20, perdedor: 0 }
@@ -58,17 +58,26 @@ const ehObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !
 const num = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 const bool = (v: unknown): v is boolean => typeof v === 'boolean';
 
+function lerDesempate(d: unknown): DesempateMataMata | null {
+  if (!ehObj(d) || !bool(d.prorrogacao) || !bool(d.gol_fora) || (d.final !== 'penaltis' && d.final !== 'melhor_campanha')) return null;
+  return { prorrogacao: d.prorrogacao, gol_fora: d.gol_fora, final: d.final };
+}
+
+function lerRecompra(v: unknown): OpcoesRecompra | null | undefined {
+  if (v === null) return null;
+  if (!ehObj(v) || !num(v.valor) || !num(v.ate_rodada)) return undefined;
+  return { valor: v.valor, ate_rodada: v.ate_rodada };
+}
+
 function lerMata(v: unknown): OpcoesMataMata | null {
   if (!ehObj(v)) return null;
-  const d = v.desempate;
+  const desempate = lerDesempate(v.desempate);
   if (
     !bool(v.ida_volta) || !bool(v.final_ida_volta) || !bool(v.terceiro_lugar) ||
     (v.chave !== 'sorteio' && v.chave !== 'manual') ||
     (v.sets_melhor_de !== 3 && v.sets_melhor_de !== 5) ||
-    !ehObj(d) || !bool(d.prorrogacao) || !bool(d.gol_fora) ||
-    (d.final !== 'penaltis' && d.final !== 'melhor_campanha')
+    !desempate
   ) return null;
-  const desempate: DesempateMataMata = { prorrogacao: d.prorrogacao, gol_fora: d.gol_fora, final: d.final };
   const mata: OpcoesMataMata = {
     ida_volta: v.ida_volta, final_ida_volta: v.final_ida_volta, terceiro_lugar: v.terceiro_lugar,
     chave: v.chave, desempate, sets_melhor_de: v.sets_melhor_de,
@@ -89,6 +98,12 @@ function lerForma(v: unknown): FormaDisputa | null {
   if (v.tipo === 'mata_mata') {
     const mata = lerMata(v.mata);
     return mata ? { tipo: 'mata_mata', mata } : null;
+  }
+  if (v.tipo === 'dupla_eliminacao') {
+    const desempate = lerDesempate(v.desempate);
+    const recompra = lerRecompra(v.recompra);
+    if (!desempate || recompra === undefined || (v.sets_melhor_de !== 3 && v.sets_melhor_de !== 5)) return null;
+    return { tipo: 'dupla_eliminacao', desempate, sets_melhor_de: v.sets_melhor_de, recompra };
   }
   if (v.tipo === 'grupos_mata_mata') {
     const mata = lerMata(v.mata);
@@ -121,10 +136,24 @@ function lerPontuacao(v: unknown, t: TipoPlacar): Pontuacao | null {
   return num(v.vitoria) && num(v.derrota) ? { tipo: 'cestas', vitoria: v.vitoria, derrota: v.derrota } : null;
 }
 
+/**
+ * Lê o regulamento gravado. Com `tipo: 'torneio'`, um regulamento ainda não salvo (assistente largado
+ * antes do passo 4) ou com forma de campeonato vira a dupla eliminação padrão: torneio só tem essa forma.
+ */
 export function lerRegulamento(
   bruto: unknown,
-  ctx: { formatoAntigo: string | null; modalidade: string | null },
+  ctx: { formatoAntigo: string | null; modalidade: string | null; tipo?: TipoEvento | null },
 ): Regulamento {
+  const r = lerRegulamentoGravado(bruto, ctx);
+  if (ctx.tipo !== 'torneio' || r.forma.tipo === 'dupla_eliminacao') return r;
+  return {
+    ...r,
+    formato_antigo: false,
+    forma: { tipo: 'dupla_eliminacao', desempate: { prorrogacao: false, gol_fora: false, final: 'penaltis' }, sets_melhor_de: 3, recompra: null },
+  };
+}
+
+function lerRegulamentoGravado(bruto: unknown, ctx: { formatoAntigo: string | null; modalidade: string | null }): Regulamento {
   const tipoModalidade = tipoPlacarDaModalidade(ctx.modalidade);
   if (!ehObj(bruto)) {
     const antigo = !!ctx.formatoAntigo && ctx.formatoAntigo !== 'pontos_corridos';
@@ -173,6 +202,10 @@ export function validarRegulamento(r: Regulamento): string | null {
   if (i !== -1 && i !== r.criterios.length - 1) return 'O sorteio precisa ser o último critério.';
   if (r.forma.tipo === 'grupos_mata_mata' && r.forma.passam_por_grupo < 1) {
     return 'Cada grupo precisa classificar pelo menos 1 time.';
+  }
+  if (r.forma.tipo === 'dupla_eliminacao' && r.forma.recompra) {
+    if (!(r.forma.recompra.valor > 0)) return 'Informe o valor da recompra.';
+    if (!Number.isInteger(r.forma.recompra.ate_rodada) || r.forma.recompra.ate_rodada < 1) return 'Escolha até que rodada vale a recompra.';
   }
   const disponiveis = criteriosDisponiveis(r.tipo_placar);
   const fora = r.criterios.find((c) => !disponiveis.includes(c));

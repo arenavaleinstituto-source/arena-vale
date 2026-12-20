@@ -1,8 +1,11 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { createPublicClient } from '@/lib/supabase/server';
+import { COLUNAS_EVENTO, type EventoJogo } from './artilharia';
 import { gruposDosJogos, paraJogoCalc } from './portas';
 import { lerRegulamento } from './regulamento';
-import type { JogoCalc, Regulamento, Sorteios } from './tipos';
+import type { JogoCalc, Regulamento, Sorteios, TipoEvento } from './tipos';
+
+export { caminhoDoEvento } from './caminho';
 
 export type ResumoCampeonato = {
   id: string;
@@ -15,6 +18,7 @@ export type ResumoCampeonato = {
   status: string;
   fase_atual: string | null;
   encerrado: boolean;
+  tipo: TipoEvento;
 };
 
 type JogoResumo = { fase: string | null; ordem: number | null; status: string; rodada: number | null };
@@ -44,15 +48,18 @@ export function paraResumo(c: Record<string, unknown>): ResumoCampeonato {
     status,
     fase_atual: faseAtual((c.jogos as JogoResumo[] | null) ?? []),
     encerrado: status === 'finalizado' || status === 'cancelado',
+    tipo: c.tipo === 'torneio' ? 'torneio' : 'campeonato',
   };
 }
 
-const COLUNAS = 'id,slug,nome,ano,categoria,modalidade,logo_url,status,jogos(fase,ordem,status,rodada)';
+const COLUNAS = 'id,slug,nome,ano,categoria,modalidade,logo_url,status,tipo,jogos(fase,ordem,status,rodada)';
 
-/** Campeonatos liberados no site (o RLS esconde os que aguardam liberação). */
-export async function buscarCampeonatosPublicos(): Promise<ResumoCampeonato[]> {
+/** Campeonatos e torneios liberados no site (o RLS esconde os que aguardam liberação). Com `tipo`, só daquele tipo. */
+export async function buscarCampeonatosPublicos(tipo?: TipoEvento): Promise<ResumoCampeonato[]> {
   try {
-    const { data, error } = await createPublicClient().from('campeonatos').select(COLUNAS).order('ano', { ascending: false }).order('nome');
+    let consulta = createPublicClient().from('campeonatos').select(COLUNAS);
+    if (tipo) consulta = consulta.eq('tipo', tipo);
+    const { data, error } = await consulta.order('ano', { ascending: false }).order('nome');
     if (error || !data) return [];
     return (data as Record<string, unknown>[]).map(paraResumo);
   } catch {
@@ -71,7 +78,7 @@ export type PaginaCampeonato = {
 };
 
 const COLUNAS_PAGINA =
-  'id,slug,nome,ano,categoria,modalidade,logo_url,status,formato,regulamento,visivel,ordem_sorteio,' +
+  'id,slug,nome,ano,categoria,modalidade,logo_url,status,tipo,formato,regulamento,visivel,ordem_sorteio,' +
   'inscricoes(status,time:times(id,nome,sigla,escudo_url,escudo_cor)),' +
   'jogos(id,ordem,fase,grupo,rodada,data,local,time_casa_id,time_visitante_id,status,placar_casa,placar_visitante,penaltis_casa,penaltis_visitante,wo,parciais,vaga_casa,vaga_visitante,vaga_manual,jogo_volta_de,' +
   'casa:times!jogos_time_casa_id_fkey(id,nome,sigla,escudo_url,escudo_cor),fora:times!jogos_time_visitante_id_fkey(id,nome,sigla,escudo_url,escudo_cor))';
@@ -100,7 +107,7 @@ export async function buscarCampeonatoPorSlug(slug: string, sb?: SupabaseClient)
     return {
       campeonato: {
         ...paraResumo({ ...c, jogos }),
-        regulamento: lerRegulamento(c.regulamento, { formatoAntigo: (c.formato as string | null) ?? null, modalidade: (c.modalidade as string | null) ?? null }),
+        regulamento: lerRegulamento(c.regulamento, { formatoAntigo: (c.formato as string | null) ?? null, modalidade: (c.modalidade as string | null) ?? null, tipo: c.tipo === 'torneio' ? 'torneio' : 'campeonato' }),
         visivel: c.visivel === true,
       },
       times,
@@ -110,5 +117,20 @@ export async function buscarCampeonatoPorSlug(slug: string, sb?: SupabaseClient)
     };
   } catch {
     return null;
+  }
+}
+
+/** Gols e cartões de todos os jogos do campeonato (o RLS só mostra os de campeonato visível). */
+export async function buscarEventosDoCampeonato(campeonatoId: string, sb?: SupabaseClient): Promise<EventoJogo[]> {
+  try {
+    const { data, error } = await (sb ?? createPublicClient())
+      .from('eventos_jogo')
+      .select(`${COLUNAS_EVENTO},jogos!inner(campeonato_id)`)
+      .eq('jogos.campeonato_id', campeonatoId)
+      .in('tipo', ['gol', 'cartao_amarelo', 'cartao_vermelho'])
+      .limit(5000);
+    return error || !data ? [] : (data as unknown as EventoJogo[]);
+  } catch {
+    return [];
   }
 }

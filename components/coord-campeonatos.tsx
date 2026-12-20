@@ -2,35 +2,40 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
+import type { TipoEvento } from '@/lib/campeonatos/tipos';
 import { MeusCampeonatos, type CampeonatoDaLista } from '@/components/campeonatos/painel/MeusCampeonatos';
 import { GerenciarCampeonato } from '@/components/campeonatos/painel/GerenciarCampeonato';
 
-/** Aba "Campeonatos" do painel da coordenação: o que aguarda liberação no topo, todos os campeonatos e o gerenciador. */
-export function CoordCampeonatos() {
+const COLUNAS = 'id, nome, ano, slug, visivel, modalidade, tipo';
+
+async function lerLista(tipo: TipoEvento): Promise<CampeonatoDaLista[]> {
+  const { data } = await createClient().from('campeonatos').select(COLUNAS).eq('tipo', tipo).order('ano', { ascending: false }).order('nome');
+  return (data ?? []) as CampeonatoDaLista[];
+}
+
+/** Abas "Campeonatos" e "Torneios" do painel da coordenação: o que aguarda liberação no topo, a lista daquele tipo e o gerenciador. */
+export function CoordCampeonatos({ tipo }: { tipo: TipoEvento }) {
   const [lista, setLista] = useState<CampeonatoDaLista[]>([]);
   const [aberto, setAberto] = useState<string | null>(null);
 
-  const carregar = useCallback(async () => {
-    const { data } = await createClient().from('campeonatos').select('id, nome, ano, slug, visivel, modalidade').order('ano', { ascending: false }).order('nome');
-    setLista((data ?? []) as CampeonatoDaLista[]);
-  }, []);
+  const carregar = useCallback(async () => setLista(await lerLista(tipo)), [tipo]);
 
   useEffect(() => {
     let vivo = true;
     void (async () => {
-      const { data } = await createClient().from('campeonatos').select('id, nome, ano, slug, visivel, modalidade').order('ano', { ascending: false }).order('nome');
-      if (vivo) setLista((data ?? []) as CampeonatoDaLista[]);
+      const l = await lerLista(tipo);
+      if (vivo) setLista(l);
     })();
     return () => {
       vivo = false;
     };
-  }, []);
+  }, [tipo]);
 
   if (aberto) {
     return (
       <div className="grid gap-4">
         <button type="button" className="btn-leve w-fit" onClick={() => (setAberto(null), void carregar())}>
-          ← Campeonatos
+          ← {tipo === 'torneio' ? 'Torneios' : 'Campeonatos'}
         </button>
         <GerenciarCampeonato id={aberto} ehCoordenacao onApagado={() => (setAberto(null), void carregar())} />
       </div>
@@ -57,7 +62,7 @@ export function CoordCampeonatos() {
           </ul>
         </section>
       )}
-      <MeusCampeonatos campeonatos={lista} ehCoordenacao onAbrir={setAberto} />
+      <MeusCampeonatos campeonatos={lista} ehCoordenacao tipo={tipo} onAbrir={setAberto} />
     </div>
   );
 }

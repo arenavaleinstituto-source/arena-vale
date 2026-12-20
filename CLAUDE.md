@@ -2,6 +2,30 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Regras da casa
+
+**Regra principal (pedido do proprietário, 17/12/2026): tudo que for feito mais de uma vez vira regra e é escrito aqui.** Ao repetir um pedido, uma correção ou um passo, acrescente uma linha nesta lista na mesma hora, sem perguntar. Se já houver uma linha sobre o assunto, atualize-a em vez de criar outra.
+
+Visual:
+- Tudo alinhado: mesmo espaçamento, mesma altura de campos (52px) e mesmos botões em todas as telas; cabeçalho de página com escudo, título e textos no centro.
+- Toda tela nova ou alterada é conferida no celular (390px) e no computador (1280px), sem sobra para o lado.
+- Títulos em CAIXA ALTA. Escrever só "Society", nunca "Futebol 7" (no banco o código segue `futebol7`).
+- Transmissões sem destaque por enquanto.
+
+Testes e dados:
+- Dados falsos só no banco TESTES, nunca no site público.
+- `npm run test:db` apaga o banco TESTES: depois dele, rodar `npm run db:teste:popular`.
+- Antes de dizer que algo está pronto: tipos, ESLint, testes das pastas alteradas e uso pela tela com cada cargo envolvido.
+- Dois testes do banco não podem usar o mesmo CPF: ele é único entre todos os atletas.
+- Função nova ou mudada também entra no roteiro de testes dos ajudantes, como "Esperando" até ser publicada. O roteiro é a planilha publicada "Roteiro de testes do site Arena Vale" (https://claude.ai/artifact/D1t6zAgsiq8nr6KmSVH4Rr), aba Tarefas, parte "Novidades", antes da "Limpeza no fim".
+
+Publicação:
+- Publicar, enviar ao GitHub ou mexer no banco do site só com autorização do proprietário.
+- Migração nova roda primeiro no TESTES, depois em produção, e só então o código é publicado.
+
+Conversa:
+- Responder ao proprietário em português simples, sem termos técnicos.
+
 ## Commands
 
 ```bash
@@ -13,7 +37,13 @@ npm run test         # unit + component tests (Vitest + jsdom)
 npm run test:db      # recreates the TESTES Supabase project and tests RLS per role (credentials in .env.test.local; refuses to run against the production DB)
 npm run db:seed      # seed the DB (requires .env.local)
 npm run db:teste:resetar  # wipe + recreate test DB schema
+npm run db:teste:popular  # wipe the TESTES project and fill it with fake data + one account per role (prints the password)
+npm run dev:teste     # dev server pointed at the TESTES project (never production)
+npm run db:copia      # read-only backup of the PRODUCTION DB (tables as JSON, accounts, bucket files) to OneDrive\Cópias de segurança Arena Vale; keeps 12 dated copies
+MIGRACOES_POR_ULTIMO=0027 npm run test:db  # apply these migrations last, to mimic production when one went in out of numeric order
 ```
+
+A Windows scheduled task, "Arena Vale - copia de seguranca", runs `npm run db:copia` every Sunday at 20:00 (or as soon as the computer is on). Its last output is in `ultima-execucao.log` inside the backup folder. The backup skips integration keys, temporary codes and `historico` (locked even for the service role by 0028). A new table that holds a secret must be added to `FORA_DA_COPIA` in [scripts/db/copia-seguranca.ts](scripts/db/copia-seguranca.ts).
 
 Run a single test file:
 ```bash
@@ -101,6 +131,21 @@ Registered athletes are `jogadores` (name, photo, team). `jogadores.cpf` is **no
 
 Pure engine in `lib/campeonatos/`; `servico.ts` (`gerar`, `recalcular`) talks to the DB only through `portas.ts`. Games can start with undefined teams: `jogos.vaga_casa/vaga_visitante` describe the slot ("1º do Grupo A", "Vencedor do Jogo 7") and `recalcular` fills `time_casa_id/time_visitante_id` once groups/games finish; screens show "A definir" while null. A draw (sorteio) is only requested when a table is fully played. Migration `0023` adds: `campeonatos.slug/regulamento/visivel` (new championships are born hidden until the coordenação releases them), per-championship rosters in `inscricao_atletas` (one athlete per championship, by CPF — first team wins, RPCs `inscrever_atleta`/`copiar_elenco`), max 3 moderators per championship, moderators limited to their own championships, captain-only crest changes, and `correcoes_jogo` (súmula corrections, visible to staff only). Public pages: `/campeonatos` and `/campeonatos/[slug]`.
 
+**Live draw (sorteador)**: formats with drawn groups (`montagem` sorteio / sorteio_cabecas) or a drawn knockout (`chave: 'sorteio'`) are closed by the Sorteio tab, never by `gerar` (it refuses them without groups/seeds, simular included). `sortear()` in `servico.ts` (route `POST /api/campeonatos/[id]/sorteio`) draws, generates the games and stores the order in `ordem_sorteio.chaves` (time in `chaves:em`) — no extra column. The first draw counts: only the coordenação may send `refazer`, and never once a result is in. Public page: the Sorteio tab polls `GET` every 8 s and plays the teams falling one by one (`SorteioAoVivo`). Ready-made formats for N teams come from `sugestoesDeForma()` (`lib/campeonatos/sugestoes.ts`).
+
+**Torneios (dupla eliminação, migration `0029`)**: a torneio is a `campeonatos` row with `tipo = 'torneio'` (default `'campeonato'`); a DB check ties `tipo = 'torneio'` to forma `dupla_eliminacao` and back. Panel tabs Campeonatos/Torneios and the public `/campeonatos` and `/torneios` filter by `tipo`; links go through `caminhoDoEvento()` (`lib/campeonatos/caminho.ts`, client-safe), and a slug opened under the wrong base redirects. Engine: `lib/campeonatos/dupla.ts` (generation, 4–64 teams, byes resolved at generation) and `dupla-andamento.ts` (cancels/reopens the extra final, podium). Phase names are fixed: `Principal: Rodada N`/`Principal: Final`, `Perdedores: Rodada N`/`Perdedores: Final`, `Repescagem`, `Final`, `Final: jogo extra` (cancelled when the main-bracket champion wins the Final). Recompra: eliminated teams up to `recompra.ate_rodada` of the losers' bracket pay (Pix `cobrancas`) to return; slots = Repescagem games. Table `recompras` (status `ativa`/`cancelada`, one active per team) is **coordenação only** (RLS `is_staff`, routes `GET/POST /api/campeonatos/[id]/recompras`, `POST …/[recompraId]` `{acao: pagar|cancelar}`, `POST …/fechar`); moderators may create torneios but never see the Recompras tab. Closing cancels unpaid ones, draws paid teams into `ordem_sorteio.chaves['recompra']` (`'recompra:em'`, `''` = empty slot; avoids the team that eliminated them) and cancels empty Repescagem games ("Passou direto"). Vaga `{tipo:'recompra', indice}` reads that list. Logic in `lib/campeonatos/recompra.ts` and `servico.ts` (`registrarRecompra`, `mexerNaRecompra`, `fecharRecompras`, `situacaoDasRecompras`).
+
+### Goals, súmula, registrations, fans and payments (migration `0027`)
+
+All of these depend on `0027_completar_site.sql`; without it in the database, the captain page, comments, payments and súmula signatures fail.
+
+- **Goals and cards**: `eventos_jogo`, registered in `components/jogo/GolsECartoes.tsx` (coordenação, and the game's delegado at the table). `lib/campeonatos/artilharia.ts` builds the scorers/cards tables of the championship page. Registering a goal does not change the score.
+- **Súmula**: rascunho → `liberar_sumula` → `assinar_sumula` (each captain) / `contestar_sumula` → `validar_sumula`. Changing the score, a goal or a card reopens it and drops the signatures (triggers). Signing and validating only work through the RPCs.
+- **Registrations**: `/inscricao` posts to `/api/inscricoes` (table `solicitacoes_inscricao`); the Inscrições tab approves (`aprovar_solicitacao` creates the team and roster) or refuses with a reason. Refusal reasons of captains' teams live in `inscricao_recusas` because `inscricoes` is publicly readable.
+- **Fans** (`/conta`): a login with no team role. Likes and comments go through RPCs; a comment only shows after approval in the Comentários tab.
+- **Pix**: charges in `cobrancas`, key in `pagamento_config` (staff only). `/pagar/[id]` shows the QR code; nothing is confirmed automatically, the coordenação checks the bank and marks it paid.
+- Deleting a game goes through `lib/campeonatos/apagar-jogo.ts`, a team through the RPC `apagar_time` (only teams without games).
+
 ### News bots (Telegram / WhatsApp)
 
 Both bots turn incoming messages into **drafts** (`noticias.status = 'rascunho'`, `origem = 'telegram' | 'whatsapp'`) — nothing is auto-published; the coordenador reviews in the painel's Notícias tab. Only `coordenador` profiles may create drafts. A user links their account by generating an 8-char code in the painel (RPC `gerar_codigo_telegram` / `gerar_codigo_whatsapp`, valid 10 min) and sending `/vincular <code>` to the bot; 5 wrong codes block for 1 h. Dedup is by a unique message-ref column (`telegram_message_ref` / `whatsapp_message_ref`). Telegram drafts go to aba `mundo` (or `arena` in "parceiro" mode); WhatsApp drafts always go to aba `arena` (Notícias do Vale). Webhooks always return 200 after signature checks so the platform doesn't retry.
@@ -129,6 +174,8 @@ The API route instantiates `portasBot(adminClient)` / `portasStory(adminClient)`
 ### Styling
 
 Tailwind with custom design tokens on the `av-*` prefix (`av-preto`, `av-vermelho`, `av-amarelo`, etc., defined in [tailwind.config.ts](tailwind.config.ts)). Class merging via `cn()` from [cn.ts](cn.ts) (clsx + tailwind-merge). Three global CSS files, imported in this order by `app/layout.tsx`: `app/globals.css` (base), `app/midia.css` (media/card components) and `app/premium.css` (the premium redesign: layered hero, glass cards, footer, scroll effects driven by `components/EfeitosDaPagina.tsx`; overrides `midia.css`). When removing a UI element, also remove its rules from all three files and from the `prefers-reduced-motion` block in `premium.css`.
+
+Form fields share one height (52px): use `.input` or `CAMPO`/`ROTULO` (`components/campeonatos/painel/estilos.ts`), and `.input-arquivo` for file inputs.
 
 The full design system — palette, typography, components, animations, and do/don'ts — is documented in [DESIGN.md](DESIGN.md). Load it before creating or editing any UI.
 

@@ -110,3 +110,31 @@ describe('regulamento em texto com ida e volta por fase', () => {
     expect(JSON.stringify(regulamentoEmTexto(r, 'Futsal'))).toContain('Todas as fases são em jogo único.');
   });
 });
+
+describe('regulamento do torneio (dupla eliminação)', () => {
+  const dupla = (recompra: { valor: number; ate_rodada: number } | null) =>
+    regulamentoPadrao('gols', { tipo: 'dupla_eliminacao', desempate: { prorrogacao: false, gol_fora: false, final: 'penaltis' }, sets_melhor_de: 3, recompra });
+  const tudo = (r: Regulamento) => regulamentoEmTexto(r, 'Society').flatMap((s) => s.paragrafos).join(' ');
+
+  it('explica a dupla eliminação, a chave dos perdedores e o jogo extra', () => {
+    const forma = secao(dupla(null), 'Forma de disputa')?.paragrafos.join(' ') ?? '';
+    expect(forma).toContain('só sai depois de perder duas vezes');
+    expect(forma).toContain('chave dos perdedores');
+    expect(forma).toContain('jogo extra');
+  });
+
+  it('com recompra diz o valor, até quando vale e uma por time', () => {
+    const t = tudo(dupla({ valor: 50, ate_rodada: 2 }));
+    expect(t).toContain('R$ 50,00');
+    expect(t).toContain('Rodada 2 da chave dos perdedores');
+    expect(t).toContain('uma recompra por time');
+    expect(titulos(dupla({ valor: 50, ate_rodada: 2 }))).toContain('Recompra');
+  });
+
+  it('sem recompra não fala de recompra e não tem tabela de pontos', () => {
+    expect(tudo(dupla(null)).toLowerCase()).not.toContain('recompra');
+    expect(titulos(dupla(null))).not.toContain('Pontuação');
+    expect(titulos(dupla(null))).not.toContain('Critérios de desempate');
+    expect(secao(dupla(null), 'Desempate')?.paragrafos[0]).toBe('Em caso de empate, a decisão segue esta ordem: pênaltis.');
+  });
+});

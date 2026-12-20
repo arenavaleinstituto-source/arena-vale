@@ -102,8 +102,8 @@ describe('MeusCampeonatos', () => {
       <MeusCampeonatos
         ehCoordenacao={false}
         campeonatos={[
-          { id: 'c1', nome: 'Copa X', ano: 2026, slug: 'copa-x-2026', visivel: false, modalidade: 'futsal' },
-          { id: 'c2', nome: 'Liga Y', ano: 2026, slug: 'liga-y-2026', visivel: true, modalidade: 'futsal' },
+          { id: 'c1', nome: 'Copa X', ano: 2026, slug: 'copa-x-2026', visivel: false, modalidade: 'futsal', tipo: 'campeonato' },
+          { id: 'c2', nome: 'Liga Y', ano: 2026, slug: 'liga-y-2026', visivel: true, modalidade: 'futsal', tipo: 'campeonato' },
         ]}
       />,
     );

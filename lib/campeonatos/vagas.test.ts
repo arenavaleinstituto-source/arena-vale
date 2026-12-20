@@ -3,6 +3,7 @@ import type { LinhaTabela } from './classificacao';
 import { regulamentoPadrao } from './regulamento';
 import type { DesempateMataMata, JogoCalc, OpcoesMataMata, Regulamento, TipoPlacar, Vaga } from './tipos';
 import { decidirConfronto, resolverVagas, rotuloDaVaga, type ResultadoVagas } from './vagas';
+import { daFase, lancar, lancarFase, mudarJogo, resolver, torneioDeTeste } from './dupla-cenario';
 
 // ---- montagem ----
 
@@ -415,6 +416,12 @@ describe('resolverVagas: mata-mata', () => {
 
 // ---- rótulos ----
 
+describe('rotuloDaVaga da recompra', () => {
+  it('diz o número da vaga', () => {
+    expect(rotuloDaVaga({ tipo: 'recompra', indice: 2 }, new Map())).toBe('Recompra nº 2');
+  });
+});
+
 describe('rotuloDaVaga', () => {
   const mapa = new Map<number, { fase: string; volta?: boolean }>([
     [7, { fase: 'Semifinal' }],
@@ -441,3 +448,60 @@ describe('rotuloDaVaga', () => {
     expect(rotuloDaVaga({ tipo: 'perdedor', jogo: 42 }, mapa)).toBe('Perdedor do Jogo 42');
   });
 });
+
+describe('andamento do torneio (dupla eliminação)', () => {
+  const ateRepescagem = () => {
+    let c = torneioDeTeste(8, { valor: 30, ate_rodada: 2 });
+    for (const f of ['Principal: Rodada 1', 'Perdedores: Rodada 1', 'Principal: Rodada 2', 'Perdedores: Rodada 2']) c = lancarFase(c, f);
+    return c;
+  };
+
+  it('vaga de recompra resolve pelo sorteio gravado', () => {
+    const c = resolver({ ...ateRepescagem(), sorteios: { recompra: ['tX', ''] } });
+    const [r1, r2] = daFase(c, 'Repescagem');
+    expect(r1.casa).not.toBeNull();
+    expect(r1.visitante).toBe('tX');
+    expect(r2.visitante).toBeNull();
+  });
+
+  it('repescagem cancelada com um time passa o time', () => {
+    let c = resolver({ ...ateRepescagem(), sorteios: { recompra: ['tX', ''] } });
+    const r2 = daFase(c, 'Repescagem')[1];
+    c = mudarJogo(c, r2.id, { status: 'cancelado' });
+    const terceira = daFase(c, 'Perdedores: Rodada 3')[0];
+    expect(terceira.visitante).toBe(r2.casa);
+    expect(terceira.casa).toBeNull();
+  });
+
+  it('cancelado com um time não muda campeonato comum', () => {
+    const jogos = [
+      jg('s1', 1, { fase: 'Semifinal', casa: 'x', visitante: null, status: 'cancelado' }),
+      jg('s2', 2, { fase: 'Semifinal', casa: 'y', visitante: 'z', ...fin(1, 0) }),
+      jg('f', 3, { fase: 'Final', vaga_casa: venc(1), vaga_visitante: venc(2) }),
+    ];
+    const r = resolverVagas(jogos, regMata('gols', mata({ terceiro_lugar: false })), {}, {});
+    expect(r.atualizar).toEqual([{ id: 'f', casa: null, visitante: 'y' }]);
+  });
+
+  it('corrigir a Principal: Rodada 1 depois de jogado o Perdedores: Rodada 1 só gera aviso', () => {
+    let c = torneioDeTeste(8);
+    c = lancarFase(c, 'Principal: Rodada 1');
+    c = lancarFase(c, 'Perdedores: Rodada 1');
+    const primeiro = daFase(c, 'Principal: Rodada 1')[0];
+    const corrigido = c.jogos.map((j) => (j.id === primeiro.id ? { ...j, placar_casa: 0, placar_visitante: 1 } : j));
+    const r = resolverVagas(corrigido, c.r, { geral: [] }, c.sorteios);
+    const perdedores1 = daFase(c, 'Perdedores: Rodada 1').map((j) => j.id);
+    expect(r.atualizar.some((a) => perdedores1.includes(a.id))).toBe(false);
+    expect(r.avisos.some((a) => a.includes('jogo já disputado'))).toBe(true);
+  });
+
+  it('o perdedor da principal cai na chave dos perdedores sozinho', () => {
+    let c = torneioDeTeste(4);
+    const [a, b] = daFase(c, 'Principal: Rodada 1');
+    c = lancar(c, a.id, true);
+    c = lancar(c, b.id, false);
+    const l1 = daFase(c, 'Perdedores: Rodada 1')[0];
+    expect([l1.casa, l1.visitante].sort()).toEqual([a.visitante, b.casa].sort());
+  });
+});
+

@@ -7,10 +7,13 @@ import { vi } from 'vitest';
  */
 export function fakeConsultas(tabelas: Record<string, unknown[]> = {}, rpcResposta: { data?: unknown; error?: { message: string } | null } = {}) {
   const escritas: { tabela: string; op: string; payload?: unknown; filtros: unknown[][] }[] = [];
+  /** Leituras feitas (tabela e filtros), para conferir o que a tela pediu. */
+  const consultas: { tabela: string; filtros: unknown[][] }[] = [];
   function cadeia(tabela: string, op = 'select', payload?: unknown) {
     const filtros: unknown[][] = [];
     const registro = op === 'select' ? null : { tabela, op, payload, filtros };
     if (registro) escritas.push(registro);
+    else consultas.push({ tabela, filtros });
     const c: Record<string, unknown> = {};
     for (const m of ['select', 'eq', 'in', 'order', 'neq', 'is', 'limit', 'ilike', 'not', 'gte']) {
       c[m] = (...args: unknown[]) => { filtros.push([m, ...args]); return c; };
@@ -30,6 +33,7 @@ export function fakeConsultas(tabelas: Record<string, unknown[]> = {}, rpcRespos
     })),
     rpc: vi.fn().mockResolvedValue({ data: rpcResposta.data ?? null, error: rpcResposta.error ?? null }),
     escritas,
+    consultas,
   };
   return sb;
 }

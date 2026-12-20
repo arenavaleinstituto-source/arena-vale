@@ -1,68 +1,28 @@
-// Galeria oficial de atletas em destaque — SERVER COMPONENT
-import React from 'react';
-import Link from 'next/link';
+import type { Metadata } from 'next';
 import { createPublicClient } from '@/lib/supabase/server';
 import GaleriaDestaques from '@/components/GaleriaDestaques';
-import {
-  buscarDestaques,
-  comFallbackDestaques,
-} from '@/lib/content';
+import { TopoPagina } from '@/components/midia/TopoPagina';
+import { buscarDestaques } from '@/lib/content';
 
-/**
- * GALERIA OFICIAL DE ATLETAS EM DESTAQUE — /atletasdestaques
- *
- * Server Component: os destaques são buscados no banco no servidor e a
- * página já chega ao HTML com os atletas. Só o filtro por modalidade é
- * interativo (component/GaleriaDestaques.tsx).
- *
- * ANTES, esta página:
- *   • lia `localStorage.getItem("arenavale_atletas")` — uma chave que
- *     NENHUM código do projeto escreve. O painel publica no Supabase e a
- *     Home lê do Supabase; a galeria lia do localStorage. Resultado: os
- *     atletas publicados NUNCA apareciam aqui — ela mostrava sempre os
- *     3 atletas fictícios do fallback, com avatares de placeholder;
- *   • tinha o filtro "VOLEIBOL" (digitado errado), que não filtrava
- *     nada, e sem botão para a modalidade Vôlei;
- *   • mostrava apenas um spinner no HTML inicial, sem nenhum atleta.
- */
 export const revalidate = 60;
-
-export const metadata = {
+export const metadata: Metadata = {
   title: 'Atletas em Destaque | ARENA VALE',
-  description:
-    'Os talentos, artilheiros e protagonistas das competições do ecossistema Arena Vale.',
-  robots: {
-    index: true,
-    follow: true,
-  },
+  description: 'Os talentos, artilheiros e protagonistas das competições da Arena Vale.',
 };
 
+/** Atletas em destaque: só os cadastrados no painel. Sem nenhum, a página avisa, nunca inventa atleta. */
 export default async function AtletasDestaquesPage() {
-  const supabase = createPublicClient();
-  const { destaques: linhas } = await buscarDestaques(supabase);
-  const atletas = comFallbackDestaques(linhas);
-
+  const { destaques } = await buscarDestaques(createPublicClient());
   return (
-    <div className="min-h-screen bg-[#0b0b0c] text-white selection:bg-[#e50914] selection:text-white flex flex-col justify-between font-sans overflow-x-clip">
-      {/* CABEÇALHO */}
-
-      {/* CONTEÚDO PRINCIPAL */}
-      <main className="mx-auto max-w-7xl w-full px-6 py-12 flex-grow space-y-10">
-        <div className="text-center flex flex-col items-center border-b border-white/10 pb-8">
-          <span className="inline-block rounded-full bg-[#e50914]/15 border border-[#e50914]/30 px-3.5 py-1 text-[10px] font-black uppercase tracking-[0.2em] text-[#ff2a35] mb-3">
-            GALERIA OFICIAL · 2026
-          </span>
-          <h1 className="text-3xl sm:text-5xl font-black uppercase tracking-tight text-white">
-            Atletas em Destaque
-          </h1>
-          <p className="text-xs sm:text-sm text-[#a1a1aa] mt-2 uppercase max-w-2xl">
-            Os talentos, artilheiros e protagonistas das competições do ecossistema Arena Vale.
-          </p>
-        </div>
-
-        <GaleriaDestaques destaques={atletas} />
-      </main>
-
-    </div>
+    <main className="w-full overflow-x-clip bg-av-preto text-av-branco">
+      <TopoPagina chapeu="Galeria oficial" titulo="Atletas em destaque" subtitulo="Os talentos, artilheiros e protagonistas das competições da Arena Vale." />
+      <div className="mx-auto grid w-full max-w-7xl gap-8 px-5 py-10">
+        {destaques.length === 0 ? (
+          <p className="panel text-center text-av-cinza">Os atletas em destaque aparecem aqui assim que a coordenação escolher os primeiros.</p>
+        ) : (
+          <GaleriaDestaques destaques={destaques} />
+        )}
+      </div>
+    </main>
   );
 }

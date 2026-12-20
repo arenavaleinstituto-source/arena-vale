@@ -1,136 +1,81 @@
-// Índice das súmulas digitais disponíveis (Server Component)
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
+import type { StatusSumula } from '@/lib/campeonatos/sumula';
+import { TopoPagina } from '@/components/midia/TopoPagina';
+import { EscudoTime } from '@/components/campeonatos/EscudoTime';
+import { dataDoJogo } from '@/components/campeonatos/formatar';
+import { SeloSumula } from '@/components/jogo/Assinaturas';
 
 export const dynamic = 'force-dynamic';
+export const metadata: Metadata = { title: 'Súmulas | ARENA VALE' };
 
-/**
- * ÍNDICE DE SÚMULAS — /sumula
- *
- * Antes, `/sumula` respondia HTTP 404 (só existia a rota dinâmica
- * `/sumula/[id]`). Esta página lista os confrontos com súmula disponível
- * para que o link funcione e para que o QR Code impresso na súmula tenha
- * um ponto de entrada reverso.
- */
+type Time = { nome: string; sigla: string | null; escudo_url: string | null; escudo_cor: string | null };
+type Linha = {
+  id: string;
+  data: string | null;
+  local: string | null;
+  status: string;
+  placar_casa: number | null;
+  placar_visitante: number | null;
+  casa: Time | null;
+  fora: Time | null;
+  campeonato: { nome: string } | null;
+  sumulas: { status: StatusSumula } | { status: StatusSumula }[] | null;
+};
+const SEM_TIME: Time = { nome: 'A definir', sigla: null, escudo_url: null, escudo_cor: null };
+
+/** Índice das súmulas: os confrontos mais recentes, com a situação da súmula quando já é pública. */
 export default async function SumulasIndexPage() {
   const supabase = await createClient();
-
-  const { data: jogos } = await supabase
+  const { data } = await supabase
     .from('jogos')
     .select(
-      `
-        id, data, local, status, placar_casa, placar_visitante,
-        time_casa:times!time_casa_id(nome, sigla, escudo_cor),
-        time_visitante:times!time_visitante_id(nome, sigla, escudo_cor),
-        campeonato:campeonatos(nome),
-        sumulas(jogo_id, status, validada_em)
-      `
+      `id, data, local, status, placar_casa, placar_visitante,
+       casa:times!time_casa_id(nome, sigla, escudo_url, escudo_cor), fora:times!time_visitante_id(nome, sigla, escudo_url, escudo_cor),
+       campeonato:campeonatos(nome), sumulas(status)`,
     )
+    .not('time_casa_id', 'is', null)
+    .not('time_visitante_id', 'is', null)
     .order('data', { ascending: false })
     .limit(50);
-
-  const lista = (jogos ?? []) as any[];
+  const lista = (data ?? []) as unknown as Linha[];
 
   return (
-    <main className="min-h-screen bg-[#0b0b0c] text-white font-sans">
-
-      <div className="mx-auto max-w-5xl w-full px-6 py-12 space-y-8">
-        <section>
-          <div className="mb-8 flex flex-col items-center border-b border-white/10 pb-6 text-center">
-            <div className="inline-flex items-center gap-2 mb-2">
-              <span className="h-3 w-1.5 bg-[#e50914] -skew-x-12" />
-              <span className="text-xs font-black tracking-[0.3em] text-[#e50914] uppercase">
-                ARENA VALE · DOCUMENTOS
+    <main className="w-full overflow-x-clip bg-av-preto text-av-branco">
+      <TopoPagina chapeu="Documentos" titulo="Súmulas" subtitulo="Placar, gols, cartões e assinaturas dos capitães de cada jogo." />
+      <div className="mx-auto grid w-full max-w-5xl gap-3 px-5 py-10 sm:grid-cols-2">
+        {lista.length === 0 && <p className="panel text-center text-av-cinza sm:col-span-2">Nenhuma súmula até o momento.</p>}
+        {lista.map((j) => {
+          const s = Array.isArray(j.sumulas) ? j.sumulas[0] : j.sumulas;
+          const comecou = j.status === 'finalizado' || j.status === 'ao_vivo';
+          const casa = j.casa ?? SEM_TIME;
+          const fora = j.fora ?? SEM_TIME;
+          return (
+            <Link key={j.id} href={`/sumula/${j.id}`} className="panel grid gap-4 transition hover:!border-av-vermelho">
+              <span className="flex min-h-[28px] items-center justify-between gap-3">
+                <span className="min-w-0 truncate font-rotulo text-xs font-bold uppercase tracking-wider text-av-vermelho-claro">{j.campeonato?.nome ?? 'Jogo'}</span>
+                {s && <SeloSumula status={s.status} />}
               </span>
-            </div>
-            <h1 className="text-3xl sm:text-5xl font-black uppercase tracking-tighter leading-none">
-              SÚMULAS{' '}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#e50914] to-[#ff4b52]">
-                DIGITAIS
+              <span className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+                <span className="flex min-w-0 items-center gap-2">
+                  <EscudoTime time={casa} tamanho={40} />
+                  <strong className="min-w-0 truncate text-sm">{casa.nome}</strong>
+                </span>
+                <span className="whitespace-nowrap font-display text-2xl font-extrabold tabular-nums">{comecou ? `${j.placar_casa ?? 0} x ${j.placar_visitante ?? 0}` : 'x'}</span>
+                <span className="flex min-w-0 items-center justify-end gap-2">
+                  <strong className="min-w-0 truncate text-right text-sm">{fora.nome}</strong>
+                  <EscudoTime time={fora} tamanho={40} />
+                </span>
               </span>
-            </h1>
-            <p className="mt-4 text-sm text-[#d4d4d8] max-w-2xl uppercase">
-              Consulta oficial das súmulas dos confrontos da temporada, com hash de integridade e assinaturas
-              dos capitães e do árbitro.
-            </p>
-          </div>
-        </section>
-
-        {lista.length === 0 ? (
-          <div className="rounded-[2rem] border border-white/10 bg-[#0a0a0a] p-14 text-center">
-            <p className="text-gray-400 font-bold uppercase tracking-wider">
-              Nenhuma súmula publicada até o momento.
-            </p>
-          </div>
-        ) : (
-          <div className="grid gap-4 sm:grid-cols-2">
-            {lista.map((jogo) => {
-              const sumula = Array.isArray(jogo.sumulas) ? jogo.sumulas[0] : jogo.sumulas;
-              const dataJogo = jogo.data ? new Date(jogo.data) : null;
-
-              return (
-                <Link
-                  key={jogo.id}
-                  href={`/sumula/${jogo.id}`}
-                  className="group rounded-2xl border border-white/10 bg-[#0a0a0a] p-6 flex flex-col gap-4 shadow-2xl transition hover:-translate-y-1 hover:border-[#e50914]/60"
-                >
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="text-[10px] font-black uppercase tracking-widest text-[#e50914]">
-                      {jogo.campeonato?.nome ?? 'Confronto'}
-                    </span>
-                    {sumula?.status && (
-                      <span className="text-[10px] font-black uppercase tracking-widest text-gray-400">
-                        {String(sumula.status).replace(/_/g, ' ')}
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span
-                        className="w-9 h-9 shrink-0 rounded-full grid place-items-center text-[11px] font-black text-white"
-                        style={{ background: jogo.time_casa?.escudo_cor ?? '#e50914' }}
-                      >
-                        {jogo.time_casa?.sigla ?? '-'}
-                      </span>
-                      <span className="text-xs font-bold uppercase truncate">
-                        {jogo.time_casa?.nome ?? 'Casa'}
-                      </span>
-                    </div>
-
-                    <span className="font-black text-xl shrink-0">
-                      {jogo.placar_casa ?? 0} × {jogo.placar_visitante ?? 0}
-                    </span>
-
-                    <div className="flex items-center gap-2 min-w-0 justify-end">
-                      <span className="text-xs font-bold uppercase truncate text-right">
-                        {jogo.time_visitante?.nome ?? 'Visitante'}
-                      </span>
-                      <span
-                        className="w-9 h-9 shrink-0 rounded-full grid place-items-center text-[11px] font-black text-white"
-                        style={{ background: jogo.time_visitante?.escudo_cor ?? '#e50914' }}
-                      >
-                        {jogo.time_visitante?.sigla ?? '-'}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-between text-[10px] uppercase text-gray-500 pt-3 border-t border-white/10">
-                    <span>{jogo.local ?? 'Local a definir'}</span>
-                    <span>
-                      {dataJogo && !Number.isNaN(dataJogo.getTime())
-                        ? dataJogo.toLocaleDateString('pt-BR')
-                        : '-'}
-                    </span>
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-        )}
+              <span className="flex justify-between gap-3 border-t border-av-linha pt-3 text-xs text-av-cinza">
+                <span className="truncate">{j.local ?? 'Local a definir'}</span>
+                <span className="whitespace-nowrap">{dataDoJogo(j.data)}</span>
+              </span>
+            </Link>
+          );
+        })}
       </div>
-
-      
     </main>
   );
 }

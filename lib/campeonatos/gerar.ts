@@ -1,4 +1,5 @@
-import { gerarChave, cruzamentoOlimpico, type Entrada } from './chave';
+import { gerarChave, cruzamentoOlimpico, semeadura, type Entrada } from './chave';
+import { gerarDupla } from './dupla';
 import { gerarRodizio } from './rodizio';
 import type { FormaDisputa, JogoCalc, JogoGerado, OpcoesMataMata } from './tipos';
 
@@ -24,37 +25,37 @@ export function embaralhar<T>(lista: T[], aleatorio: () => number): T[] {
   return r;
 }
 
-const letra = (i: number): string => String.fromCharCode(65 + (i % 26)).repeat(Math.floor(i / 26) + 1);
+export const letra = (i: number): string => String.fromCharCode(65 + (i % 26)).repeat(Math.floor(i / 26) + 1);
 
 /**
- * Sorteia os grupos 'A', 'B', ... Uma cabeça de chave por grupo (as que sobrarem viram times
- * comuns); depois o restante, distribuído em sequência, então os tamanhos diferem em no máximo 1.
+ * Ordem em que os times saem no sorteio dos grupos: primeiro as cabeças de chave (uma por grupo;
+ * as que sobrarem viram times comuns), depois o restante.
  */
+export function ordemDoSorteioDeGrupos(times: string[], grupos: number, cabecas: string[], aleatorio: () => number): string[] {
+  const noCampeonato = new Set(times);
+  const unicas = [...new Set(cabecas)].filter((c) => noCampeonato.has(c));
+  const cabs = embaralhar(unicas, aleatorio);
+  const usadas = new Set(cabs.slice(0, grupos));
+  const resto = embaralhar(times.filter((t) => !usadas.has(t)), aleatorio);
+  return [...cabs.slice(0, grupos), ...resto];
+}
+
+/** O N-ésimo time sorteado vai para o grupo N % grupos ('A', 'B', ...): os tamanhos diferem em no máximo 1. */
+export function gruposDaOrdem(ordem: string[], grupos: number): Record<string, string[]> {
+  const resultado: Record<string, string[]> = {};
+  for (let i = 0; i < grupos; i++) resultado[letra(i)] = [];
+  ordem.forEach((t, i) => resultado[letra(i % grupos)].push(t));
+  return resultado;
+}
+
+/** Sorteia os grupos 'A', 'B', ... (ver `ordemDoSorteioDeGrupos` e `gruposDaOrdem`). */
 export function sortearGrupos(
   times: string[],
   grupos: number,
   cabecas: string[],
   aleatorio: () => number,
 ): Record<string, string[]> {
-  const noCampeonato = new Set(times);
-  const unicas = [...new Set(cabecas)].filter((c) => noCampeonato.has(c));
-  const cabs = embaralhar(unicas, aleatorio);
-  const usadas = new Set(cabs.slice(0, grupos));
-  const resto = embaralhar(times.filter((t) => !usadas.has(t)), aleatorio);
-  const resultado: Record<string, string[]> = {};
-  for (let i = 0; i < grupos; i++) resultado[letra(i)] = [];
-  [...cabs.slice(0, grupos), ...resto].forEach((t, i) => resultado[letra(i % grupos)].push(t));
-  return resultado;
-}
-
-/** Ordem de semeadura padrão (melhor × pior) para N potência de 2: 4 → [1,4,2,3]. */
-function semeadura(n: number): number[] {
-  let s = [1];
-  while (s.length < n) {
-    const total = s.length * 2;
-    s = s.flatMap((x) => [x, total + 1 - x]);
-  }
-  return s;
+  return gruposDaOrdem(ordemDoSorteioDeGrupos(times, grupos, cabecas, aleatorio), grupos);
 }
 
 const potenciaDe2 = (n: number) => n > 0 && (n & (n - 1)) === 0;
@@ -92,6 +93,11 @@ export function gerarJogos(forma: FormaDisputa, times: string[], o: Opcoes): Res
     if (o.sementes && !mesmoConjunto(o.sementes, times)) return { erro: 'A chave não bate com os times inscritos.' };
     const entradas: Entrada[] = (o.sementes ?? embaralhar(times, o.aleatorio)).map((time) => ({ time }));
     return { jogos: gerarChave(entradas, forma.mata, 1) };
+  }
+
+  if (forma.tipo === 'dupla_eliminacao') {
+    if (o.sementes && !mesmoConjunto(o.sementes, times)) return { erro: 'A chave não bate com os times inscritos.' };
+    return gerarDupla(o.sementes ?? embaralhar(times, o.aleatorio), forma);
   }
 
   // grupos + mata-mata

@@ -14,10 +14,46 @@ export type ConviteCapitao = {
   time: TimeDoCapitao | null;
   /** Inscrição do time neste campeonato (o elenco é por inscrição). */
   inscricaoId: string | null;
+  /** 'pendente' | 'aprovada' | 'recusada' (nulo sem inscrição). */
+  situacao?: string | null;
+  motivoRecusa?: string | null;
   /** Outras inscrições do mesmo time, para copiar o elenco. */
   outrasInscricoes: OutraInscricao[];
   elenco: AtletaDoElenco[];
 };
+
+/** Aviso da inscrição: esperando a coordenação ou recusada, com o motivo e o botão para enviar de novo. */
+function SituacaoInscricao({ convite }: { convite: ConviteCapitao }) {
+  const router = useRouter();
+  const [erro, setErro] = useState('');
+  const [enviando, setEnviando] = useState(false);
+  if (convite.situacao === 'pendente') {
+    return <p className="rounded-2xl border border-av-amarelo/40 bg-av-amarelo/10 px-4 py-3 text-sm text-av-amarelo">Inscrição enviada: esperando a aprovação da coordenação.</p>;
+  }
+  if (convite.situacao !== 'recusada') return null;
+
+  async function reenviar() {
+    setErro('');
+    setEnviando(true);
+    const { error } = await createClient().rpc('reenviar_inscricao', { p_inscricao: convite.inscricaoId });
+    setEnviando(false);
+    if (error) setErro(error.message);
+    else router.refresh();
+  }
+
+  return (
+    <div className="grid gap-3 rounded-2xl border border-av-vermelho/40 bg-av-vermelho/10 px-4 py-3 text-sm">
+      <p>
+        <strong>Inscrição recusada.</strong> {convite.motivoRecusa ?? 'Fale com a coordenação para saber o motivo.'}
+      </p>
+      <p className="text-av-cinza">Corrija o que foi pedido e envie de novo.</p>
+      <button type="button" className="btn-forte w-fit disabled:opacity-50" disabled={enviando} onClick={() => void reenviar()}>
+        Enviar de novo
+      </button>
+      {erro && <p role="alert" className="text-av-vermelho-claro">{erro}</p>}
+    </div>
+  );
+}
 
 function CadastrarEquipe({ convite }: { convite: ConviteCapitao }) {
   const router = useRouter();
@@ -57,7 +93,7 @@ function CadastrarEquipe({ convite }: { convite: ConviteCapitao }) {
         <input id={`${id}-s`} required maxLength={4} value={sigla} onChange={(e) => setSigla(e.target.value)} className="input w-28 uppercase" />
       </label>
       {erro && <p role="alert" className="text-sm text-red-400">{erro}</p>}
-      <button type="submit" disabled={enviando} className="btn btn-primary w-fit">Cadastrar equipe</button>
+      <button type="submit" disabled={enviando} className="btn-forte w-fit disabled:opacity-50">Cadastrar equipe</button>
     </form>
   );
 }
@@ -68,13 +104,14 @@ export function MinhaEquipe({ convites }: { convites: ConviteCapitao[] }) {
     return <p className="panel text-center">Você ainda não foi convidado como capitão em nenhum campeonato. Fale com a coordenação.</p>;
   }
   return (
-    <div className="grid gap-8">
+    <div className="grid gap-5">
       {convites.map((c) => (
         <section key={c.campeonatoId} className="panel grid gap-5">
-          <h2 className="text-2xl font-black uppercase">{c.campeonatoNome}</h2>
+          <h2 className="font-display text-2xl font-extrabold uppercase">{c.campeonatoNome}</h2>
           {c.time ? (
             <>
               <p className="text-sm text-[var(--text-dim)]">Equipe: <strong className="text-white">{c.time.nome}</strong></p>
+              <SituacaoInscricao convite={c} />
               <EscudoDoTime time={c.time} />
               {c.inscricaoId ? (
                 <CapitaoElenco timeId={c.time.id} inscricaoId={c.inscricaoId} elencoInicial={c.elenco} outrasInscricoes={c.outrasInscricoes} />

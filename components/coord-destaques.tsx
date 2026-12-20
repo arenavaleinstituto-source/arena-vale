@@ -153,8 +153,8 @@ export function CoordDestaques({ userId }: { userId: string }) {
   return (
     <div className="grid gap-6">
       <div className="panel">
-        <h2 className="font-serif text-xl font-bold mb-5">
-          ⭐ Adicionar atleta em destaque
+        <h2 className="mb-5 font-display text-2xl font-extrabold uppercase">
+          Adicionar atleta em destaque
         </h2>
 
         <div className="mb-5 grid gap-2 rounded-2xl border border-white/10 p-4">
@@ -171,9 +171,9 @@ export function CoordDestaques({ userId }: { userId: string }) {
                 if (e.key === 'Enter') void buscarPorCpf();
               }}
               placeholder="000.000.000-00"
-              className="min-w-[200px] flex-1 px-3 py-3 rounded-[10px] bg-[#08080a] border border-white/10"
+              className="input min-w-[200px] !w-auto flex-1"
             />
-            <button type="button" onClick={buscarPorCpf} disabled={buscando} className="btn-primary">
+            <button type="button" onClick={buscarPorCpf} disabled={buscando} className="btn-forte disabled:opacity-50">
               {buscando ? 'Buscando...' : 'Buscar atleta'}
             </button>
           </div>
@@ -184,24 +184,24 @@ export function CoordDestaques({ userId }: { userId: string }) {
             value={atletaNome}
             onChange={(e) => setAtletaNome(e.target.value)}
             placeholder="Nome do atleta"
-            className="px-3 py-3 rounded-[10px] bg-[#08080a] border border-white/10"
+            className="input"
           />
 
           <input
             value={timeNome}
             onChange={(e) => setTimeNome(e.target.value)}
             placeholder="Nome do time"
-            className="px-3 py-3 rounded-[10px] bg-[#08080a] border border-white/10"
+            className="input"
           />
 
           <input
             value={campeonatoNome}
             onChange={(e) => setCampeonatoNome(e.target.value)}
             placeholder="Nome do campeonato"
-            className="px-3 py-3 rounded-[10px] bg-[#08080a] border border-white/10"
+            className="input"
           />
 
-          <div className="grid gap-2">
+          <div className="grid content-center gap-2">
             {fotoInscricao && !foto && (
               <div className="flex items-center gap-3">
                 {/* eslint-disable-next-line @next/next/no-img-element -- foto da inscrição (Supabase) */}
@@ -220,7 +220,7 @@ export function CoordDestaques({ userId }: { userId: string }) {
               accept="image/png,image/jpeg,image/webp"
               aria-label="Enviar foto do atleta"
               onChange={(e) => setFoto(e.target.files?.[0] || null)}
-              className="text-sm"
+              className="input-arquivo"
             />
           </div>
         </div>
@@ -228,7 +228,7 @@ export function CoordDestaques({ userId }: { userId: string }) {
         <button
           onClick={adicionar}
           disabled={salvando}
-          className="btn-primary mt-5"
+          className="btn-forte mt-5 disabled:opacity-50"
         >
           {salvando ? 'Salvando...' : '+ Adicionar destaque'}
         </button>
@@ -241,13 +241,15 @@ export function CoordDestaques({ userId }: { userId: string }) {
       </div>
 
       <div className="panel">
-        <h2 className="font-serif text-xl font-bold mb-5">
+        <h2 className="mb-5 font-display text-2xl font-extrabold uppercase">
           Destaques cadastrados
         </h2>
 
-        <div className="grid md:grid-cols-3 gap-4">
+        {destaques.length === 0 && <p className="text-sm text-av-cinza">Nenhum atleta em destaque ainda.</p>}
+
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {destaques.map((item) => (
-            <div key={item.id} className="panel">
+            <div key={item.id} className="grid content-start rounded-2xl border border-av-linha bg-av-grafite-2 p-4">
               <img
                 src={item.foto_url}
                 alt={item.atleta_nome}
@@ -268,9 +270,9 @@ export function CoordDestaques({ userId }: { userId: string }) {
 
               <button
                 onClick={() => excluir(item.id)}
-                className="mt-3 text-xs px-3 py-2 rounded-full border border-red-500/30 bg-red-500/10 text-red-300"
+                className="btn-leve mt-4 !py-2 !text-xs"
               >
-                🗑️ Excluir
+                Excluir
               </button>
             </div>
           ))}

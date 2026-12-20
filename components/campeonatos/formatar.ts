@@ -10,6 +10,7 @@ export function dataDoJogo(data: string | null): string {
 export function nomeDaForma(f: FormaDisputa): string {
   if (f.tipo === 'mata_mata') return 'Mata-mata';
   if (f.tipo === 'grupos_mata_mata') return 'Grupos + mata-mata';
+  if (f.tipo === 'dupla_eliminacao') return 'Dupla eliminação';
   return f.final_entre ? 'Pontos corridos + final' : 'Pontos corridos';
 }
 

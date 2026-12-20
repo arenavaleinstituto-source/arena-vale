@@ -2,138 +2,122 @@
 
 import { useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
+import { lerRegulamento } from '@/lib/campeonatos/regulamento';
+import type { StatusSumula } from '@/lib/campeonatos/sumula';
+import { CAMPO, ROTULO } from '@/components/campeonatos/painel/estilos';
+import { SeloSumula } from './jogo/Assinaturas';
+import { GolsECartoes } from './jogo/GolsECartoes';
+import { SumulaDoJogo } from './jogo/SumulaDoJogo';
 
-type Props = {
-  userId: string;
+type Camp = { nome: string; formato: string | null; modalidade: string | null; regulamento: unknown } | null;
+type Jogo = {
+  id: string;
+  campeonato_id: string | null;
+  time_casa_id: string;
+  time_visitante_id: string;
+  data: string | null;
+  status: string;
+  placar_casa: number | null;
+  placar_visitante: number | null;
+  campeonato: Camp;
+  sumulas: { status: StatusSumula } | { status: StatusSumula }[] | null;
 };
 
-export function CoordSumulas({ userId }: Props) {
-  const supabase = createClient();
+const COLUNAS =
+  'id, campeonato_id, time_casa_id, time_visitante_id, data, status, placar_casa, placar_visitante, campeonato:campeonatos(nome, formato, modalidade, regulamento), sumulas(status)';
+/** "2026-11-20T19:30:00" já é horário de Brasília: só troca a ordem. */
+const dia = (d: string | null) => (d ? `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}` : 'Sem data');
+const statusDa = (j: Jogo) => (Array.isArray(j.sumulas) ? j.sumulas[0]?.status : j.sumulas?.status) ?? null;
 
-  const [jogos, setJogos] = useState<any[]>([]);
-  const [times, setTimes] = useState<any[]>([]);
+/** Aba Súmulas: escolhe o jogo e cuida dos gols, cartões, assinaturas e validação. */
+export function CoordSumulas() {
+  const [dados, setDados] = useState<{ jogos: Jogo[]; nomes: Map<string, string> } | null>(null);
   const [jogoId, setJogoId] = useState('');
-  const [arbitro, setArbitro] = useState('');
-  const [observacoes, setObservacoes] = useState('');
-  const [mensagem, setMensagem] = useState('');
-  const [salvando, setSalvando] = useState(false);
 
   useEffect(() => {
-    async function carregar() {
-      const { data: jogosData } = await supabase
-        .from('jogos')
-        .select('*')
-        .order('data', { ascending: false });
-
-      const { data: timesData } = await supabase
-        .from('times')
-        .select('id, nome')
-        .order('nome');
-
-      setJogos(jogosData || []);
-      setTimes(timesData || []);
-    }
-
-    carregar();
+    let vivo = true;
+    void (async () => {
+      const sb = createClient();
+      const [j, t] = await Promise.all([
+        sb.from('jogos').select(COLUNAS).not('time_casa_id', 'is', null).not('time_visitante_id', 'is', null).order('data', { ascending: false }),
+        sb.from('times').select('id, nome'),
+      ]);
+      if (!vivo) return;
+      setDados({ jogos: (j.data ?? []) as unknown as Jogo[], nomes: new Map(((t.data ?? []) as { id: string; nome: string }[]).map((x) => [x.id, x.nome])) });
+    })();
+    return () => {
+      vivo = false;
+    };
   }, []);
 
-  function nomeTime(id: string | null) {
-    if (!id) return 'A definir';
-    return times.find((time) => time.id === id)?.nome || 'Time';
-  }
-
-  async function salvar() {
-    if (!jogoId) {
-      setMensagem('Selecione um jogo.');
-      return;
-    }
-
-    setSalvando(true);
-    setMensagem('');
-
-    const { error } = await supabase.from('sumulas').upsert(
-      {
-        jogo_id: jogoId,
-        hash_conteudo: crypto.randomUUID(),
-        status: 'rascunho',
-        arbitro_nome: arbitro || null,
-        observacoes: observacoes || null,
-        criada_por: userId,
-      },
-      { onConflict: 'jogo_id' }
-    );
-
-    setSalvando(false);
-
-    if (error) {
-      setMensagem(`Erro: ${error.message}`);
-    } else {
-      setMensagem('Súmula salva com sucesso.');
-    }
-  }
+  const nome = (id: string) => dados?.nomes.get(id) ?? 'Time';
+  const jogo = dados?.jogos.find((j) => j.id === jogoId) ?? null;
+  const esperando = (dados?.jogos ?? []).filter((j) => statusDa(j) === 'pendente_assinatura' || statusDa(j) === 'contestada');
 
   return (
-    <div className="panel">
-      <h2 className="font-serif text-xl font-bold mb-5">
-        📄 Súmulas
-      </h2>
-
-      <label className="block text-sm font-semibold mb-2">
-        Jogo
-      </label>
-
-      <select
-        value={jogoId}
-        onChange={(e) => setJogoId(e.target.value)}
-        className="w-full px-3 py-3 rounded-[10px] bg-[#08080a] border border-white/10 mb-5"
-      >
-        <option value="">Selecione um jogo</option>
-
-        {jogos.map((jogo) => (
-          <option key={jogo.id} value={jogo.id}>
-            {nomeTime(jogo.time_casa_id)} x{' '}
-            {nomeTime(jogo.time_visitante_id)} ·{' '}
-            {jogo.data ? new Date(jogo.data).toLocaleDateString('pt-BR') : 'A definir'}
-          </option>
-        ))}
-      </select>
-
-      <label className="block text-sm font-semibold mb-2">
-        Árbitro
-      </label>
-
-      <input
-        value={arbitro}
-        onChange={(e) => setArbitro(e.target.value)}
-        placeholder="Nome do árbitro"
-        className="w-full px-3 py-3 rounded-[10px] bg-[#08080a] border border-white/10 mb-5"
-      />
-
-      <label className="block text-sm font-semibold mb-2">
-        Observações
-      </label>
-
-      <textarea
-        value={observacoes}
-        onChange={(e) => setObservacoes(e.target.value)}
-        placeholder="Observações da partida"
-        rows={5}
-        className="w-full px-3 py-3 rounded-[10px] bg-[#08080a] border border-white/10 mb-5"
-      />
-
-      <button
-        onClick={salvar}
-        disabled={salvando}
-        className="btn-primary"
-      >
-        {salvando ? 'Salvando...' : 'Salvar súmula'}
-      </button>
-
-      {mensagem && (
-        <p className="text-sm text-[var(--primary)] mt-4">
-          {mensagem}
-        </p>
+    <div className="grid gap-5">
+      {esperando.length > 0 && (
+        <section className="panel grid gap-3" aria-label="Súmulas que precisam de atenção">
+          <h2 className="font-display text-2xl font-extrabold uppercase">Precisam de atenção ({esperando.length})</h2>
+          <ul className="grid gap-2">
+            {esperando.map((j) => (
+              <li key={j.id}>
+                <button
+                  type="button"
+                  onClick={() => setJogoId(j.id)}
+                  className="flex w-full flex-wrap items-center justify-between gap-3 rounded-2xl border border-av-linha bg-av-grafite-2 px-4 py-3 text-left hover:border-av-vermelho"
+                >
+                  <span className="min-w-0">
+                    <strong className="block truncate text-sm">
+                      {nome(j.time_casa_id)} x {nome(j.time_visitante_id)}
+                    </strong>
+                    <small className="text-xs text-av-cinza">
+                      {j.campeonato?.nome ?? ''} · {dia(j.data)}
+                    </small>
+                  </span>
+                  <SeloSumula status={statusDa(j) as StatusSumula} />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
+
+      <section className="panel grid gap-4" aria-label="Súmulas">
+        <h2 className="font-display text-2xl font-extrabold uppercase">Súmulas</h2>
+        <label className={ROTULO}>
+          Jogo
+          <select value={jogoId} onChange={(e) => setJogoId(e.target.value)} className={CAMPO}>
+            <option value="">{dados ? 'Selecione um jogo' : 'Carregando…'}</option>
+            {(dados?.jogos ?? []).map((j) => (
+              <option key={j.id} value={j.id}>
+                {nome(j.time_casa_id)} x {nome(j.time_visitante_id)} · {dia(j.data)}
+              </option>
+            ))}
+          </select>
+        </label>
+        {jogo && (
+          <div key={jogo.id} className="grid gap-4">
+            <p className="text-sm text-av-cinza">
+              Placar:{' '}
+              <strong className="text-av-branco">
+                {nome(jogo.time_casa_id)} {jogo.placar_casa ?? 0} x {jogo.placar_visitante ?? 0} {nome(jogo.time_visitante_id)}
+              </strong>
+            </p>
+            <GolsECartoes
+              jogoId={jogo.id}
+              campeonatoId={jogo.campeonato_id}
+              casa={{ id: jogo.time_casa_id, nome: nome(jogo.time_casa_id) }}
+              fora={{ id: jogo.time_visitante_id, nome: nome(jogo.time_visitante_id) }}
+              placar={{ casa: jogo.placar_casa ?? 0, fora: jogo.placar_visitante ?? 0 }}
+              comGols={
+                lerRegulamento(jogo.campeonato?.regulamento, { formatoAntigo: jogo.campeonato?.formato ?? null, modalidade: jogo.campeonato?.modalidade ?? null }).tipo_placar === 'gols'
+              }
+            />
+            <SumulaDoJogo jogoId={jogo.id} casa={nome(jogo.time_casa_id)} fora={nome(jogo.time_visitante_id)} encerrado={jogo.status === 'finalizado'} ehCoordenacao />
+          </div>
+        )}
+      </section>
     </div>
   );
 }

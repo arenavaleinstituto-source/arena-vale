@@ -24,18 +24,12 @@ import {
   type LinhaAlbum,
   type LinhaFoto,
 } from "@/lib/midia/galeria";
+import { caminhoNoBucket } from "@/lib/midia/bucket";
 import { reduzirNoNavegador } from "@/lib/imagem/reduzir-no-navegador";
 
 const CAMPO =
   "w-full rounded-2xl border border-av-linha bg-[#08080a] px-4 py-3 text-base text-av-branco outline-none focus:border-av-vermelho";
 const ROTULO = "grid gap-1.5 text-sm text-av-cinza";
-
-/** Caminho no bucket a partir da URL pública ("…/object/public/galeria/<caminho>"). */
-function caminhoNoBucket(url: string): string | null {
-  const marca = "/storage/v1/object/public/galeria/";
-  const i = url.indexOf(marca);
-  return i === -1 ? null : decodeURIComponent(url.slice(i + marca.length));
-}
 
 type Envio = { feitas: number; total: number; falhas: File[] };
 
@@ -373,8 +367,8 @@ export function AbaGaleria() {
       .eq("id", f.id);
     if (error) return setMensagem("Não consegui apagar a foto.");
     const caminhos = [
-      caminhoNoBucket(f.url),
-      caminhoNoBucket(f.miniaturaUrl),
+      caminhoNoBucket("galeria", f.url),
+      caminhoNoBucket("galeria", f.miniaturaUrl),
     ].filter((c): c is string => !!c);
     if (caminhos.length)
       await supabase.storage.from("galeria").remove(caminhos);
@@ -388,6 +382,36 @@ export function AbaGaleria() {
       .eq("capa_url", f.url);
     if (aberto.capaUrl === f.url) setAberto({ ...aberto, capaUrl: proxima });
     await carregarFotos(aberto.id);
+    await carregarAlbuns();
+  }
+
+  /** Apaga o álbum inteiro: primeiro o registro (as fotos saem junto), depois os arquivos. */
+  async function apagarAlbum(a: AlbumGaleria) {
+    setMensagem("");
+    const quantas = fotos.length ? ` e ${textoFotos(fotos.length)}` : "";
+    if (
+      !window.confirm(
+        `Apagar o álbum "${a.titulo}"${quantas}? Não dá para desfazer.`,
+      )
+    )
+      return;
+    const caminhos = fotos
+      .flatMap((f) => [f.url, f.miniaturaUrl])
+      .map((u) => caminhoNoBucket("galeria", u))
+      .filter((c): c is string => !!c);
+    const { error } = await supabase
+      .from("galeria_albuns")
+      .delete()
+      .eq("id", a.id);
+    if (error) return setMensagem("Não consegui apagar o álbum.");
+    for (let i = 0; i < caminhos.length; i += 100)
+      await supabase.storage
+        .from("galeria")
+        .remove(caminhos.slice(i, i + 100));
+    setAberto(null);
+    setEditando(null);
+    setFotos([]);
+    setMensagem("Álbum apagado.");
     await carregarAlbuns();
   }
 
@@ -434,6 +458,13 @@ export function AbaGaleria() {
                 Editar detalhes
               </button>
             )}
+            <button
+              type="button"
+              className="btn-leve"
+              onClick={() => void apagarAlbum(aberto)}
+            >
+              Apagar álbum
+            </button>
           </div>
         </div>
         {editando && (

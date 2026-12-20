@@ -21,7 +21,7 @@ const user = { id: 'u1', full_name: 'Paulo Miranda', email: 'p@x.test', role: 'c
 const stats = { campeonatos: 4, equipes: 8, jogos: 5, videos: 15, inscricoes_pendentes: 0 };
 
 function montar() {
-  return render(<CoordShell user={user} stats={stats} inscricoes={[]} patrocinadores={[]} aoVivoDetectado={false} />);
+  return render(<CoordShell user={user} stats={stats} patrocinadores={[]} aoVivoDetectado={false} />);
 }
 
 describe('CoordShell', () => {
@@ -43,10 +43,10 @@ describe('CoordShell', () => {
     expect(document.body.textContent ?? '').not.toMatch(/propriet/i);
   });
 
-  it('as 14 abas aparecem e trocar de aba grava na URL', async () => {
+  it('as 19 abas aparecem e trocar de aba grava na URL', async () => {
     montar();
     const abas = screen.getAllByRole('tab');
-    expect(abas).toHaveLength(15);
+    expect(abas).toHaveLength(19);
     await userEvent.setup().click(screen.getByRole('tab', { name: 'Notícias' }));
     expect(replace).toHaveBeenCalledWith('/coordenador?aba=noticias', { scroll: false });
   });

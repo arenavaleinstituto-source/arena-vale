@@ -1,10 +1,13 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { lerRegulamento } from './regulamento';
-import type { JogoCalc, JogoGerado, Regulamento, Sorteios, Vaga } from './tipos';
+import type { JogoCalc, JogoGerado, Regulamento, Sorteios, TipoEvento, Vaga } from './tipos';
 import type { ResultadoVagas } from './vagas';
 
 export type DadosCampeonato = {
   id: string;
+  nome: string;
+  tipo: TipoEvento;
+  nomesDosTimes: Record<string, string>; // times aprovados → nome
   modalidade: string | null;
   formato: string | null;
   regulamento: Regulamento;
@@ -15,12 +18,24 @@ export type DadosCampeonato = {
   destravadas: string[];
 };
 
+export type RecompraGravada = { id: string; time_id: string; status: 'ativa' | 'cancelada'; cobranca_id: string | null; cobranca_status: string | null };
+
 export type PortasCampeonato = {
   carregar(id: string): Promise<DadosCampeonato | null>;
   aplicarVagas(atualizar: ResultadoVagas['atualizar']): Promise<void>;
   /** Apaga, insere e liga `jogo_volta_de` pela ordem do jogo de ida. */
   substituirJogos(campeonatoId: string, apagar: string[], inserir: JogoGerado[]): Promise<void>;
   gravarRegulamento(id: string, r: Regulamento): Promise<void>;
+  /** Grava `ordem_sorteio` inteiro (os sorteios de desempate e o das chaves). */
+  gravarSorteios(id: string, s: Sorteios): Promise<void>;
+  /** Torneio: cancela ou reabre jogos (jogo extra da final, repescagem sem recompra). */
+  mudarStatus(ids: string[], status: 'agendado' | 'cancelado'): Promise<void>;
+  /** Recompras do torneio (todas, ativas e canceladas), com a situação da cobrança Pix ligada. */
+  listarRecompras(campeonatoId: string): Promise<RecompraGravada[]>;
+  /** Cria a cobrança Pix e a recompra. `duplicada`: o time já tinha recompra ativa (índice único do banco). */
+  criarRecompra(x: { campeonatoId: string; timeId: string; valor: number; descricao: string; pagadorNome: string }): Promise<{ id: string; cobrancaId: string } | { duplicada: true }>;
+  cancelarRecompra(recompraId: string, cancelarCobranca: boolean): Promise<void>;
+  marcarCobrancaPaga(cobrancaId: string): Promise<void>;
 };
 
 const COLUNAS_JOGO =
@@ -65,22 +80,26 @@ export function portasCampeonato(admin: SupabaseClient): PortasCampeonato {
     async carregar(id) {
       const { data: c } = await admin
         .from('campeonatos')
-        .select('id,modalidade,formato,regulamento,ordem_sorteio,fases_destravadas')
+        .select('id,nome,tipo,modalidade,formato,regulamento,ordem_sorteio,fases_destravadas')
         .eq('id', id)
         .maybeSingle();
       if (!c) return null;
-      const camp = c as { id: string; modalidade: string | null; formato: string | null; regulamento: unknown; ordem_sorteio: Sorteios | null; fases_destravadas: string[] | null };
+      const camp = c as { id: string; nome: string; tipo: string | null; modalidade: string | null; formato: string | null; regulamento: unknown; ordem_sorteio: Sorteios | null; fases_destravadas: string[] | null };
       const [{ data: insc }, { data: linhas }] = await Promise.all([
-        admin.from('inscricoes').select('time_id').eq('campeonato_id', id).eq('status', 'aprovada').order('submitted_at').order('time_id'),
+        admin.from('inscricoes').select('time_id, times(nome)').eq('campeonato_id', id).eq('status', 'aprovada').order('submitted_at').order('time_id'),
         admin.from('jogos').select(COLUNAS_JOGO).eq('campeonato_id', id).order('ordem', { ascending: true, nullsFirst: false }),
       ]);
       const jogos = ((linhas ?? []) as LinhaJogo[]).map(paraJogoCalc);
+      const inscritos = (insc ?? []) as unknown as { time_id: string; times: { nome: string } | null }[];
       return {
         id: camp.id,
+        nome: camp.nome,
+        tipo: camp.tipo === 'torneio' ? 'torneio' : 'campeonato',
+        nomesDosTimes: Object.fromEntries(inscritos.map((i) => [i.time_id, i.times?.nome ?? 'Time'])),
         modalidade: camp.modalidade,
         formato: camp.formato,
-        regulamento: lerRegulamento(camp.regulamento, { formatoAntigo: camp.formato, modalidade: camp.modalidade }),
-        times: ((insc ?? []) as { time_id: string }[]).map((i) => i.time_id),
+        regulamento: lerRegulamento(camp.regulamento, { formatoAntigo: camp.formato, modalidade: camp.modalidade, tipo: camp.tipo === 'torneio' ? 'torneio' : 'campeonato' }),
+        times: inscritos.map((i) => i.time_id),
         grupos: gruposDosJogos(jogos),
         jogos,
         sorteios: camp.ordem_sorteio ?? {},
@@ -124,6 +143,57 @@ export function portasCampeonato(admin: SupabaseClient): PortasCampeonato {
 
     async gravarRegulamento(id, r) {
       const { error } = await admin.from('campeonatos').update({ regulamento: r }).eq('id', id);
+      if (error) throw new Error(error.message);
+    },
+
+    async gravarSorteios(id, sorteios) {
+      const { error } = await admin.from('campeonatos').update({ ordem_sorteio: sorteios }).eq('id', id);
+      if (error) throw new Error(error.message);
+    },
+
+    async mudarStatus(ids, status) {
+      if (!ids.length) return;
+      const { error } = await admin.from('jogos').update({ status }).in('id', ids);
+      if (error) throw new Error(error.message);
+    },
+
+    async listarRecompras(campeonatoId) {
+      const { data, error } = await admin
+        .from('recompras')
+        .select('id, time_id, status, cobranca_id, cobrancas(status)')
+        .eq('campeonato_id', campeonatoId)
+        .order('created_at');
+      if (error) throw new Error(error.message);
+      return ((data ?? []) as unknown as { id: string; time_id: string; status: 'ativa' | 'cancelada'; cobranca_id: string | null; cobrancas: { status: string } | null }[]).map((l) => ({
+        id: l.id, time_id: l.time_id, status: l.status, cobranca_id: l.cobranca_id, cobranca_status: l.cobrancas?.status ?? null,
+      }));
+    },
+
+    async criarRecompra({ campeonatoId, timeId, valor, descricao, pagadorNome }) {
+      const { data: cob, error: e1 } = await admin.from('cobrancas').insert({ descricao, pagador_nome: pagadorNome, valor }).select('id').single();
+      if (e1 || !cob) throw new Error(e1?.message ?? 'cobrança não criada');
+      const cobrancaId = (cob as { id: string }).id;
+      const { data, error } = await admin.from('recompras').insert({ campeonato_id: campeonatoId, time_id: timeId, cobranca_id: cobrancaId }).select('id').single();
+      if (error || !data) {
+        await admin.from('cobrancas').delete().eq('id', cobrancaId);
+        if (error?.code === '23505') return { duplicada: true };
+        throw new Error(error?.message ?? 'recompra não criada');
+      }
+      return { id: (data as { id: string }).id, cobrancaId };
+    },
+
+    async cancelarRecompra(recompraId, cancelarCobranca) {
+      const { data, error } = await admin.from('recompras').update({ status: 'cancelada' }).eq('id', recompraId).select('cobranca_id').single();
+      if (error) throw new Error(error.message);
+      const cobrancaId = (data as { cobranca_id: string | null } | null)?.cobranca_id;
+      if (cancelarCobranca && cobrancaId) {
+        const { error: e2 } = await admin.from('cobrancas').update({ status: 'cancelada' }).eq('id', cobrancaId).neq('status', 'paga');
+        if (e2) throw new Error(e2.message);
+      }
+    },
+
+    async marcarCobrancaPaga(cobrancaId) {
+      const { error } = await admin.from('cobrancas').update({ status: 'paga', paga_em: new Date().toISOString() }).eq('id', cobrancaId);
       if (error) throw new Error(error.message);
     },
   };

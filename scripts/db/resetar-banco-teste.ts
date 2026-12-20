@@ -16,8 +16,17 @@ alter default privileges in schema public grant all on routines to postgres, ano
 alter default privileges in schema public grant all on sequences to postgres, anon, authenticated, service_role;
 `;
 
+/**
+ * Migrações em ordem numérica. `MIGRACOES_POR_ULTIMO=0027,0030` aplica essas no fim,
+ * para repetir no TESTES a ordem real da produção quando uma migração entrou lá depois
+ * de outra com número maior.
+ */
 export function listarMigracoes(): string[] {
-  return readdirSync(DIR_MIGRACOES).filter((f) => /^\d{4}_.*\.sql$/.test(f)).sort();
+  const todas = readdirSync(DIR_MIGRACOES).filter((f) => /^\d{4}_.*\.sql$/.test(f)).sort();
+  const porUltimo = (process.env.MIGRACOES_POR_ULTIMO ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+  const vaiPorUltimo = (f: string) => porUltimo.some((n) => f.startsWith(`${n}_`));
+  const fim = porUltimo.flatMap((n) => todas.filter((f) => f.startsWith(`${n}_`)));
+  return [...todas.filter((f) => !vaiPorUltimo(f)), ...fim];
 }
 
 /**

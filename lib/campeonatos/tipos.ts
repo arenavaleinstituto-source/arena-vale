@@ -11,11 +11,15 @@ export type OpcoesMataMata = {
   ida_volta_fases?: string[];
   chave: 'sorteio' | 'manual'; desempate: DesempateMataMata; sets_melhor_de: 3 | 5;
 };
+export type TipoEvento = 'campeonato' | 'torneio';
+export type OpcoesRecompra = { valor: number; ate_rodada: number };
 export type FormaDisputa =
   | { tipo: 'pontos_corridos'; ida_volta: boolean; final_entre: number | null; mata: OpcoesMataMata | null }
   | { tipo: 'mata_mata'; mata: OpcoesMataMata }
   | { tipo: 'grupos_mata_mata'; grupos: number; passam_por_grupo: number; melhores_extras: number;
-      montagem: 'sorteio' | 'sorteio_cabecas' | 'manual'; ida_volta_grupos: boolean; mata: OpcoesMataMata };
+      montagem: 'sorteio' | 'sorteio_cabecas' | 'manual'; ida_volta_grupos: boolean; mata: OpcoesMataMata }
+  /** Torneio: o time só sai depois de perder duas vezes. `recompra` null = torneio sem recompra. */
+  | { tipo: 'dupla_eliminacao'; desempate: DesempateMataMata; sets_melhor_de: 3 | 5; recompra: OpcoesRecompra | null };
 export type Regulamento = {
   versao: 1; formato_antigo: boolean; tipo_placar: TipoPlacar; forma: FormaDisputa; pontuacao: Pontuacao;
   criterios: Criterio[]; wo_placar: { vencedor: number; perdedor: number }; regras_adicionais: string;
@@ -27,7 +31,8 @@ export type Vaga =
   | { tipo: 'extra'; posicao: number; indice: number }      // "2º melhor 3º colocado" → { posicao: 3, indice: 2 }
   | { tipo: 'vencedor'; jogo: number }                      // jogo = `ordem` do jogo de origem
   | { tipo: 'perdedor'; jogo: number }
-  | { tipo: 'semente'; indice: number };                    // cabeça de chave nº N (mata-mata direto)
+  | { tipo: 'semente'; indice: number }                     // cabeça de chave nº N (mata-mata direto)
+  | { tipo: 'recompra'; indice: number };                   // vaga nº N da repescagem, de quem pagou a recompra (torneio)
 export type JogoGerado = {
   ordem: number; fase: string; rodada: number | null; grupo: string | null;
   casa: string | null; visitante: string | null;            // time_id, ou null enquanto a vaga não é decidida

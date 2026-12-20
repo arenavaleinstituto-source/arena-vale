@@ -7,11 +7,11 @@ import { MeusCampeonatos, type CampeonatoDaLista } from '@/components/campeonato
 import { GerenciarCampeonato } from '@/components/campeonatos/painel/GerenciarCampeonato';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Meus campeonatos | ARENA VALE', robots: { index: false, follow: false } };
+export const metadata = { title: 'Meus campeonatos e torneios | ARENA VALE', robots: { index: false, follow: false } };
 
 type Props = { searchParams: Promise<{ campeonato?: string }> };
 
-/** Painel do moderador: os campeonatos ligados a ele (a coordenação vê todos). */
+/** Painel do moderador: os campeonatos e torneios ligados a ele (a coordenação vê todos). */
 export default async function ModeradorPage({ searchParams }: Props) {
   const supabase = await createClient();
   const { cargo, userId } = await lerCargo(supabase);
@@ -23,7 +23,7 @@ export default async function ModeradorPage({ searchParams }: Props) {
     const { data } = await supabase.from('campeonato_moderadores').select('campeonato_id').eq('profile_id', userId);
     ids = (data ?? []).map((v) => v.campeonato_id as string);
   }
-  let consulta = supabase.from('campeonatos').select('id, nome, ano, slug, visivel, modalidade').order('ano', { ascending: false }).order('nome');
+  let consulta = supabase.from('campeonatos').select('id, nome, ano, slug, visivel, modalidade, tipo').order('ano', { ascending: false }).order('nome');
   if (ids) consulta = consulta.in('id', ids.length ? ids : ['00000000-0000-0000-0000-000000000000']);
   const { data: camps } = await consulta;
   const lista = (camps ?? []) as CampeonatoDaLista[];
@@ -33,12 +33,12 @@ export default async function ModeradorPage({ searchParams }: Props) {
 
   return (
     <>
-      <CabecalhoEquipe titulo="Meus campeonatos" subtitulo="Moderação de campeonatos" />
+      <CabecalhoEquipe titulo="Meus campeonatos e torneios" subtitulo="Moderação de campeonatos e torneios" />
       <main className="mx-auto grid w-full max-w-6xl gap-5 px-5 py-8">
         {escolhido ? (
           <>
             <Link href="/moderador" className="btn-leve w-fit">
-              ← Meus campeonatos
+              ← Voltar à lista
             </Link>
             <GerenciarCampeonato id={escolhido.id} ehCoordenacao={cargo === 'coordenador'} />
           </>

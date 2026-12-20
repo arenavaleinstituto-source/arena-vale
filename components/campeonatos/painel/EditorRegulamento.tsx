@@ -21,6 +21,8 @@ export function EditorRegulamento({ valor, onChange }: { valor: Regulamento; onC
   const u = UNIDADE[valor.tipo_placar];
   const disponiveis = criteriosDisponiveis(valor.tipo_placar);
   const desligados = disponiveis.filter((c) => !valor.criterios.includes(c));
+  // Torneio (dupla eliminação) não tem tabela: sem pontuação nem critérios de classificação.
+  const comTabela = valor.forma.tipo !== 'dupla_eliminacao';
   const erro = validarRegulamento(valor);
   const muda = (p: Partial<Regulamento>) => onChange({ ...valor, ...p });
 
@@ -54,59 +56,63 @@ export function EditorRegulamento({ valor, onChange }: { valor: Regulamento; onC
         </select>
       </label>
 
-      <fieldset className="grid gap-3">
-        <legend className={TITULO_BLOCO}>Pontuação</legend>
-        <div className="flex flex-wrap gap-4">
-          {CAMPOS_PONTUACAO[valor.pontuacao.tipo].map(([k, rotulo]) => (
-            <label key={k} className={ROTULO}>
-              {rotulo}
-              <input
-                type="number"
-                min={0}
-                className={CAMPO_CURTO}
-                value={(valor.pontuacao as Record<string, number | string>)[k] as number}
-                onChange={(e) => muda({ pontuacao: { ...valor.pontuacao, [k]: numero(e.target.value) } as Pontuacao })}
-              />
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      {comTabela && (
+        <>
+          <fieldset className="grid gap-3">
+            <legend className={TITULO_BLOCO}>Pontuação</legend>
+            <div className="flex flex-wrap gap-4">
+              {CAMPOS_PONTUACAO[valor.pontuacao.tipo].map(([k, rotulo]) => (
+                <label key={k} className={ROTULO}>
+                  {rotulo}
+                  <input
+                    type="number"
+                    min={0}
+                    className={CAMPO_CURTO}
+                    value={(valor.pontuacao as Record<string, number | string>)[k] as number}
+                    onChange={(e) => muda({ pontuacao: { ...valor.pontuacao, [k]: numero(e.target.value) } as Pontuacao })}
+                  />
+                </label>
+              ))}
+            </div>
+          </fieldset>
 
-      <fieldset className="grid gap-2">
-        <legend className={TITULO_BLOCO}>Critérios de desempate (em ordem)</legend>
-        <ol className="grid gap-2">
-          {valor.criterios.map((c, i) => {
-            const frase = fraseCriterio(c, u);
-            return (
-              <li key={c} className="flex items-center gap-2 rounded-xl border border-av-linha bg-av-grafite-2 px-3 py-2">
-                <span className="w-6 font-display font-extrabold text-av-vermelho">{i + 1}º</span>
-                <label className={`${CAIXA} flex-1`}>
-                  <input type="checkbox" checked onChange={() => ligar(c, false)} aria-label={frase} />
-                  {frase}
-                </label>
-                <button type="button" aria-label={`Subir ${frase}`} disabled={i === 0} onClick={() => mover(i, -1)} className="btn-leve px-3 py-1 disabled:opacity-30">
-                  ↑
-                </button>
-                <button type="button" aria-label={`Descer ${frase}`} disabled={i === valor.criterios.length - 1} onClick={() => mover(i, 1)} className="btn-leve px-3 py-1 disabled:opacity-30">
-                  ↓
-                </button>
-              </li>
-            );
-          })}
-          {desligados.map((c) => {
-            const frase = fraseCriterio(c, u);
-            return (
-              <li key={c} className="flex items-center gap-2 rounded-xl border border-dashed border-av-linha px-3 py-2 opacity-70">
-                <span className="w-6" />
-                <label className={`${CAIXA} flex-1`}>
-                  <input type="checkbox" checked={false} onChange={() => ligar(c, true)} aria-label={frase} />
-                  {frase}
-                </label>
-              </li>
-            );
-          })}
-        </ol>
-      </fieldset>
+          <fieldset className="grid gap-2">
+            <legend className={TITULO_BLOCO}>Critérios de desempate (em ordem)</legend>
+            <ol className="grid gap-2">
+              {valor.criterios.map((c, i) => {
+                const frase = fraseCriterio(c, u);
+                return (
+                  <li key={c} className="flex items-center gap-2 rounded-xl border border-av-linha bg-av-grafite-2 px-3 py-2">
+                    <span className="w-6 font-display font-extrabold text-av-vermelho">{i + 1}º</span>
+                    <label className={`${CAIXA} flex-1`}>
+                      <input type="checkbox" checked onChange={() => ligar(c, false)} aria-label={frase} />
+                      {frase}
+                    </label>
+                    <button type="button" aria-label={`Subir ${frase}`} disabled={i === 0} onClick={() => mover(i, -1)} className="btn-leve px-3 py-1 disabled:opacity-30">
+                      ↑
+                    </button>
+                    <button type="button" aria-label={`Descer ${frase}`} disabled={i === valor.criterios.length - 1} onClick={() => mover(i, 1)} className="btn-leve px-3 py-1 disabled:opacity-30">
+                      ↓
+                    </button>
+                  </li>
+                );
+              })}
+              {desligados.map((c) => {
+                const frase = fraseCriterio(c, u);
+                return (
+                  <li key={c} className="flex items-center gap-2 rounded-xl border border-dashed border-av-linha px-3 py-2 opacity-70">
+                    <span className="w-6" />
+                    <label className={`${CAIXA} flex-1`}>
+                      <input type="checkbox" checked={false} onChange={() => ligar(c, true)} aria-label={frase} />
+                      {frase}
+                    </label>
+                  </li>
+                );
+              })}
+            </ol>
+          </fieldset>
+        </>
+      )}
 
       <fieldset className="grid gap-2">
         <legend className={TITULO_BLOCO}>Placar do W.O.</legend>

@@ -4,11 +4,12 @@ import type { ResumoCampeonato } from '@/lib/campeonatos/busca';
 
 const resumo = (p: Partial<ResumoCampeonato>): ResumoCampeonato => ({
   id: 'c1', slug: 'copa-x-2026', nome: 'Copa X', ano: 2026, categoria: null, modalidade: 'futsal',
-  logo_url: null, status: 'em_andamento', fase_atual: 'Quartas de final', encerrado: false, ...p,
+  logo_url: null, status: 'em_andamento', fase_atual: 'Quartas de final', encerrado: false, tipo: 'campeonato', ...p,
 });
 
 let lista: ResumoCampeonato[] = [];
-vi.mock('@/lib/campeonatos/busca', () => ({ buscarCampeonatosPublicos: async () => lista }));
+const pedidos: (string | undefined)[] = [];
+vi.mock('@/lib/campeonatos/busca', () => ({ buscarCampeonatosPublicos: async (tipo?: string) => (pedidos.push(tipo), lista) }));
 vi.mock('@/lib/midia/config', async () => {
   const p = await import('@/lib/midia/config-padrao');
   return { ...p, lerConfigSite: async () => p.CONFIG_PADRAO };
@@ -24,6 +25,7 @@ import { EscudoTime } from './EscudoTime';
 import { EscudoCampeonato } from './EscudoCampeonato';
 import { CartaoCampeonato } from './CartaoCampeonato';
 import Pagina from '@/app/campeonatos/page';
+import PaginaTorneios from '@/app/torneios/page';
 
 describe('EscudoTime', () => {
   it('sem escudo enviado, mostra o escudo padrão desenhado com a sigla', () => {
@@ -63,6 +65,29 @@ describe('CartaoCampeonato', () => {
     expect(link.textContent).toContain('2026');
     expect(link.textContent).toContain('Quartas de final');
   });
+
+  it('CartaoCampeonato de torneio aponta para /torneios/<slug>', () => {
+    render(<CartaoCampeonato c={resumo({ tipo: 'torneio', slug: 'verao' })} />);
+    expect(screen.getByRole('link')).toHaveAttribute('href', '/torneios/verao');
+  });
+});
+
+describe('/torneios', () => {
+  it('pede só os torneios e tem o título TORNEIOS', async () => {
+    pedidos.length = 0;
+    lista = [resumo({ id: 't1', nome: 'Torneio de Verão', slug: 'verao', tipo: 'torneio' })];
+    render(await PaginaTorneios({ searchParams: Promise.resolve({}) }));
+    expect(pedidos).toEqual(['torneio']);
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toMatch(/Torneios/i);
+    expect(screen.getByRole('link', { name: /Torneio de Verão/ })).toHaveAttribute('href', '/torneios/verao');
+  });
+
+  it('/campeonatos pede só os campeonatos', async () => {
+    pedidos.length = 0;
+    lista = [];
+    render(await Pagina({ searchParams: Promise.resolve({}) }));
+    expect(pedidos).toEqual(['campeonato']);
+  });
 });
 
 describe('/campeonatos', () => {
@@ -94,7 +119,7 @@ describe('/campeonatos', () => {
 describe('título do campeonato', () => {
   it('mostra só o nome, sem o ano ao lado', async () => {
     const { readFileSync } = await import('node:fs');
-    const pagina = readFileSync('app/campeonatos/[slug]/page.tsx', 'utf8');
+    const pagina = readFileSync('components/campeonatos/PaginaDoEvento.tsx', 'utf8');
     expect(pagina).toMatch(/<h1>\s*\{c\.nome\}\s*<\/h1>/);
   });
 });
