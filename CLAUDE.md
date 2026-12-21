@@ -111,6 +111,10 @@ app/
     galeria/, convites/, inscricoes/, lembrete/, patrocinadores/
 ```
 
+### Site closed to the public (since 21/12/2026)
+
+`proxy.ts` + `lib/site/fechado.ts`: in production (`VERCEL_ENV=production`) the site is **closed until Vercel has `SITE_ABERTO=1`** (then redeploy). Closed = every public page, `sitemap.xml` and the public-data GET APIs (`/api/galeria/*`, `/api/lembrete`, `…/sorteio`) answer the standalone "EM BREVE" page (no layout, `noindex`), and `robots.txt` disallows everything. Always open: `/login`, `/criar-senha`, `/auth/*`, `/acesso-negado`, `/pagar/*`, the staff areas, the other `/api/*` routes (bots, cron, panel) and static files. The full site shows to logged-in staff (cargo from the DB) and to anyone who opened the secret link `/previa?chave=<SITE_CHAVE_PREVIA>` (cookie `av_previa` with a hash, 180 days; `/previa?sair=1` removes it). Preview deployments and `npm run dev` stay open. A new public route needs nothing; a new route that must stay open while closed goes in `SEMPRE_ABERTAS`.
+
 ### Coordination panel and home page
 
 - `/coordenador` renders `components/coord-shell.tsx`; tabs are declared in `components/painel/abas.ts` and the open tab lives in the URL (`?aba=noticias`, `?aba=jogos`, …). Old `/painel/*` and `/coordenador/<x>` routes just redirect to a tab.
@@ -189,7 +193,7 @@ The full design system — palette, typography, components, animations, and do/d
 | Site URL | `NEXT_PUBLIC_BASE_URL` | Used for links the bots send back, sitemap, robots |
 | Vercel cron | `CRON_SECRET` | Protects `/api/cron/videos` (deletes expired videos, renews Instagram token) |
 | Telegram bot | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET` | Webhook at `/api/telegram`; `scripts/telegram/configurar.mjs` registers it |
-| Instagram Graph API | `INSTAGRAM_ACCESS_TOKEN`, `INSTAGRAM_USER_ID` | Token auto-renews every 7 days; stored in `instagram_conta` table |
+| Instagram Graph API | `INSTAGRAM_ACCESS_TOKEN`, `INSTAGRAM_USER_ID` | Production uses a never-expiring system-user token (`EAA…`, graph.facebook.com, "login unificado"); an Instagram-login token (`IG…`, graph.instagram.com) would auto-renew every 7 days. Stored in `instagram_conta`. `me/accounts` is empty for the current token, so `INSTAGRAM_USER_ID` must stay set |
 | YouTube | `YOUTUBE_API_KEY` | Optional — falls back to public RSS if absent |
 | Resend | (DNS only) | SPF includes `resend.com`; no SDK used in app code |
 | WhatsApp Business | `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_WEBHOOK_VERIFY_TOKEN`, `WHATSAPP_APP_SECRET` | Webhook at `/api/whatsapp`; `scripts/whatsapp/configurar.mjs` verifica o número. Webhook registrado manualmente no Meta for Developers. |

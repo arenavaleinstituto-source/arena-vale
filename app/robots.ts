@@ -1,4 +1,5 @@
 import { MetadataRoute } from 'next';
+import { siteFechado } from '@/lib/site/fechado';
 
 /**
  * ROBOTS.TXT
@@ -24,6 +25,8 @@ import { MetadataRoute } from 'next';
 const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://www.arenavale.com.br';
 
 export default function robots(): MetadataRoute.Robots {
+  // Site fechado ao público: nenhum buscador entra (lib/site/fechado.ts).
+  if (siteFechado(process.env)) return { rules: { userAgent: '*', disallow: '/' } };
   return {
     rules: {
       userAgent: '*',
