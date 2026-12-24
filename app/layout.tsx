@@ -64,7 +64,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="pt-BR" className={`${saira.variable} ${barlow.variable} ${barlowCondensed.variable}`}>
-      <body className="bg-av-preto text-white font-sans antialiased selection:bg-[#e50914] selection:text-white overflow-x-clip">
+      <body className="bg-av-preto text-white font-sans antialiased selection:bg-av-vermelho selection:text-av-branco overflow-x-clip">
         <SiteHeader />
         {children}
         <EfeitosDaPagina />

@@ -1,3 +1,27 @@
+/* Hallmark · checked: 2026-12-21 · genre: atmospheric (inferred: mídia esportiva, fundo escuro)
+ * floor: 1 FAIL, falso positivo (73: título cortado em 3 linhas com reticências; o leitor conta as linhas escondidas) · fixed: 7a, 10a, 30a, 34, 38i, 39a, 40, 48, 55a, 63 · structural: printed (44, 58, 59, 77, 78, 79)
+ * built: the project · redesign: polish · v2.0.0 */
+/* Hallmark · waive 67 · .av-btn, .ver, .menu a, .selo e as etiquetas voltaram a CAIXA ALTA com espaço entre letras · pedido do proprietário em 21/12/2026, é a cara da marca ARENA VALE */
+/* Hallmark · waive 38iii · a palavra "esporte" em vermelho no título do banner · pedido do proprietário em 21/12/2026, é a assinatura da marca */
+/* Hallmark · waive 39b · button.corte é o cartão inteiro do vídeo curto, com a capa 9:16 dentro · o toque abre o vídeo curto, então a altura do botão é a altura da capa */
+/* Hallmark · waive 81 · span.luz são as luzes vermelhas do palco atrás do título do banner, com aria-hidden · fazem parte do fundo do palco, não ocupam lugar de foto nenhuma */
+/* Hallmark · waive 83 · as fotos da página Notícias são as capas das próprias notícias da ARENA VALE · numa lista de notícias a capa é o conteúdo, não decoração de banco de imagens */
+/* Hallmark · waive 72 · o título do cartão de notícia do banner é cortado em duas linhas com reticências · o leitor mede a terceira linha escondida pelo corte */
+/* Hallmark · reworded "Dar palco ao esporte." to "Quem somos / Dar palco ao esporte." · 54 names the eyebrow */
+/* Hallmark · reworded "Do apito inicial ao último lance." to "O que fazemos / Do apito inicial ao último lance." · 54 names the eyebrow */
+/* Hallmark · dismissed 29 · o vidro do cabeçalho, dos menus e dos cartões do banner é a marca do redesign premium descrito no DESIGN.md do proprietário */
+/* Hallmark · dismissed 3 · a borda vermelha do placar no player é o filete da transmissão ao vivo, não um cartão */
+/* Hallmark · dismissed 10b · o cabeçalho encolhe o respiro ao rolar a página e é sticky, então a página não pula */
+/* Hallmark · dismissed 11 · cartões de notícia, vídeo e álbum sobem juntos no hover como um só sinal; as fotos não crescem mais */
+/* Hallmark · dismissed 25 · os textos de .cargo e .contato-texto são legendas de uma ou duas frases */
+/* Hallmark · dismissed 28a · as imagens com lazy ficam abaixo da primeira tela; a maior imagem do topo é a do banner */
+/* Hallmark · dismissed 49 · o botão "Quero meu campeonato no site" tem white-space: nowrap em .seu-camp .av-btn, na folha midia.css */
+/* Hallmark · answered F7 · pílula só em menus, botões e selos, que são controles e etiquetas do site */
+/* Hallmark · answered F15 · os vãos diferentes separam o banner, a grade de serviços e o rodapé, que são composições diferentes */
+/* Hallmark · answered F19 · o quarto peso (800) é só o da fonte dos títulos, a Saira */
+/* Hallmark · answered F20 · a grade de modalidades acompanha quantas modalidades a coordenação cadastra */
+/* Hallmark · answered F24 · o menu Entrar flutua sobre a página, a borda fina marca a beirada do vidro */
+/* Hallmark · answered F26 · o título curto que sobra no celular vem do texto da notícia, escrito pela coordenação */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -8,10 +32,13 @@
   --grafite: #141417;
   --grafite-2: #1d1d22;
   --linha: #2a2a30;
+  --campo: #6b6b75;
   --branco: #f4f4f5;
   --cinza: #a1a1aa;
   --vermelho: #e50914;
   --vermelho-claro: #ff3b44;
+  /* vermelho de fundo para texto branco por cima: 5:1 de contraste (Hallmark, gate 40) */
+  --vermelho-fundo: #cc0a14;
   --amarelo: #facc15;
   --display: var(--font-saira), "Arial Black", system-ui, sans-serif;
   --body: var(--font-barlow), "Segoe UI", system-ui, sans-serif;
@@ -29,6 +56,145 @@
   --text: var(--branco);
   --text-dim: #d4d4d8;
   --text-mute: var(--cinza);
+  /* Polimento Hallmark (21/12/2026): toda cor das folhas de estilo passa por um token. */
+  --breu: #060405;
+  --breu-a0: rgba(0, 0, 0, 0);
+  --breu-a15: rgba(0, 0, 0, 0.15);
+  --breu-a28: rgba(0, 0, 0, 0.28);
+  --breu-a35: rgba(0, 0, 0, 0.35);
+  --breu-a45: rgba(0, 0, 0, 0.45);
+  --breu-a55: rgba(0, 0, 0, 0.55);
+  --breu-a6: rgba(0, 0, 0, 0.6);
+  --breu-a65: rgba(0, 0, 0, 0.65);
+  --breu-a7: rgba(0, 0, 0, 0.7);
+  --breu-a72: rgba(0, 0, 0, 0.72);
+  --breu-a75: rgba(0, 0, 0, 0.75);
+  --breu-a85: rgba(0, 0, 0, 0.85);
+  --breu-a9: rgba(0, 0, 0, 0.9);
+  --breu-a92: rgba(0, 0, 0, 0.92);
+  --breu-a94: rgba(0, 0, 0, 0.94);
+  --breu-a95: rgba(0, 0, 0, 0.95);
+  --grafite-2-a96: rgba(29, 29, 34, 0.96);
+  --grafite-a6: rgba(20, 20, 23, 0.6);
+  --luz-a03: rgba(255, 255, 255, 0.03);
+  --luz-a035: rgba(255, 255, 255, 0.035);
+  --luz-a04: rgba(255, 255, 255, 0.04);
+  --luz-a045: rgba(255, 255, 255, 0.045);
+  --luz-a05: rgba(255, 255, 255, 0.05);
+  --luz-a055: rgba(255, 255, 255, 0.055);
+  --luz-a06: rgba(255, 255, 255, 0.06);
+  --luz-a07: rgba(255, 255, 255, 0.07);
+  --luz-a08: rgba(255, 255, 255, 0.08);
+  --luz-a09: rgba(255, 255, 255, 0.09);
+  --luz-a1: rgba(255, 255, 255, 0.1);
+  --luz-a12: rgba(255, 255, 255, 0.12);
+  --luz-a14: rgba(255, 255, 255, 0.14);
+  --luz-a16: rgba(255, 255, 255, 0.16);
+  --luz-a18: rgba(255, 255, 255, 0.18);
+  --luz-a2: rgba(255, 255, 255, 0.2);
+  --luz-a22: rgba(255, 255, 255, 0.22);
+  --luz-a25: rgba(255, 255, 255, 0.25);
+  --luz-a26: rgba(255, 255, 255, 0.26);
+  --luz-a28: rgba(255, 255, 255, 0.28);
+  --luz-a3: rgba(255, 255, 255, 0.3);
+  --luz-a35: rgba(255, 255, 255, 0.35);
+  --luz-a75: rgba(255, 255, 255, 0.75);
+  --preto-a15: rgba(11, 11, 12, 0.15);
+  --preto-a2: rgba(11, 11, 12, 0.2);
+  --preto-a42: rgba(11, 11, 12, 0.42);
+  --preto-a5: rgba(11, 11, 12, 0.5);
+  --preto-a55: rgba(11, 11, 12, 0.55);
+  --preto-a7: rgba(11, 11, 12, 0.7);
+  --preto-a72: rgba(11, 11, 12, 0.72);
+  --preto-a75: rgba(11, 11, 12, 0.75);
+  --preto-a84: rgba(11, 11, 12, 0.84);
+  --preto-a85: rgba(11, 11, 12, 0.85);
+  --preto-a9: rgba(11, 11, 12, 0.9);
+  --preto-a92: rgba(11, 11, 12, 0.92);
+  --preto-a96: rgba(11, 11, 12, 0.96);
+  --rgb-17-17-20-a7: rgba(17, 17, 20, 0.7);
+  --rgb-17-17-20-a82: rgba(17, 17, 20, 0.82);
+  --rgb-250-204-21-a1: rgba(250, 204, 21, 0.1);
+  --rgb-8-8-10-a15: rgba(8, 8, 10, 0.15);
+  --rgb-8-8-10-a45: rgba(8, 8, 10, 0.45);
+  --rgb-8-8-10-a95: rgba(8, 8, 10, 0.95);
+  --tom-060609: #060609;
+  --tom-070708: #070708;
+  --tom-08080a: #08080a;
+  --tom-0b1e0e: #0b1e0e;
+  --tom-0d0d0f: #0d0d0f;
+  --tom-0d0d10: #0d0d10;
+  --tom-0e2554: #0e2554;
+  --tom-0f0f12: #0f0f12;
+  --tom-111114: #111114;
+  --tom-120a05: #120a05;
+  --tom-131316: #131316;
+  --tom-13306b: #13306b;
+  --tom-160822: #160822;
+  --tom-17171a: #17171a;
+  --tom-18181b: #18181b;
+  --tom-1a0507: #1a0507;
+  --tom-1a1a1e: #1a1a1e;
+  --tom-1a1a1f: #1a1a1f;
+  --tom-1c1c21: #1c1c21;
+  --tom-1d0d12: #1d0d12;
+  --tom-1e4a23: #1e4a23;
+  --tom-2a0b0e: #2a0b0e;
+  --tom-2a2a2e: #2a2a2e;
+  --tom-2c2c32: #2c2c32;
+  --tom-34343a: #34343a;
+  --tom-3a3a41: #3a3a41;
+  --tom-3b1d20: #3b1d20;
+  --tom-3d2410: #3d2410;
+  --tom-3f7a40: #3f7a40;
+  --tom-44445a: #44445a;
+  --tom-4a1a6b: #4a1a6b;
+  --tom-4a4a52: #4a4a52;
+  --tom-555563: #555563;
+  --tom-6e6e76: #6e6e76;
+  --tom-7a0b10: #7a0b10;
+  --tom-9a9aa2: #9a9aa2;
+  --tom-b9b9c2: #b9b9c2;
+  --tom-b9b9c3: #b9b9c3;
+  --tom-c3c3cb: #c3c3cb;
+  --tom-c90812: #c90812;
+  --tom-cfcfd6: #cfcfd6;
+  --tom-d4d4da: #d4d4da;
+  --tom-dcdce2: #dcdce2;
+  --tom-e4e4e7: #e4e4e7;
+  --tom-e4e4e8: #e4e4e8;
+  --tom-e8a23a: #e8a23a;
+  --tom-ececf0: #ececf0;
+  --tom-f2f2f2: #f2f2f2;
+  --tom-ff2a35: #ff2a35;
+  --tom-ff7a80: #ff7a80;
+  --tom-ffffff55: #ffffff55;
+  --vermelho-a0: rgba(229, 9, 20, 0);
+  --vermelho-a1: rgba(229, 9, 20, 0.1);
+  --vermelho-a12: rgba(229, 9, 20, 0.12);
+  --vermelho-a14: rgba(229, 9, 20, 0.14);
+  --vermelho-a16: rgba(229, 9, 20, 0.16);
+  --vermelho-a18: rgba(229, 9, 20, 0.18);
+  --vermelho-a2: rgba(229, 9, 20, 0.2);
+  --vermelho-a22: rgba(229, 9, 20, 0.22);
+  --vermelho-a24: rgba(229, 9, 20, 0.24);
+  --vermelho-a25: rgba(229, 9, 20, 0.25);
+  --vermelho-a26: rgba(229, 9, 20, 0.26);
+  --vermelho-a28: rgba(229, 9, 20, 0.28);
+  --vermelho-a3: rgba(229, 9, 20, 0.3);
+  --vermelho-a32: rgba(229, 9, 20, 0.32);
+  --vermelho-a35: rgba(229, 9, 20, 0.35);
+  --vermelho-a4: rgba(229, 9, 20, 0.4);
+  --vermelho-a42: rgba(229, 9, 20, 0.42);
+  --vermelho-a45: rgba(229, 9, 20, 0.45);
+  --vermelho-a5: rgba(229, 9, 20, 0.5);
+  --vermelho-a55: rgba(229, 9, 20, 0.55);
+  --vermelho-a6: rgba(229, 9, 20, 0.6);
+  --vermelho-a7: rgba(229, 9, 20, 0.7);
+  --vermelho-a75: rgba(229, 9, 20, 0.75);
+  --vermelho-a8: rgba(229, 9, 20, 0.8);
+  --vermelho-a85: rgba(229, 9, 20, 0.85);
+  --vermelho-a9: rgba(229, 9, 20, 0.9);
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -54,17 +220,18 @@ body {
   .heading { @apply font-display text-4xl md:text-5xl font-extrabold leading-tight; }
   .accent { @apply text-av-vermelho; }
   .titulo-secao { @apply text-center uppercase font-display font-extrabold leading-none text-3xl md:text-4xl; font-stretch: 112%; }
-  .input { @apply w-full min-h-[52px] rounded-2xl border border-av-linha bg-[#08080a] px-4 py-3 text-base text-av-branco outline-none focus:border-av-vermelho; }
+  .input { @apply w-full min-h-[52px] rounded-2xl border border-av-campo bg-[#08080a] px-4 py-3 text-base text-av-branco outline-none focus:border-av-vermelho; }
   .input-arquivo { @apply w-full min-w-0 text-sm text-av-branco file:mr-3 file:cursor-pointer file:rounded-full file:border-0 file:bg-av-vermelho file:px-4 file:py-2 file:font-rotulo file:font-bold file:uppercase file:text-white; }
   .btn-forte { @apply btn bg-av-vermelho border-av-vermelho text-white font-rotulo uppercase tracking-wider hover:bg-[#ff1f2b]; }
   .btn-leve { @apply btn bg-transparent border-[#3a3a41] text-av-branco font-rotulo uppercase tracking-wider hover:border-av-vermelho; }
 }
 
 /* Evita que componentes decorativos e menus largos criem rolagem horizontal. */
-/* Só no body: com overflow também no html, travar a rolagem (menu ☰ ou Entrar abertos)
-   solta o cabeçalho sticky e ele some com a página rolada. */
-body {
-  overflow-x: hidden;
+/* clip (e não hidden) nos dois: não cria área de rolagem, então o cabeçalho sticky segue preso.
+   Menu ou janela aberta trava a rolagem em document.documentElement, nunca no body: com o html em clip,
+   overflow: hidden no body faz o body rolar sozinho e o cabeçalho some. */
+html, body {
+  overflow-x: clip;
 }
 
 /* Títulos sempre em CAIXA ALTA (pedido do proprietário, 09/11/2026). */

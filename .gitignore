@@ -42,3 +42,6 @@ coverage/
 
 # Arquivos temporários da CLI do Supabase
 supabase/.temp/
+
+# Registros e fotos do Hallmark (comparações de visual)
+.hallmark/

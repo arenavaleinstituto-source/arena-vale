@@ -6,7 +6,7 @@ import { buscarCampeonatoPorSlug, buscarEventosDoCampeonato, type PaginaCampeona
 import { regulamentoEmTexto } from '@/lib/campeonatos/texto';
 import { buscarModalidades } from '@/lib/midia/modalidades-busca';
 import { EscudoCampeonato } from '@/components/campeonatos/EscudoCampeonato';
-import { TabelaGrupo } from '@/components/campeonatos/TabelaGrupo';
+import { ClassificacaoEmBarras } from '@/components/campeonatos/ClassificacaoEmBarras';
 import { Chave } from '@/components/campeonatos/Chave';
 import { Artilharia } from '@/components/campeonatos/Artilharia';
 import { ListaJogos } from '@/components/campeonatos/ListaJogos';
@@ -96,7 +96,7 @@ export async function PaginaDoEvento({ slug, aba: pedida, base }: { slug: string
           {aba === 'classificacao' && (
             <div className="grid gap-8">
               {tabelasDoCampeonato(p).map((t, i) => (
-                <TabelaGrupo key={t.titulo ?? i} titulo={t.titulo} linhas={t.linhas} times={p.times} tipoPlacar={c.regulamento.tipo_placar} classificam={t.classificam} />
+                <ClassificacaoEmBarras key={t.titulo ?? i} titulo={t.titulo} linhas={t.linhas} times={p.times} tipoPlacar={c.regulamento.tipo_placar} classificam={t.classificam} />
               ))}
             </div>
           )}

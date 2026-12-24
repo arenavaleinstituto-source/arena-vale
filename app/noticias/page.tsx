@@ -48,7 +48,7 @@ export default async function NoticiasPage() {
   ]);
   return (
     <main className="w-full overflow-x-clip bg-av-preto text-av-branco">
-      <TopoPagina chapeu="ARENA VALE" titulo="Notícias">
+      <TopoPagina titulo="Notícias">
         <nav className="abas-noticias" aria-label="Seções de notícias">
           <a href="#vale">Notícias do Vale</a>
           <a href="#mundo">Esporte Mundial</a>

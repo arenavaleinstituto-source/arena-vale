@@ -112,8 +112,8 @@ describe('EntrarEquipe', () => {
     render(<EntrarEquipe />);
     const u = await abrirMenu();
     await u.click(screen.getByRole('menuitem', { name: 'Coordenação' }));
-    expect(document.body.style.overflow).toBe('hidden');
+    expect(document.documentElement.style.overflow).toBe('hidden');
     await u.keyboard('{Escape}');
-    expect(document.body.style.overflow).toBe('');
+    expect(document.documentElement.style.overflow).toBe('');
   });
 });

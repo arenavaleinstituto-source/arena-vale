@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useRef, useState } from 'react';
+import { Play } from 'lucide-react';
 import { Fileira } from '@/components/midia/Fileira';
 import { PlayerCorte } from '@/components/midia/PlayerCorte';
 import { capaVertical, type VideoYT } from '@/lib/midia/youtube';
@@ -50,7 +51,9 @@ export function Cortes({ cortes }: { cortes: VideoYT[] }) {
                   if (e.currentTarget.naturalWidth <= 120 && e.currentTarget.src !== c.capa) e.currentTarget.src = c.capa;
                 }}
               />
-              <span className="play" aria-hidden="true">▶</span>
+              <span className="play" aria-hidden="true">
+                <Play fill="currentColor" strokeWidth={0} />
+              </span>
               <span className="nome">{c.titulo}</span>
             </button>
           ))}

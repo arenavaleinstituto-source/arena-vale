@@ -41,7 +41,7 @@ export async function ListaDeEventos({ tipo, sp }: { tipo: TipoEvento; sp: Filtr
 
   return (
     <main className="w-full overflow-x-clip bg-av-preto text-av-branco">
-      <TopoPagina chapeu="ARENA VALE" titulo={t.titulo} subtitulo={t.subtitulo} />
+      <TopoPagina titulo={t.titulo} subtitulo={t.subtitulo} />
       <Faixa id="lista" titulo={encerrados ? 'Encerrados' : 'Em andamento'}>
         <div className="mb-6 flex flex-wrap items-center gap-2">
           <Link href={link('andamento')} aria-current={!encerrados ? 'page' : undefined} className={`${ABA} ${!encerrados ? 'border-av-vermelho bg-av-vermelho text-white' : 'border-av-linha text-av-cinza'}`}>
@@ -52,7 +52,7 @@ export async function ListaDeEventos({ tipo, sp }: { tipo: TipoEvento; sp: Filtr
           </Link>
           <form method="get" action={t.base} className="ml-auto flex items-center gap-2">
             <input type="hidden" name="situacao" value={encerrados ? 'encerrados' : 'andamento'} />
-            <select name="modalidade" defaultValue={modalidade} aria-label="Filtrar por modalidade" className="rounded-full border border-av-linha bg-[#08080a] px-4 py-2 text-sm text-av-branco outline-none focus:border-av-vermelho">
+            <select name="modalidade" defaultValue={modalidade} aria-label="Filtrar por modalidade" className="rounded-full border border-av-campo bg-[#08080a] px-4 py-2 text-sm text-av-branco outline-none focus:border-av-vermelho">
               <option value="">Todas as modalidades</option>
               {modalidades.map((m) => (
                 <option key={m.slug} value={m.slug}>

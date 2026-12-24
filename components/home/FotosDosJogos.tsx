@@ -15,7 +15,7 @@ export function FotosDosJogos({ albuns }: { albuns: AlbumGaleria[] }) {
             <p>As melhores imagens da Arena. Baixe e compartilhe.</p>
           </div>
           <Link href="/galeria" className="ver">
-            Ver galeria →
+            Ver galeria
           </Link>
         </div>
         <Fileira rotulo="álbuns de fotos">

@@ -57,7 +57,7 @@ export default async function SumulaPage({ params }: { params: Promise<{ id: str
   if (!jogo) {
     return (
       <main className="w-full overflow-x-clip bg-av-preto text-av-branco">
-        <TopoPagina chapeu="Súmula" titulo="Súmula não encontrada" subtitulo="Não existe um jogo para o código informado. Confira o QR Code." />
+        <TopoPagina titulo="Súmula não encontrada" subtitulo="Não existe um jogo para o código informado. Confira o QR Code." />
         <div className="mx-auto w-fit px-5 py-10">
           <Link href="/sumula" className="btn-forte">
             Ver todas as súmulas

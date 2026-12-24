@@ -7,7 +7,8 @@ export function ParaMarcas({ whatsapp }: { whatsapp: string }) {
         <div className="marcas">
           <div>
             <h2>
-              Coloque sua marca no <em>palco do esporte.</em>
+              Coloque sua marca{' '}
+              <span className="linha-tit">no palco do esporte.</span>
             </h2>
             <p>Presença antes, durante e depois do jogo, para uma audiência que não apenas assiste ao esporte, vive o esporte.</p>
             <div className="botoes">

@@ -14,8 +14,8 @@ export function Visualizador({ fotos, inicial, aoFechar }: { fotos: FotoGaleria[
   const ir = (passo: number) => setI((atual) => Math.min(fotos.length - 1, Math.max(0, atual + passo)));
 
   useEffect(() => {
-    const antes = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const antes = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = 'hidden';
     fecharRef.current?.focus();
     const tecla = (e: KeyboardEvent) => {
       if (e.key === 'Escape') aoFechar();
@@ -24,7 +24,7 @@ export function Visualizador({ fotos, inicial, aoFechar }: { fotos: FotoGaleria[
     };
     document.addEventListener('keydown', tecla);
     return () => {
-      document.body.style.overflow = antes;
+      document.documentElement.style.overflow = antes;
       document.removeEventListener('keydown', tecla);
     };
   }, [aoFechar, fotos.length]);

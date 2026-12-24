@@ -124,17 +124,18 @@ describe('HojeNaArena', () => {
   const props = { baseUrl: 'https://www.arenavale.com.br', youtubeHandle: '@TVArenaVale', albuns: {} };
   const outro = (id: string, casa: string): ItemAgenda => ({ ...JOGO, id, casa });
 
-  it('vazia: mensagem curta', () => {
-    render(<HojeNaArena hoje={[]} proximos={[]} {...props} />);
-    expect(screen.getByText('Nenhum jogo agendado. Volte em breve.')).toBeInTheDocument();
+  it('vazia: a faixa some, sem frase de "volte em breve"', () => {
+    const { container } = render(<HojeNaArena hoje={[]} proximos={[]} {...props} />);
+    expect(container).toBeEmptyDOMElement();
+    expect(screen.queryByText(/volte em breve/i)).not.toBeInTheDocument();
   });
 
-  it('jogo de hoje com selo HOJE e próximos dias', () => {
+  it('jogo de hoje com selo Hoje e próximos dias', () => {
     render(<HojeNaArena hoje={[JOGO]} proximos={[outro('j2', 'Real'), outro('j3', 'Sede')]} {...props} />);
     expect(screen.getByRole('heading', { name: 'Hoje na Arena' })).toBeInTheDocument();
-    expect(screen.getAllByText('HOJE')).toHaveLength(1);
+    expect(screen.getAllByText('Hoje')).toHaveLength(1);
     expect(screen.getByText('Próximos dias')).toBeInTheDocument();
-    expect(screen.getAllByText('● Transmissão')).toHaveLength(3);
+    expect(screen.getAllByText('Transmissão')).toHaveLength(3);
     expect(screen.getAllByText('Ginásio Galegão - Blumenau')).toHaveLength(3);
   });
 
@@ -193,7 +194,7 @@ describe('AtletasDestaques', () => {
       />,
     );
     expect(screen.getByRole('img', { name: 'Gabriel' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Ver todos →' })).toHaveAttribute('href', '/atletasdestaques');
+    expect(screen.getByRole('link', { name: 'Ver todos' })).toHaveAttribute('href', '/atletasdestaques');
   });
 });
 

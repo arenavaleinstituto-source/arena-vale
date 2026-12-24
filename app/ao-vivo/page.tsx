@@ -20,7 +20,7 @@ export default async function AoVivoPage() {
   const transmissoes = agenda.filter((i) => i.transmissao);
   return (
     <main className="w-full overflow-x-clip bg-av-preto text-av-branco">
-      <TopoPagina chapeu="TV Arena Vale" titulo="Transmissões" subtitulo="Quando um jogo tiver transmissão, ela aparece aqui." />
+      <TopoPagina titulo="Transmissões" subtitulo="Quando um jogo tiver transmissão, ela aparece aqui." />
       <AoVivo
         id="player"
         aoVivo={config.aoVivoManual || detectado}
@@ -28,9 +28,11 @@ export default async function AoVivoPage() {
         linkAssistir={linkAssistirAoVivo(config)}
         proxima={proximaTransmissao(agenda)}
       />
-      <Faixa id="transmissoes" titulo="Próximas transmissões" subtitulo="Jogos com transmissão confirmada." alt>
-        <ListaAgenda itens={transmissoes} youtubeHandle={config.youtubeHandle} />
-      </Faixa>
+      {transmissoes.length > 0 && (
+        <Faixa id="transmissoes" titulo="Próximas transmissões" subtitulo="Jogos com transmissão confirmada." alt>
+          <ListaAgenda itens={transmissoes} youtubeHandle={config.youtubeHandle} />
+        </Faixa>
+      )}
     </main>
   );
 }

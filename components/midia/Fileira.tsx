@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, type ReactNode } from 'react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 const INTERVALO_GIRO = 4000;
 
@@ -50,13 +51,13 @@ export function Fileira({ rotulo, girar = false, children }: { rotulo: string; g
       onBlur={seguir}
     >
       <button type="button" className="seta esq" aria-label={`Anterior ${rotulo}`} onClick={() => rolar(-1)}>
-        ‹
+        <ChevronLeft aria-hidden="true" />
       </button>
       <div className="trilho" ref={trilho} role="region" aria-label={rotulo}>
         {children}
       </div>
       <button type="button" className="seta dir" aria-label={`Próximo ${rotulo}`} onClick={() => rolar(1)}>
-        ›
+        <ChevronRight aria-hidden="true" />
       </button>
     </div>
   );

@@ -18,7 +18,8 @@ export function ListaAgenda({
   albuns?: Record<string, string>;
   hoje?: boolean;
 }) {
-  if (itens.length === 0) return <p className="vazio">Nenhum jogo agendado. Volte em breve.</p>;
+  // Sem jogo, não mostra nada (pedido do proprietário: nada de "Volte em breve").
+  if (itens.length === 0) return null;
   return (
     <div className="agenda">
       {itens.map((j) => {
@@ -27,7 +28,7 @@ export function ListaAgenda({
           <article className="jogo" key={chave}>
             <div className="topo-j">
               <span className="mod">
-                {hoje && <span className="hoje">HOJE</span>}
+                {hoje && <span className="hoje">Hoje</span>}
                 {j.modalidade ?? 'ARENA VALE'}
               </span>
               <span>{j.fase ?? ''}</span>
@@ -39,11 +40,11 @@ export function ListaAgenda({
             </div>
             <div className="quando">
               <span>{formatarQuando(j.dataHora)}</span>
-              {j.transmissao && <span className="tx">● Transmissão</span>}
+              {j.transmissao && <span className="tx">Transmissão</span>}
             </div>
             {j.status === 'ao_vivo' && (
               <div className="ao-vivo-placar">
-                <span className="badge-ao-vivo">🔴 AO VIVO</span>
+                <span className="badge-ao-vivo">Ao vivo</span>
                 {j.placar && <span className="placar-ao-vivo">{j.placar}</span>}
               </div>
             )}

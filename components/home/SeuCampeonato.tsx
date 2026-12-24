@@ -17,9 +17,9 @@ export function SeuCampeonato({ whatsapp, alt = false }: { whatsapp: string; alt
       <div className="dentro">
         <div className="seu-camp">
           <div className="seu-camp-txt">
-            <span className="chapeu">Para organizadores</span>
             <h2>
-              Seu campeonato com cara de <em>liga profissional.</em>
+              Seu campeonato{' '}
+              <span className="linha-tit">com cara de liga profissional.</span>
             </h2>
             <p>
               Alugue a estrutura do site da ARENA VALE para o seu campeonato: tudo organizado num só lugar, com a vitrine do palco do esporte da região.

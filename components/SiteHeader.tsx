@@ -79,11 +79,11 @@ export function SiteHeader() {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setAberto(false);
     };
-    const antes = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const antes = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = 'hidden';
     document.addEventListener('keydown', onKey);
     return () => {
-      document.body.style.overflow = antes;
+      document.documentElement.style.overflow = antes;
       document.removeEventListener('keydown', onKey);
     };
   }, [aberto]);

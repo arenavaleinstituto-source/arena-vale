@@ -14,7 +14,7 @@ const TRES = [corte('a1', 'Golaço de bicicleta'), corte('b2', 'Defesa incrível
 
 describe('Cortes', () => {
   afterEach(() => {
-    document.body.style.overflow = '';
+    document.documentElement.style.overflow = '';
   });
 
   it('lista vazia não mostra nada', () => {
@@ -38,7 +38,7 @@ describe('Cortes', () => {
     const dialogo = screen.getByRole('dialog');
     expect(dialogo).toHaveAttribute('aria-modal', 'true');
     expect(dialogo.querySelector('iframe')).toHaveAttribute('src', 'https://www.youtube-nocookie.com/embed/b2?autoplay=1&playsinline=1');
-    expect(document.body.style.overflow).toBe('hidden');
+    expect(document.documentElement.style.overflow).toBe('hidden');
   });
 
   it('Esc fecha e devolve o foco ao botão do corte', () => {
@@ -49,7 +49,7 @@ describe('Cortes', () => {
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(document.activeElement).toBe(botao);
-    expect(document.body.style.overflow).toBe('');
+    expect(document.documentElement.style.overflow).toBe('');
   });
 
   it('✕ fecha', () => {

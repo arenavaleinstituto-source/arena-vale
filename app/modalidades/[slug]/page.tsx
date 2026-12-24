@@ -38,24 +38,18 @@ export default async function ModalidadePage({ params }: Params) {
     buscarNoticiasPublicadas({ modalidade: m.slug, limite: 20 }),
   ]);
   const jogos = filtrarPorModalidade(agenda, m.slug).slice(0, 6);
-  const [antes, depois] = m.frase.split(m.nome.toLowerCase());
 
   return (
     <main className="w-full overflow-x-clip bg-av-preto text-av-branco">
       <TopoPagina
-        chapeu="Modalidade"
-        titulo={
-          <>
-            {antes}
-            <em className="text-av-vermelho not-italic">{m.nome.toLowerCase()}</em>
-            {depois}
-          </>
-        }
+        titulo={m.frase}
         subtitulo={`Campeonatos, jogos e notícias do ${m.nome.toLowerCase()} na ARENA VALE.`}
       />
-      <Faixa id="jogos" titulo="Próximos jogos" alt>
-        <ListaAgenda itens={jogos} />
-      </Faixa>
+      {jogos.length > 0 && (
+        <Faixa id="jogos" titulo="Próximos jogos" alt>
+          <ListaAgenda itens={jogos} />
+        </Faixa>
+      )}
       <Faixa id="campeonatos" titulo="Campeonatos">
         {campeonatos.length === 0 ? (
           <p className="vazio">Nenhum campeonato de {m.nome.toLowerCase()} cadastrado ainda.</p>

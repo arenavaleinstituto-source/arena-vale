@@ -43,7 +43,7 @@ export default async function SumulasIndexPage() {
 
   return (
     <main className="w-full overflow-x-clip bg-av-preto text-av-branco">
-      <TopoPagina chapeu="Documentos" titulo="Súmulas" subtitulo="Placar, gols, cartões e assinaturas dos capitães de cada jogo." />
+      <TopoPagina titulo="Súmulas" subtitulo="Placar, gols, cartões e assinaturas dos capitães de cada jogo." />
       <div className="mx-auto grid w-full max-w-5xl gap-3 px-5 py-10 sm:grid-cols-2">
         {lista.length === 0 && <p className="panel text-center text-av-cinza sm:col-span-2">Nenhuma súmula até o momento.</p>}
         {lista.map((j) => {

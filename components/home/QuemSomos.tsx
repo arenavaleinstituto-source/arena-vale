@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { ArrowUpRight } from 'lucide-react';
 
 /** Frentes de trabalho da ARENA VALE — os textos são os mesmos do Sobre, do Patrocínio e das seções do site. */
 const SERVICOS = [
@@ -26,15 +27,15 @@ export function QuemSomos({ fotos }: { fotos: string[] }) {
       <div className="dentro">
         <div className="qs-topo">
           <div className="qs-texto">
-            <span className="chapeu-secao">Quem somos</span>
             <h2>
-              Dar palco ao <em>esporte.</em>
+              Quem somos{' '}
+              <span className="linha-tit menor">Dar palco ao esporte.</span>
             </h2>
             <p>
               Cada atleta, cada equipe e cada jogo merecem ser vistos. A ARENA VALE existe para colocar o esporte no centro do palco.
             </p>
             <Link href="/sobre" className="av-btn vidro">
-              Conheça a ARENA VALE →
+              Conheça a ARENA VALE
             </Link>
           </div>
           <ol className="qs-tempos" aria-label="Cada jogo tem três tempos">
@@ -50,8 +51,10 @@ export function QuemSomos({ fotos }: { fotos: string[] }) {
 
         <div className="cab cab-esq">
           <div>
-            <span className="chapeu-secao">O que fazemos</span>
-            <h2>Do apito inicial ao último lance.</h2>
+            <h2>
+              O que fazemos{' '}
+              <span className="linha-tit menor">Do apito inicial ao último lance.</span>
+            </h2>
           </div>
         </div>
         <ul className="servicos" aria-label="O que a ARENA VALE faz">
@@ -69,9 +72,7 @@ export function QuemSomos({ fotos }: { fotos: string[] }) {
                     <h3>{s.titulo}</h3>
                     <span>{s.texto}</span>
                   </span>
-                  <span className="servico-seta" aria-hidden="true">
-                    →
-                  </span>
+                  <ArrowUpRight className="servico-seta" aria-hidden="true" strokeWidth={2.25} />
                 </Link>
               </li>
             );

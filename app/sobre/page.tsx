@@ -29,13 +29,8 @@ export default async function SobrePage() {
   return (
     <main className="w-full overflow-x-clip bg-av-preto text-av-branco">
       <TopoPagina
-        chapeu="Sobre a ARENA VALE"
-        titulo={
-          <>
-            O palco do <em className="text-av-vermelho not-italic">esporte</em> é aqui.
-          </>
-        }
-        subtitulo="Somos uma marca de mídia esportiva. Informamos, analisamos e contamos as histórias de quem vive o esporte."
+        titulo="Sobre a ARENA VALE"
+        subtitulo="O palco do esporte é aqui. Somos uma marca de mídia esportiva. Informamos, analisamos e contamos as histórias de quem vive o esporte."
       />
 
       <Faixa id="essencia" titulo="Nossa essência" subtitulo="Dar palco ao esporte.">

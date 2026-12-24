@@ -15,10 +15,7 @@ export function Contato({ whatsapp, instagramUrl, youtubeHandle }: Props) {
       <div className="dentro">
         <div className="contato-caixa">
           <div className="contato-texto">
-            <span className="chapeu-secao">Contato</span>
-            <h2>
-              Fale com a <em>ARENA VALE.</em>
-            </h2>
+            <h2>Fale com a ARENA VALE.</h2>
             <p>Campeonato, notícia, projeto social ou patrocínio: chame a gente pelo canal que preferir.</p>
           </div>
           <div className="contato-canais">

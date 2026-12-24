@@ -17,9 +17,9 @@ describe('SiteFooter', () => {
     expect(screen.queryByRole('link', { name: /WhatsApp|Instagram|YouTube/ })).toBeNull();
     expect(screen.getByRole('link', { name: 'Sobre a ARENA VALE' })).toHaveAttribute('href', '/sobre');
     expect(screen.getByRole('link', { name: 'Transmissões' })).toHaveAttribute('href', '/ao-vivo');
-    expect(screen.getByRole('link', { name: 'Política de Privacidade' })).toHaveAttribute('href', '/privacidade');
+    expect(screen.getByRole('link', { name: 'Privacidade' })).toHaveAttribute('href', '/privacidade');
     expect(screen.getByRole('link', { name: 'Termos de Uso' })).toHaveAttribute('href', '/termos');
-    expect(screen.getByText('© 2026 ARENA VALE · Mídia Esportiva. Todos os direitos reservados.')).toBeInTheDocument();
+    expect(screen.getByText('© 2026 ARENA VALE, Mídia Esportiva. Todos os direitos reservados.')).toBeInTheDocument();
     expect(screen.getByText('O palco do esporte é aqui.')).toBeInTheDocument();
     expect(screen.queryByRole('navigation')).toBeNull();
   });

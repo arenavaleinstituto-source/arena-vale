@@ -23,7 +23,7 @@ export function Faixa({ id, titulo, subtitulo, alt, verTodos, children }: Props)
           </div>
           {verTodos && (
             <Link href={verTodos.href} className="ver">
-              {verTodos.rotulo ?? 'Ver todos →'}
+              {verTodos.rotulo ?? 'Ver todos'}
             </Link>
           )}
         </div>

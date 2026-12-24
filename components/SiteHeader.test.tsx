@@ -115,7 +115,7 @@ describe('SiteHeader', () => {
     const textos = Array.from(cel.querySelectorAll('a')).map((a) => a.textContent?.trim());
     expect(textos).toEqual(['Início', 'Campeonatos', 'Torneios', 'Notícias', 'Agenda', 'Modalidades', 'Projeto Social', 'Atletas Destaques', 'Galeria', 'Transmissões', 'Anuncie']);
     expect(screen.getByRole('button', { name: 'Fechar menu' })).toHaveAttribute('aria-expanded', 'true');
-    expect(document.body.style.overflow).toBe('hidden');
+    expect(document.documentElement.style.overflow).toBe('hidden');
   });
 
   it('Galeria fica fora da barra do topo e aparece só no menu ☰', async () => {
@@ -143,7 +143,7 @@ describe('SiteHeader', () => {
     await u.click(screen.getByRole('button', { name: 'Abrir menu' }));
     await u.click(screen.getByRole('button', { name: 'Fechar menu' }));
     expect(screen.queryByRole('navigation', { name: 'Menu do celular' })).toBeNull();
-    expect(document.body.style.overflow).toBe('');
+    expect(document.documentElement.style.overflow).toBe('');
   });
 
   it.each(['/painel', '/painel/noticias', '/coordenador', '/proprietario', '/moderador', '/capitao'])(

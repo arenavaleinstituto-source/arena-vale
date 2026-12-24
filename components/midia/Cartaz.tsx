@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Play } from 'lucide-react';
 
 export const IMAGEM_CARTAZ_PADRAO = '/og-banner.jpg';
 
@@ -54,11 +55,11 @@ export function Cartaz({ href, titulo, imagem, selo, chapeu, novo, video, extern
       {selo && (
         <span className="s">{selo}</span>
       )}
-      {novo && <span className="n">NOVO</span>}
+      {novo && <span className="n">Novo</span>}
       {fonte && <span className="fonte">Fonte: {fonte}</span>}
       {video && (
         <span className="play" aria-label="Vídeo" role="img">
-          ▶
+          <Play aria-hidden="true" fill="currentColor" strokeWidth={0} />
         </span>
       )}
       <span className="t">

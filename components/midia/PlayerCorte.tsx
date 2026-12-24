@@ -9,15 +9,15 @@ export function PlayerCorte({ video, aoFechar }: { video: VideoYT; aoFechar: () 
   const fecharRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    const antes = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const antes = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = 'hidden';
     fecharRef.current?.focus();
     const tecla = (e: KeyboardEvent) => {
       if (e.key === 'Escape') aoFechar();
     };
     document.addEventListener('keydown', tecla);
     return () => {
-      document.body.style.overflow = antes;
+      document.documentElement.style.overflow = antes;
       document.removeEventListener('keydown', tecla);
     };
   }, [aoFechar]);

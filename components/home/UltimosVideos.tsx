@@ -37,7 +37,7 @@ export function UltimosVideos({ videos, externos, channelUrl }: Props) {
             <p>Direto do canal TV Arena Vale.</p>
           </div>
           <Link href="/videos" className="ver">
-            Ver todos →
+            Ver todos
           </Link>
         </div>
         {itens.length === 0 ? (

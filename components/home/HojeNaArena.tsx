@@ -17,7 +17,8 @@ export function HojeNaArena({
   albuns: Record<string, string>;
 }) {
   const comum = { baseUrl, youtubeHandle, albuns };
-  const nada = hoje.length === 0 && proximos.length === 0;
+  // Sem jogo nenhum, a faixa inteira some da tela inicial.
+  if (hoje.length === 0 && proximos.length === 0) return null;
   return (
     <section className="faixa alt" id="agenda">
       <div className="dentro">
@@ -27,24 +28,18 @@ export function HojeNaArena({
             <p>Jogos de hoje e dos próximos dias.</p>
           </div>
           <Link href="/agenda" className="ver">
-            Agenda completa →
+            Agenda completa
           </Link>
         </div>
-        {nada ? (
-          <ListaAgenda itens={[]} {...comum} />
+        {hoje.length > 0 ? (
+          <ListaAgenda itens={hoje} hoje {...comum} />
         ) : (
+          <p className="vazio">Hoje não tem jogo na Arena, veja os próximos</p>
+        )}
+        {proximos.length > 0 && (
           <>
-            {hoje.length > 0 ? (
-              <ListaAgenda itens={hoje} hoje {...comum} />
-            ) : (
-              <p className="vazio">Hoje não tem jogo na Arena, veja os próximos</p>
-            )}
-            {proximos.length > 0 && (
-              <>
-                <h3 className="sub-agenda">Próximos dias</h3>
-                <ListaAgenda itens={proximos} {...comum} />
-              </>
-            )}
+            <h3 className="sub-agenda">Próximos dias</h3>
+            <ListaAgenda itens={proximos} {...comum} />
           </>
         )}
       </div>

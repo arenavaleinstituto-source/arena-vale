@@ -18,7 +18,7 @@ export default async function ModalidadesPage() {
   const [lista, config] = await Promise.all([buscarModalidades(), lerConfigSite()]);
   return (
     <main className="w-full overflow-x-clip bg-av-preto text-av-branco">
-      <TopoPagina chapeu="Esportes" titulo="Modalidades" subtitulo="Campeonatos, agenda e notícias de cada esporte." />
+      <TopoPagina titulo="Modalidades" subtitulo="Campeonatos, agenda e notícias de cada esporte." />
       <section className="faixa">
         <div className="dentro">
           <CircuitoModalidades modalidades={lista} />

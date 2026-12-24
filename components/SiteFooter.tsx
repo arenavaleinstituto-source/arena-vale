@@ -20,15 +20,25 @@ export function SiteFooter() {
         </div>
         <div className="rod-legal">
           <span>CNPJ: 40.694.741/0001-34</span>
-          <span>© 2026 ARENA VALE · Mídia Esportiva. Todos os direitos reservados.</span>
-          <span>
-            <Link href="/sobre">Sobre a ARENA VALE</Link> · <Link href="/ao-vivo">Transmissões</Link> · <Link href="/privacidade">Política de Privacidade</Link> ·{' '}
-            <Link href="/termos">Termos de Uso</Link>
-          </span>
+          <span>© 2026 ARENA VALE, Mídia Esportiva. Todos os direitos reservados.</span>
+          <ul className="rod-links" aria-label="Institucional">
+            <li>
+              <Link href="/sobre">Sobre a ARENA VALE</Link>
+            </li>
+            <li>
+              <Link href="/ao-vivo">Transmissões</Link>
+            </li>
+            <li>
+              <Link href="/privacidade">Privacidade</Link>
+            </li>
+            <li>
+              <Link href="/termos">Termos de Uso</Link>
+            </li>
+          </ul>
         </div>
       </div>
       <div className="rod-gigante" aria-hidden="true">
-        ARENA <em>VALE</em>
+        ARENA VALE
       </div>
     </footer>
   );

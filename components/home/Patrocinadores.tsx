@@ -11,7 +11,7 @@ function Cartao({ p }: { p: PatrocinadorSite }) {
           // eslint-disable-next-line @next/next/no-img-element -- logos enviados pela coordenação
           <img src={p.logo_url} alt={p.nome} loading="lazy" />
         ) : (
-          <b style={{ color: p.logo_cor || '#e50914' }}>{p.logo_initials || p.nome.slice(0, 4).toUpperCase()}</b>
+          <b style={{ color: p.logo_cor || 'var(--vermelho)' }}>{p.logo_initials || p.nome.slice(0, 4).toUpperCase()}</b>
         )}
       </span>
       <span className="info">
@@ -38,7 +38,7 @@ function Cartao({ p }: { p: PatrocinadorSite }) {
 export function Patrocinadores({ patrocinadores }: { patrocinadores: PatrocinadorSite[] }) {
   const lista = ordenarPorCota(patrocinadores);
   return (
-    <Faixa id="patrocinadores" titulo="Patrocinadores" subtitulo="Marcas que jogam junto com a ARENA VALE." alt verTodos={{ href: '/patrocinio', rotulo: 'Seja um patrocinador →' }}>
+    <Faixa id="patrocinadores" titulo="Patrocinadores" subtitulo="Marcas que jogam junto com a ARENA VALE." alt verTodos={{ href: '/patrocinio', rotulo: 'Seja um patrocinador' }}>
       {lista.length === 0 ? (
         <p className="vazio">As primeiras marcas parceiras aparecem aqui.</p>
       ) : (

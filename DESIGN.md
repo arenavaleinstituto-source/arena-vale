@@ -8,7 +8,7 @@
 
 Arena Vale é uma plataforma de mídia esportiva brasileira. O visual é dark e tenso como o placar de um jogo decisivo — sem leveza gratuita, sem branco de fundo. Cada tela entrega informação esportiva com impacto visual. O vermelho sangue é o único acento de cor; todo o resto é escuro ou neutro.
 
-**Voz visual**: bold, condensed, uppercase, vermelho quando importa.  
+**Voz visual**: bold, condensed, títulos em uppercase, vermelho quando importa. Menus, botões e rótulos em letra normal (polimento Hallmark, 21/12/2026).  
 **Anti-padrões**: branco de fundo, fontes leves, cores pastel, gradientes com cores fora da marca.
 
 ---
@@ -62,7 +62,8 @@ Três famílias, três funções. Nunca misture os papéis.
 
 - **H1, H2, H3 são sempre `text-transform: uppercase`** — regra gravada em `globals.css` pelo proprietário.
 - Títulos de seção: `font-display font-extrabold uppercase`, `font-stretch: 112%` (Saira wdth axis).
-- Rótulos: `font-rotulo font-bold uppercase tracking-wider` (letter-spacing de `.08em` a `.2em`).
+- Rótulos, menus, botões, selos e chips: `font-rotulo font-bold`, **CAIXA ALTA com `letter-spacing`** (`uppercase tracking-wider`, ou `.08em` a `.16em` no CSS) — pedido do proprietário em 21/12/2026, depois de testar letra normal e não gostar.
+- Título é um bloco só: uma cor e um peso, para dar ritmo, quebre a linha. Única exceção: "ESPORTE" em vermelho no título do banner da tela inicial (pedido do proprietário em 21/12/2026).
 - Hero H1: `font-stretch: 125%`, `font-size: clamp(36px, 7.5vw, 86px)`, `leading-none`.
 - Números/placares grandes: `font-display font-extrabold`, `font-variant-numeric: tabular-nums`.
 - Texto mudo: `text-av-cinza` (`#a1a1aa`).
@@ -116,7 +117,7 @@ Três famílias, três funções. Nunca misture os papéis.
 .av-btn.leve { border: 1px solid #3a3a41; }
 
 /* Estilo base */
-.av-btn { font-family: var(--rotulo); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; font-size: 15px; border-radius: 999px; padding: 13px 24px; }
+.av-btn { font-family: var(--rotulo); font-weight: 600; font-size: 17px; border-radius: 999px; padding: 13px 24px; } /* letra normal, sem espaçamento */
 ```
 
 Tailwind equivalentes: `btn-primary`, `btn-outline`, `btn-ghost`, `btn-forte`, `btn-leve` (definidos em `globals.css`).
@@ -162,7 +163,7 @@ Setas de navegação aparecem apenas em desktop com hover (`@media (hover: hover
 - `position: sticky; top: env(safe-area-inset-top, 0px)` 
 - `background: rgba(11,11,12,.9); backdrop-filter: blur(14px)`
 - Logo: 60px desktop → 50px tablet → 40px mobile
-- Menu: `font-rotulo bold uppercase tracking-wider`, active com `box-shadow: inset 0 -2px 0 var(--vermelho)`
+- Menu: `font-rotulo` semibold em letra normal, sem espaçamento; active com `box-shadow: inset 0 -2px 0 var(--vermelho)`
 - Indicador AO VIVO: ponto vermelho com `box-shadow: 0 0 8px var(--vermelho)` antes do item
 
 ### Live indicator
@@ -273,8 +274,9 @@ Lucide React (`lucide-react@1.61.0`). Nunca SVG inline de terceiros.
 
 ## Tom de escrita na UI
 
-- Rótulos: `CAIXA ALTA`, `letter-spacing`, curtos
-- CTA primário: verbos de ação fortes — "ASSISTA AGORA", "VER AGENDA", "CADASTRAR EQUIPE"
+- Rótulos: CAIXA ALTA, curtos, com espaçamento entre letras
+- Nada de emoji como ícone (use `lucide-react` ou SVG próprio), nada de seta grudada no texto do link ("Ver todos →") e nada de textos ligados por pontinhos ("A · B · C")
+- CTA primário: verbos de ação fortes — "Assista agora", "Ver agenda", "Cadastrar equipe"
 - Estados vazios: sempre em primeira pessoa da plataforma — "Em breve as primeiras notícias."
 - Nunca: lorem ipsum, placeholders genéricos, inglês misturado com português na UI
 

@@ -48,6 +48,6 @@ describe('Patrocinadores', () => {
 
   it('sem patrocinadores: convite para ser o primeiro', () => {
     render(<Patrocinadores patrocinadores={[]} />);
-    expect(screen.getByRole('link', { name: 'Seja um patrocinador →' })).toHaveAttribute('href', '/patrocinio');
+    expect(screen.getByRole('link', { name: 'Seja um patrocinador' })).toHaveAttribute('href', '/patrocinio');
   });
 });

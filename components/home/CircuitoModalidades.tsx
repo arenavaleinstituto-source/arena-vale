@@ -369,7 +369,7 @@ export function CircuitoModalidades({ modalidades = [] }: { modalidades?: readon
         <p className="circuito-slogan">
           <i aria-hidden="true" />
           <span>
-            O palco do esporte <b>é <em>aqui</em>.</b>
+            O palco do esporte é aqui.
           </span>
           <i aria-hidden="true" />
         </p>

@@ -102,10 +102,10 @@ export function EntrarEquipe() {
   // Com o login aberto, a página de trás não rola.
   useEffect(() => {
     if (!cargoLogin) return;
-    const antes = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const antes = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = 'hidden';
     return () => {
-      document.body.style.overflow = antes;
+      document.documentElement.style.overflow = antes;
     };
   }, [cargoLogin]);
 

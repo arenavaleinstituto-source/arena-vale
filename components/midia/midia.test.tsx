@@ -12,11 +12,11 @@ describe('Cartaz', () => {
     expect(screen.getByRole('link').getAttribute('href')).toBe('/noticias/1');
   });
 
-  it('mostra NOVO só quando é novo', () => {
+  it('mostra Novo só quando é novo', () => {
     const { rerender } = render(<Cartaz href="/x" titulo="A" imagem="/a.jpg" selo="Foto" novo />);
-    expect(screen.getByText('NOVO')).toBeTruthy();
+    expect(screen.getByText('Novo')).toBeTruthy();
     rerender(<Cartaz href="/x" titulo="A" imagem="/a.jpg" selo="Foto" />);
-    expect(screen.queryByText('NOVO')).toBeNull();
+    expect(screen.queryByText('Novo')).toBeNull();
   });
 
   it('externo abre em nova aba com rel seguro', () => {
@@ -41,7 +41,7 @@ describe('Faixa', () => {
       </Faixa>,
     );
     expect(screen.getByRole('heading', { level: 2, name: 'Últimos vídeos' })).toBeTruthy();
-    const ver = screen.getByRole('link', { name: 'Ver todos →' });
+    const ver = screen.getByRole('link', { name: 'Ver todos' });
     expect(ver.getAttribute('href')).toBe('/videos');
     expect(document.getElementById('videos')?.tagName).toBe('SECTION');
   });

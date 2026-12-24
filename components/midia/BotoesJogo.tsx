@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { AlarmClock, Bell, Camera } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import type { ItemAgenda } from '@/lib/midia/agenda';
 import { linkGoogleAgenda } from '@/lib/midia/lembrete';
@@ -54,7 +55,8 @@ export function BotoesJogo({
           aria-controls={idMenu}
           onClick={() => setAberto((v) => !v)}
         >
-          ⏰ Lembrar
+          <AlarmClock aria-hidden="true" className="bj-ic" />
+          Lembrar
         </button>
         {aberto && (
           <div className="menu-lembrar" id={idMenu}>
@@ -74,12 +76,14 @@ export function BotoesJogo({
           target="_blank"
           rel="noopener noreferrer"
         >
-          🔔 Ativar o sininho
+          <Bell aria-hidden="true" className="bj-ic" />
+          Ativar o sininho
         </a>
       )}
       {albumId && (
         <Link className="bj" href={`/galeria/${albumId}`}>
-          📷 Ver fotos
+          <Camera aria-hidden="true" className="bj-ic" />
+          Ver fotos
         </Link>
       )}
     </div>

@@ -19,6 +19,8 @@ const config: Config = {
           grafite: '#141417',
           'grafite-2': '#1d1d22',
           linha: '#2a2a30',
+          // borda de campo de formulário: 3:1 contra o fundo (Hallmark, gate 40)
+          campo: '#6b6b75',
           branco: '#f4f4f5',
           cinza: '#a1a1aa',
           vermelho: '#e50914',

@@ -23,7 +23,7 @@ export default async function GaleriaPage({ searchParams }: Props) {
   const temMais = albuns.length > visiveis.length;
   return (
     <main className="w-full overflow-x-clip bg-av-preto text-av-branco">
-      <TopoPagina chapeu="Galeria" titulo="Fotos dos jogos" subtitulo="As imagens da Arena para ver, baixar e compartilhar." />
+      <TopoPagina titulo="Fotos dos jogos" subtitulo="As imagens da Arena para ver, baixar e compartilhar." />
       <section className="faixa">
         <div className="dentro">
           <GradeAlbuns albuns={visiveis} />

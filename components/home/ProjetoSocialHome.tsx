@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { BookOpen, Building2, HeartHandshake } from 'lucide-react';
 
 export const IMPACTO_SOCIAL = [
   { valor: '+1.200', rotulo: 'Jovens beneficiados' },
@@ -9,9 +10,9 @@ export const IMPACTO_SOCIAL = [
 ];
 
 export const INICIATIVAS_SOCIAIS = [
-  { icone: '⚽', titulo: 'Inclusão através do esporte', texto: 'Garantimos acesso gratuito a treinos e campeonatos para centenas de jovens em situação de vulnerabilidade.' },
-  { icone: '📚', titulo: 'Educação e cidadania', texto: 'Aliamos a prática esportiva ao acompanhamento escolar e a valores fundamentais de disciplina e respeito.' },
-  { icone: '🏟️', titulo: 'Infraestrutura comunitária', texto: 'Projetos de melhoria em pistas e espaços públicos para a prática de atletismo e futebol.' },
+  { icone: HeartHandshake, titulo: 'Inclusão através do esporte', texto: 'Garantimos acesso gratuito a treinos e campeonatos para centenas de jovens em situação de vulnerabilidade.' },
+  { icone: BookOpen, titulo: 'Educação e cidadania', texto: 'Aliamos a prática esportiva ao acompanhamento escolar e a valores fundamentais de disciplina e respeito.' },
+  { icone: Building2, titulo: 'Infraestrutura comunitária', texto: 'Projetos de melhoria em pistas e espaços públicos para a prática de atletismo e futebol.' },
 ];
 
 type Props = { whatsapp: string; resultados?: ReactNode; titulo?: 'h1' | 'h2'; id?: string; children?: ReactNode; /** Página própria: mostra o subtítulo das iniciativas. */ completo?: boolean };
@@ -24,7 +25,6 @@ export function ProjetoSocialHome({ whatsapp, resultados, titulo = 'h2', id = 'p
     <section className="faixa social" id={id}>
       <div className="dentro">
         <div className="intro">
-          <span className="selo">Responsabilidade social</span>
           <Titulo>Projeto Social ARENA VALE</Titulo>
           <p>O esporte como ferramenta de transformação social, apoio à formação de jovens talentos e integração comunitária no Vale.</p>
         </div>
@@ -48,7 +48,7 @@ export function ProjetoSocialHome({ whatsapp, resultados, titulo = 'h2', id = 'p
           {INICIATIVAS_SOCIAIS.map((i) => (
             <div className="ini" key={i.titulo}>
               <span className="ic" aria-hidden="true">
-                {i.icone}
+                <i.icone aria-hidden="true" strokeWidth={1.75} />
               </span>
               <h3>{i.titulo}</h3>
               <p>{i.texto}</p>

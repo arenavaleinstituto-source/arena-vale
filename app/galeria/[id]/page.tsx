@@ -43,7 +43,7 @@ export default async function AlbumPage({ params }: Props) {
             </Link>
             {album.jogoRef && (
               <Link href="/agenda" className="ver">
-                Agenda da Arena →
+                Agenda da Arena
               </Link>
             )}
           </div>

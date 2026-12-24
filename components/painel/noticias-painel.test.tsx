@@ -88,7 +88,7 @@ describe('EditorNoticia', () => {
     vi.stubGlobal('fetch', fetchMock);
     const onSalvo = vi.fn();
     render(<EditorNoticia noticia={n({ tipo_midia: 'video', video_url: 'https://x/v.mp4' })} modo="guardar_arquivo" onSalvo={onSalvo} onFechar={vi.fn()} />);
-    expect(screen.getByLabelText('Postar no Story do Instagram ao publicar')).toBeChecked();
+    expect(screen.getByRole('switch', { name: 'Mandar para o Story do Instagram' })).toBeChecked();
     await userEvent.setup().click(screen.getByRole('button', { name: 'Publicar' }));
     await waitFor(() => expect(fetchMock).toHaveBeenCalledWith('/api/instagram/story', expect.objectContaining({ method: 'POST', body: JSON.stringify({ id: 'n1' }) })));
     expect(await screen.findByText('Publicada no site e postada no Story do Instagram ✅')).toBeInTheDocument();
@@ -100,9 +100,25 @@ describe('EditorNoticia', () => {
     const fetchMock = vi.fn(async (_url: string) => new Response(JSON.stringify({ ok: true })));
     vi.stubGlobal('fetch', fetchMock);
     render(<EditorNoticia noticia={n()} modo="guardar_arquivo" onSalvo={vi.fn()} onFechar={vi.fn()} />);
-    expect(screen.getByLabelText('Postar no Story do Instagram ao publicar')).not.toBeChecked();
+    expect(screen.getByRole('switch', { name: 'Mandar para o Story do Instagram' })).not.toBeChecked();
     await userEvent.setup().click(screen.getByRole('button', { name: 'Publicar' }));
     await waitFor(() => expect(escritas.length).toBe(1));
+    expect(await screen.findByText('Publicada! Já está no site.')).toBeInTheDocument();
+    expect(fetchMock.mock.calls.map(([url]) => url)).not.toContain('/api/instagram/story');
+    vi.unstubAllGlobals();
+  });
+
+  it('Esporte Mundial: botão do Instagram começa ligado e dá para desligar antes de publicar', async () => {
+    const fetchMock = vi.fn(async (_url: string) => new Response(JSON.stringify({ ok: true })));
+    vi.stubGlobal('fetch', fetchMock);
+    render(<EditorNoticia noticia={n({ aba: 'mundo' })} modo="guardar_arquivo" onSalvo={vi.fn()} onFechar={vi.fn()} />);
+    const u = userEvent.setup();
+    const botao = screen.getByRole('switch', { name: 'Mandar para o Story do Instagram' });
+    expect(botao).toBeChecked();
+    await u.click(botao);
+    expect(botao).not.toBeChecked();
+    expect(screen.getByText('Não vai para o Instagram.')).toBeInTheDocument();
+    await u.click(screen.getByRole('button', { name: 'Publicar' }));
     expect(await screen.findByText('Publicada! Já está no site.')).toBeInTheDocument();
     expect(fetchMock.mock.calls.map(([url]) => url)).not.toContain('/api/instagram/story');
     vi.unstubAllGlobals();

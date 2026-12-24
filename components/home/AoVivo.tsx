@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Play } from 'lucide-react';
 import type { ItemAgenda } from '@/lib/midia/agenda';
 import { Contagem } from './Contagem';
 
@@ -33,7 +34,7 @@ export function AoVivo({ aoVivo, embed, linkAssistir, proxima, id = 'aovivo' }: 
             <div className="player" role="img" aria-label="Transmissão fora do ar">
               <span className="tag">Fora do ar agora</span>
               <span className="play" aria-hidden="true">
-                ▶
+                <Play fill="currentColor" strokeWidth={0} />
               </span>
             </div>
           )}

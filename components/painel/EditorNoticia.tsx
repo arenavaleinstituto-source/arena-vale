@@ -14,6 +14,17 @@ const CAMPO = 'w-full rounded-2xl border border-av-linha bg-[#08080a] px-4 py-3 
 const ROTULO = 'grid gap-1.5 text-sm text-av-cinza';
 const LIMITE_VIDEO = 20 * 1024 * 1024;
 
+/** Câmera estilizada (quadrado arredondado, lente e ponto), traço simples. */
+function IconeInstagram({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden>
+      <rect x="3" y="3" width="18" height="18" rx="5" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="17.5" cy="6.5" r="0.6" fill="currentColor" />
+    </svg>
+  );
+}
+
 type Form = {
   titulo: string;
   descricao: string;
@@ -59,7 +70,7 @@ export function EditorNoticia({ noticia, modo, diasVideo = 30, onSalvo, onApagad
   const [mensagem, setMensagem] = useState('');
   const [ocupado, setOcupado] = useState(false);
   const storyPostado = noticia?.story_status === 'publicado';
-  // Vídeo guardado no site vai para o Story sozinho; foto, só se marcar.
+  // Botão do Instagram: começa ligado em Esporte Mundial e em vídeo guardado; a coordenação liga ou desliga antes de publicar.
   const [postarStory, setPostarStory] = useState(() => !storyPostado && (noticia?.aba === 'mundo' || Boolean(noticia?.video_url)));
   const videoRef = useRef<HTMLVideoElement>(null);
   const publicada = noticia?.status === 'publicado';
@@ -363,14 +374,34 @@ export function EditorNoticia({ noticia, modo, diasVideo = 30, onSalvo, onApagad
         {mensagem && <p className="text-sm text-av-branco">{mensagem}</p>}
 
         {storyPostado ? (
-          <p className="text-sm text-av-cinza">✓ Story já postado no Instagram.</p>
-        ) : f.aba === 'mundo' ? (
-          <p className="text-sm text-av-cinza">📲 Story do Instagram será postado automaticamente ao publicar.</p>
+          <p className="flex items-center gap-2 text-sm text-av-cinza">
+            <IconeInstagram className="h-5 w-5" /> ✓ Story já postado no Instagram.
+          </p>
         ) : (
-          <label className="flex items-center gap-3 text-sm text-av-branco">
-            <input type="checkbox" className="h-5 w-5 accent-[#e50914]" checked={postarStory} onChange={(e) => setPostarStory(e.target.checked)} />
-            Postar no Story do Instagram ao publicar
-          </label>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={postarStory}
+            aria-label="Mandar para o Story do Instagram"
+            disabled={ocupado}
+            onClick={() => setPostarStory((v) => !v)}
+            className={`flex w-full max-w-md items-center gap-3 rounded-2xl border px-4 py-3 text-left transition-colors disabled:opacity-50 ${
+              postarStory ? 'border-av-vermelho/60 bg-av-vermelho/10' : 'border-av-linha bg-transparent'
+            }`}
+          >
+            <span
+              className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${postarStory ? 'bg-gradient-to-br from-[#f58529] via-[#dd2a7b] to-[#8134af] text-white' : 'bg-av-linha text-av-cinza'}`}
+            >
+              <IconeInstagram className="h-6 w-6" />
+            </span>
+            <span className="grid min-w-0 flex-1 gap-0.5">
+              <span className="font-rotulo text-sm uppercase tracking-wider text-av-branco">Story do Instagram</span>
+              <small className="text-xs text-av-cinza">{postarStory ? 'Vai para o Story ao publicar.' : 'Não vai para o Instagram.'}</small>
+            </span>
+            <span aria-hidden className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${postarStory ? 'bg-av-vermelho' : 'bg-av-linha'}`}>
+              <span className={`absolute top-1 h-5 w-5 rounded-full bg-white transition-all ${postarStory ? 'left-6' : 'left-1'}`} />
+            </span>
+          </button>
         )}
         <div className="flex flex-wrap gap-2">
           <button type="button" disabled={ocupado} onClick={() => gravar('rascunho')} className="btn-leve disabled:opacity-50">
