@@ -73,8 +73,11 @@ export function extrairRascunhoWA(msg: WaMessage): RascunhoWA {
           .replace(/^(?:\s*#[\p{L}\p{N}_]+:?)+/u, '')
           .replace(/^[\s\p{Extended_Pictographic}\p{Regional_Indicator}️‍:–-]+/u, '')
           .trim();
-  const titulo = cortarTitulo(limpo || (i === -1 ? '' : linhas[i].trim()) || TITULO_PADRAO);
-  const descricao = i === -1 ? '' : linhas.slice(i + 1).join('\n').trim();
+  const primeira = limpo || (i === -1 ? '' : linhas[i].trim());
+  const titulo = cortarTitulo(primeira || TITULO_PADRAO);
+  const resto = i === -1 ? '' : linhas.slice(i + 1).join('\n').trim();
+  // Título cortado: a primeira linha inteira abre o texto, para nada da mensagem se perder.
+  const descricao = primeira && titulo !== primeira ? [primeira, resto].filter(Boolean).join('\n\n') : resto;
 
   const docVideo = msg.document?.mime_type?.startsWith('video/') ? msg.document : null;
   const imagemMediaId = msg.type === 'image' ? (msg.image?.id ?? null) : null;

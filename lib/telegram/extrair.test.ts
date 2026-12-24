@@ -67,6 +67,17 @@ describe('extrairRascunho', () => {
     expect(t).toMatch(/^Pela primeira vez desde que o FIFPro World 11/);
   });
 
+  it('título cortado: a primeira linha inteira abre o texto, nada se perde', () => {
+    const linha1 = 'FIFA afirma que o Grêmio perderá 6 PONTOS no Brasileirão caso não pague Cuellar. A punição ocorre após o atraso de três parcelas.';
+    const r = extrairRascunho({ ...base, text: `${linha1}\n\nO clube também recebeu um transfer ban.` });
+    expect(r.titulo.endsWith('…')).toBe(true);
+    expect(r.descricao).toBe(`${linha1}\n\nO clube também recebeu um transfer ban.`);
+  });
+
+  it('título que cabe inteiro não se repete no texto', () => {
+    expect(extrairRascunho({ ...base, text: 'Golaço\nNa final.' }).descricao).toBe('Na final.');
+  });
+
   it('título longo é cortado em 120; sem texto, título padrão', () => {
     expect(extrairRascunho({ ...base, text: 'x'.repeat(200) }).titulo).toBe('x'.repeat(110) + '…');
     expect(extrairRascunho({ ...base, photo: FOTO.photo }).titulo).toBe('Notícia do Telegram');
