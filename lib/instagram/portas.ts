@@ -96,10 +96,10 @@ export function portasStory(admin: SupabaseClient): PortasStory {
     async publicarContainer(conta, id) {
       return (await graph('POST', `${conta.userId}/media_publish`, { creation_id: id, access_token: conta.token })).id ?? '';
     },
-    async prepararImagem(noticiaId, capaUrl) {
+    async prepararImagem(noticiaId, capaUrl, texto) {
       const r = await fetch(capaUrl, { signal: AbortSignal.timeout(20000) });
       if (!r.ok) throw new Error('Não consegui abrir a foto da notícia.');
-      const jpeg = await montarStory(new Uint8Array(await r.arrayBuffer()));
+      const jpeg = await montarStory(new Uint8Array(await r.arrayBuffer()), texto);
       const caminho = `instagram/${noticiaId}.jpg`;
       const { error } = await admin.storage.from('noticias').upload(caminho, jpeg, { contentType: 'image/jpeg', upsert: true });
       if (error) throw new Error(error.message);

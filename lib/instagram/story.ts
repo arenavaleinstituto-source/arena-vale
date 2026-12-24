@@ -13,6 +13,8 @@ export type ResultadoStory = { status: StatusStory; erro?: string };
 
 export type NoticiaStory = {
   id: string;
+  titulo: string;
+  aba: string | null;
   video_url: string | null;
   imagem_url: string | null;
   story_status: StatusStory | null;
@@ -32,8 +34,8 @@ export type PortasStory = {
   /** IN_PROGRESS, FINISHED, ERROR, EXPIRED ou PUBLISHED. */
   statusContainer(conta: ContaInstagram, id: string): Promise<string>;
   publicarContainer(conta: ContaInstagram, id: string): Promise<string>;
-  /** Monta a imagem em pé (1080x1920, JPEG) a partir da capa e devolve o endereço público. */
-  prepararImagem(noticiaId: string, capaUrl: string): Promise<string>;
+  /** Monta a imagem em pé (1080x1920, JPEG) a partir da capa, com o título escrito nela, e devolve o endereço público. */
+  prepararImagem(noticiaId: string, capaUrl: string, texto: { titulo: string; aba: string | null }): Promise<string>;
   salvar(noticiaId: string, campos: CamposStory): Promise<void>;
   esperar(ms: number): Promise<void>;
   agora(): number;
@@ -51,7 +53,7 @@ export async function publicarStory(n: NoticiaStory, p: PortasStory, limiteMs: n
   let container = n.story_status === 'processando' ? n.story_container_id : null;
   try {
     if (!container) {
-      const midia: MidiaStory = n.video_url ? { video_url: n.video_url } : { image_url: await p.prepararImagem(n.id, n.imagem_url!) };
+      const midia: MidiaStory = n.video_url ? { video_url: n.video_url } : { image_url: await p.prepararImagem(n.id, n.imagem_url!, { titulo: n.titulo, aba: n.aba }) };
       container = await p.criarContainer(conta, midia);
       await p.salvar(n.id, { story_status: 'processando', story_container_id: container, story_erro: null });
     }

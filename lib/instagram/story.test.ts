@@ -20,7 +20,15 @@ function portas(over: Partial<PortasStory> = {}, status: string[] = ['FINISHED']
   return p;
 }
 
-const N: NoticiaStory = { id: 'n1', video_url: null, imagem_url: 'https://cdn.test/foto.jpg', story_status: null, story_container_id: null };
+const N: NoticiaStory = {
+  id: 'n1',
+  titulo: 'Copa de Verão começa sábado',
+  aba: 'arena',
+  video_url: null,
+  imagem_url: 'https://cdn.test/foto.jpg',
+  story_status: null,
+  story_container_id: null,
+};
 
 describe('publicarStory', () => {
   it('vídeo guardado: manda o vídeo como Story e publica quando o Instagram termina de processar', async () => {
@@ -32,10 +40,10 @@ describe('publicarStory', () => {
     expect(p.salvar).toHaveBeenLastCalledWith('n1', expect.objectContaining({ story_status: 'publicado', story_erro: null }));
   });
 
-  it('sem vídeo: monta a imagem em pé (9:16) a partir da capa e manda como Story', async () => {
+  it('sem vídeo: monta a imagem em pé (9:16) com o título escrito nela e manda como Story', async () => {
     const p = portas();
     await publicarStory(N, p, 30000);
-    expect(p.prepararImagem).toHaveBeenCalledWith('n1', 'https://cdn.test/foto.jpg');
+    expect(p.prepararImagem).toHaveBeenCalledWith('n1', 'https://cdn.test/foto.jpg', { titulo: 'Copa de Verão começa sábado', aba: 'arena' });
     expect(p.criarContainer).toHaveBeenCalledWith(expect.anything(), { image_url: 'https://cdn.test/instagram/n1.jpg' });
   });
 

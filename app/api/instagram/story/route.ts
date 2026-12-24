@@ -25,7 +25,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   const admin = createAdminClient();
   const { data: n } = await admin
     .from('noticias')
-    .select('id, status, video_url, imagem_url, story_status, story_container_id')
+    .select('id, status, titulo, aba, video_url, imagem_url, story_status, story_container_id')
     .eq('id', id)
     .single();
   if (!n) return NextResponse.json({ status: 'erro', erro: 'Notícia não encontrada.' }, { status: 404 });
