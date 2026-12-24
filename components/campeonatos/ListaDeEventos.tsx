@@ -8,7 +8,10 @@ import { buscarModalidades } from '@/lib/midia/modalidades-busca';
 import { lerConfigSite } from '@/lib/midia/config';
 import type { TipoEvento } from '@/lib/campeonatos/tipos';
 
-export type FiltrosDaLista = { situacao?: string; modalidade?: string };
+export type FiltrosDaLista = { situacao?: string; modalidade?: string; busca?: string };
+
+/** Sem acento e em minúscula, para a busca achar "Verão" digitando "VERAO". */
+const simplificar = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 
 const TEXTOS: Record<TipoEvento, { base: string; titulo: string; subtitulo: string; nenhumEncerrado: string; emBreve: string }> = {
   campeonato: {
@@ -34,10 +37,19 @@ export async function ListaDeEventos({ tipo, sp }: { tipo: TipoEvento; sp: Filtr
   const t = TEXTOS[tipo];
   const encerrados = sp.situacao === 'encerrados';
   const modalidade = sp.modalidade ?? '';
+  const busca = (sp.busca ?? '').trim();
+  const termo = simplificar(busca);
   const [todos, modalidades, config] = await Promise.all([buscarCampeonatosPublicos(tipo), buscarModalidades(), lerConfigSite()]);
   const nomes = new Map(modalidades.map((m) => [m.slug, m.nome]));
-  const lista = todos.filter((c) => c.encerrado === encerrados && (!modalidade || c.modalidade === modalidade));
-  const link = (s: 'andamento' | 'encerrados') => `${t.base}?situacao=${s}${modalidade ? `&modalidade=${modalidade}` : ''}`;
+  const lista = todos.filter(
+    (c) => c.encerrado === encerrados && (!modalidade || c.modalidade === modalidade) && (!termo || simplificar(`${c.nome} ${c.ano}`).includes(termo)),
+  );
+  const link = (s: 'andamento' | 'encerrados') => {
+    const q = new URLSearchParams({ situacao: s });
+    if (modalidade) q.set('modalidade', modalidade);
+    if (busca) q.set('busca', busca);
+    return `${t.base}?${q}`;
+  };
 
   return (
     <main className="w-full overflow-x-clip bg-av-preto text-av-branco">
@@ -50,9 +62,17 @@ export async function ListaDeEventos({ tipo, sp }: { tipo: TipoEvento; sp: Filtr
           <Link href={link('encerrados')} aria-current={encerrados ? 'page' : undefined} className={`${ABA} ${encerrados ? 'border-av-vermelho bg-av-vermelho text-white' : 'border-av-linha text-av-cinza'}`}>
             Encerrados
           </Link>
-          <form method="get" action={t.base} className="ml-auto flex items-center gap-2">
+          <form method="get" action={t.base} role="search" className="flex w-full flex-wrap items-center gap-2 lg:ml-auto lg:w-auto lg:flex-nowrap">
             <input type="hidden" name="situacao" value={encerrados ? 'encerrados' : 'andamento'} />
-            <select name="modalidade" defaultValue={modalidade} aria-label="Filtrar por modalidade" className="rounded-full border border-av-campo bg-[#08080a] px-4 py-2 text-sm text-av-branco outline-none focus:border-av-vermelho">
+            <input
+              type="search"
+              name="busca"
+              defaultValue={busca}
+              aria-label="Buscar pelo nome"
+              placeholder="BUSCAR PELO NOME OU ANO"
+              className="min-w-0 flex-1 basis-full rounded-full border border-av-campo bg-[#08080a] px-4 py-2 text-sm text-av-branco outline-none placeholder:text-av-cinza focus:border-av-vermelho sm:basis-56 lg:w-64 lg:flex-none"
+            />
+            <select name="modalidade" defaultValue={modalidade} aria-label="Filtrar por modalidade" className="min-w-0 flex-1 lg:flex-none rounded-full border border-av-campo bg-[#08080a] px-4 py-2 text-sm text-av-branco outline-none focus:border-av-vermelho">
               <option value="">Todas as modalidades</option>
               {modalidades.map((m) => (
                 <option key={m.slug} value={m.slug}>
@@ -66,7 +86,7 @@ export async function ListaDeEventos({ tipo, sp }: { tipo: TipoEvento; sp: Filtr
           </form>
         </div>
         {lista.length === 0 ? (
-          <p className="vazio">{encerrados ? t.nenhumEncerrado : t.emBreve}</p>
+          <p className="vazio">{busca ? `Nada encontrado com "${busca}".` : encerrados ? t.nenhumEncerrado : t.emBreve}</p>
         ) : (
           <div className="grid gap-4" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))' }}>
             {lista.map((c) => (

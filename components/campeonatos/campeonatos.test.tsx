@@ -114,6 +114,23 @@ describe('/campeonatos', () => {
     expect(screen.getByText('Copa Vôlei')).toBeInTheDocument();
     expect(screen.queryByText('Copa Futsal')).toBeNull();
   });
+  it('busca pelo nome nos encerrados, sem ligar para acento e maiúscula', async () => {
+    lista = [
+      resumo({ id: 'a', nome: 'Copa Verão 2025', encerrado: true }),
+      resumo({ id: 'b', nome: 'Liga Inverno 2025', encerrado: true }),
+      resumo({ id: 'c', nome: 'Copa Verão 2026' }),
+    ];
+    render(await Pagina({ searchParams: Promise.resolve({ situacao: 'encerrados', busca: 'VERAO' }) }));
+    expect(screen.getByRole('searchbox', { name: 'Buscar pelo nome' })).toHaveValue('VERAO');
+    expect(screen.getByText('Copa Verão 2025')).toBeInTheDocument();
+    expect(screen.queryByText('Liga Inverno 2025')).toBeNull();
+    expect(screen.queryByText('Copa Verão 2026')).toBeNull();
+  });
+  it('busca sem resultado avisa', async () => {
+    lista = [resumo({ id: 'a', nome: 'Liga Inverno', encerrado: true })];
+    render(await Pagina({ searchParams: Promise.resolve({ situacao: 'encerrados', busca: 'praia' }) }));
+    expect(screen.getByText(/Nada encontrado com "praia"/)).toBeInTheDocument();
+  });
 });
 
 describe('título do campeonato', () => {

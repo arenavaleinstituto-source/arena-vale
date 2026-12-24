@@ -62,7 +62,7 @@ export function CoordCampeonatos({ tipo }: { tipo: TipoEvento }) {
           </ul>
         </section>
       )}
-      <MeusCampeonatos campeonatos={lista} ehCoordenacao tipo={tipo} onAbrir={setAberto} onExcluido={() => void carregar()} />
+      <MeusCampeonatos campeonatos={lista} ehCoordenacao tipo={tipo} onAbrir={setAberto} onMudou={() => void carregar()} />
     </div>
   );
 }
