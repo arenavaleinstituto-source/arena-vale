@@ -111,4 +111,39 @@ describe('MeusCampeonatos', () => {
     expect(screen.getAllByRole('link', { name: 'Pré-visualizar' })[0]).toHaveAttribute('href', '/campeonatos/copa-x-2026');
     expect(screen.getAllByRole('link', { name: 'Abrir' })[0]).toHaveAttribute('href', '?campeonato=c1');
   });
+
+  const COPA = { id: 'c1', nome: 'Copa X', ano: 2025, slug: 'copa-x-2025', visivel: true, modalidade: 'futsal', tipo: 'campeonato' as const, status: 'finalizado' };
+  const TORNEIO = { id: 't1', nome: 'Torneio Z', ano: 2026, slug: 'torneio-z-2026', visivel: true, modalidade: 'futsal', tipo: 'torneio' as const, status: 'em_andamento' };
+
+  it('moderador não vê o botão Excluir', () => {
+    render(<MeusCampeonatos ehCoordenacao={false} campeonatos={[COPA]} />);
+    expect(screen.queryByRole('button', { name: /Excluir/ })).toBeNull();
+  });
+
+  it('coordenação vê o selo Encerrado e exclui da lista só depois de digitar o nome', async () => {
+    sb = fakeConsultas();
+    const onExcluido = vi.fn();
+    render(<MeusCampeonatos ehCoordenacao tipo="campeonato" campeonatos={[COPA]} onExcluido={onExcluido} />);
+    expect(screen.getByText('Encerrado')).toBeInTheDocument();
+    const u = userEvent.setup();
+    await u.click(screen.getByRole('button', { name: 'Excluir Copa X' }));
+    const confirmar = screen.getByRole('button', { name: 'Excluir de vez' });
+    expect(confirmar).toBeDisabled();
+    await u.type(screen.getByLabelText('Para excluir, digite o nome do campeonato: Copa X'), 'Copa X');
+    expect(confirmar).toBeEnabled();
+    await u.click(confirmar);
+    await waitFor(() => expect(onExcluido).toHaveBeenCalled());
+    expect(sb.escritas).toContainEqual(expect.objectContaining({ tabela: 'campeonatos', op: 'delete' }));
+  });
+
+  it('Cancelar fecha a confirmação sem apagar; no torneio a pergunta fala em torneio', async () => {
+    sb = fakeConsultas();
+    render(<MeusCampeonatos ehCoordenacao tipo="torneio" campeonatos={[TORNEIO]} onExcluido={vi.fn()} />);
+    const u = userEvent.setup();
+    await u.click(screen.getByRole('button', { name: 'Excluir Torneio Z' }));
+    expect(screen.getByLabelText('Para excluir, digite o nome do torneio: Torneio Z')).toBeInTheDocument();
+    await u.click(screen.getByRole('button', { name: 'Cancelar' }));
+    expect(screen.queryByRole('button', { name: 'Excluir de vez' })).toBeNull();
+    expect(sb.escritas).toEqual([]);
+  });
 });

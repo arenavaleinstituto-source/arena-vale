@@ -6,7 +6,7 @@ import type { TipoEvento } from '@/lib/campeonatos/tipos';
 import { MeusCampeonatos, type CampeonatoDaLista } from '@/components/campeonatos/painel/MeusCampeonatos';
 import { GerenciarCampeonato } from '@/components/campeonatos/painel/GerenciarCampeonato';
 
-const COLUNAS = 'id, nome, ano, slug, visivel, modalidade, tipo';
+const COLUNAS = 'id, nome, ano, slug, visivel, modalidade, tipo, status';
 
 async function lerLista(tipo: TipoEvento): Promise<CampeonatoDaLista[]> {
   const { data } = await createClient().from('campeonatos').select(COLUNAS).eq('tipo', tipo).order('ano', { ascending: false }).order('nome');
@@ -62,7 +62,7 @@ export function CoordCampeonatos({ tipo }: { tipo: TipoEvento }) {
           </ul>
         </section>
       )}
-      <MeusCampeonatos campeonatos={lista} ehCoordenacao tipo={tipo} onAbrir={setAberto} />
+      <MeusCampeonatos campeonatos={lista} ehCoordenacao tipo={tipo} onAbrir={setAberto} onExcluido={() => void carregar()} />
     </div>
   );
 }

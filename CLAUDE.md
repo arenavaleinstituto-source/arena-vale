@@ -122,7 +122,9 @@ app/
     galeria/, convites/, inscricoes/, lembrete/, patrocinadores/
 ```
 
-### Site closed to the public (since 21/12/2026)
+### Site closed to the public (21/12 to 24/12/2026; open since)
+
+**Open since 24/12/2026**: Vercel production has `SITE_ABERTO=1`. To close it again, remove the variable (or set `0`) and redeploy, only at the owner's request. How the switch works:
 
 `proxy.ts` + `lib/site/fechado.ts`: in production (`VERCEL_ENV=production`) the site is **closed until Vercel has `SITE_ABERTO=1`** (then redeploy). Closed = every public page, `sitemap.xml` and the public-data GET APIs (`/api/galeria/*`, `/api/lembrete`, `…/sorteio`) answer the standalone "EM BREVE" page (no layout, `noindex`), and `robots.txt` disallows everything. Always open: `/login`, `/criar-senha`, `/auth/*`, `/acesso-negado`, `/pagar/*`, the staff areas, the other `/api/*` routes (bots, cron, panel) and static files. The full site shows to logged-in staff (cargo from the DB) and to anyone who opened the secret link `/previa?chave=<SITE_CHAVE_PREVIA>` (cookie `av_previa` with a hash, 180 days; `/previa?sair=1` removes it). Preview deployments and `npm run dev` stay open. A new public route needs nothing; a new route that must stay open while closed goes in `SEMPRE_ABERTAS`.
 
