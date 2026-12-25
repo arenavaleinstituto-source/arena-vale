@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { montarStory } from '@/lib/imagem/story';
+import type { PortasFeed } from './feed';
 import type { ContaInstagram, PortasStory } from './story';
 
 /**
@@ -107,6 +108,30 @@ export function portasStory(admin: SupabaseClient): PortasStory {
     },
     async salvar(noticiaId, campos) {
       await admin.from('noticias').update(campos).eq('id', noticiaId);
+    },
+    esperar: (ms) => new Promise((ok) => setTimeout(ok, ms)),
+    agora: () => Date.now(),
+  };
+}
+
+/** Feed e Reels (assistente do Instagram, no computador): mesma conta e mesma API do Story. */
+export function portasFeed(admin: SupabaseClient): PortasFeed {
+  return {
+    conta: () => lerConta(admin),
+    async criarContainer(conta, midia, legenda) {
+      const params: Record<string, string> =
+        midia.tipo === 'reels'
+          ? { media_type: 'REELS', video_url: midia.video_url, cover_url: midia.cover_url, share_to_feed: 'true' }
+          : { image_url: midia.image_url };
+      const r = await graph('POST', `${conta.userId}/media`, { ...params, caption: legenda, access_token: conta.token });
+      if (!r.id) throw new Error('O Instagram não devolveu o envio.');
+      return r.id;
+    },
+    async statusContainer(conta, id) {
+      return (await graph('GET', id, { fields: 'status_code', access_token: conta.token })).status_code ?? 'IN_PROGRESS';
+    },
+    async publicarContainer(conta, id) {
+      return (await graph('POST', `${conta.userId}/media_publish`, { creation_id: id, access_token: conta.token })).id ?? '';
     },
     esperar: (ms) => new Promise((ok) => setTimeout(ok, ms)),
     agora: () => Date.now(),
