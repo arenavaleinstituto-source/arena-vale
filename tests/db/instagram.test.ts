@@ -35,3 +35,27 @@ describe('Story no Instagram (0016)', () => {
     expect(ruim.error?.code).toBe('23514');
   });
 });
+
+describe('registro do assistente do Instagram (0031)', () => {
+  it('a coordenação lê o registro; visitante não lê; ninguém grava pelo site', async () => {
+    const { data: n } = await admin().from('noticias').insert({ titulo: 'Registro' }).select('id').single();
+    const linha = { noticia_id: n!.id, destino: 'story', modelo: 2, decisao: 'postado' };
+    const ins = await admin().from('instagram_postagens').insert(linha);
+    expect(ins.error).toBeNull();
+    const coord = await clienteComo(await criarUsuario('coordenador'));
+    const r1 = await coord.from('instagram_postagens').select('destino, decisao').eq('noticia_id', n!.id);
+    expect(r1.data).toEqual([{ destino: 'story', decisao: 'postado' }]);
+    const r2 = await visitante().from('instagram_postagens').select('id');
+    expect(r2.data ?? []).toEqual([]);
+    const w = await coord.from('instagram_postagens').insert(linha);
+    expect(w.error).not.toBeNull();
+  });
+
+  it('recusa destino ou decisão fora da lista', async () => {
+    const { data: n } = await admin().from('noticias').insert({ titulo: 'Registro 2' }).select('id').single();
+    const a = await admin().from('instagram_postagens').insert({ noticia_id: n!.id, destino: 'carrossel', modelo: 1, decisao: 'postado' });
+    expect(a.error?.code).toBe('23514');
+    const b = await admin().from('instagram_postagens').insert({ noticia_id: n!.id, destino: 'feed', modelo: 1, decisao: 'talvez' });
+    expect(b.error?.code).toBe('23514');
+  });
+});
