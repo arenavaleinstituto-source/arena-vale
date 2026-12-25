@@ -19,7 +19,8 @@
     "db:teste:resetar": "tsx scripts/db/resetar-banco-teste.ts",
     "db:teste:popular": "tsx scripts/db/popular-teste.ts",
     "db:copia": "tsx scripts/db/copia-seguranca.ts",
-    "dev:teste": "tsx scripts/db/dev-teste.ts"
+    "dev:teste": "tsx scripts/db/dev-teste.ts",
+    "instagram": "tsx scripts/instagram/assistente.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
