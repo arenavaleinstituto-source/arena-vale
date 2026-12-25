@@ -43,6 +43,8 @@ describe('frase', () => {
     [{ tipo: 'recompras', alvo: 'Azul', mudancas: { status: de('ativa', 'cancelada') } }, 'Cancelou a recompra do time Azul'],
     [{ tipo: 'recompras', acao: 'apagou', alvo: 'Azul' }, 'Apagou a recompra do time Azul'],
     [{ tipo: 'campeonatos', acao: 'criou', alvo: 'Copa', mudancas: { tipo: de(null, 'torneio') } }, 'Criou o campeonato Copa'],
+    [{ tipo: 'campeonatos', alvo: 'Copa', mudancas: { capa_url: de(null, 'https://x/a.jpg') } }, 'Trocou a arte de divulgação do campeonato Copa'],
+    [{ tipo: 'campeonatos', alvo: 'Copa', mudancas: { capa_url: de('https://x/a.jpg', null) } }, 'Tirou a arte de divulgação do campeonato Copa'],
   ])('%j → %s', (p, texto) => {
     expect(frase(linha(p))).toBe(texto);
   });
@@ -69,6 +71,7 @@ describe('detalhes', () => {
   });
   it('endereço de imagem não aparece', () => {
     expect(detalhes(linha({ tipo: 'times', mudancas: { escudo_url: de('a', 'b') } }))).toEqual([]);
+    expect(detalhes(linha({ tipo: 'campeonatos', mudancas: { capa_url: de('a', 'b') } }))).toEqual([]);
   });
 });
 

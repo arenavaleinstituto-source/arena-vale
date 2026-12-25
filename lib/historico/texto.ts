@@ -73,7 +73,7 @@ const REGULAMENTO: Record<string, string> = {
   jogos_por_vermelho: 'jogos por vermelho', zera_no_mata_mata: 'zera no mata-mata', goleiro_minimo_pct: 'mínimo de jogos do goleiro (%)',
 };
 /** Mudanças em que o valor não diz nada para quem lê (endereço de imagem, ordem interna do sorteio). */
-const SEM_VALOR = new Set(['logo_url', 'escudo_url', 'ordem_sorteio', 'assinada_casa_em', 'assinada_visitante_em']);
+const SEM_VALOR = new Set(['logo_url', 'capa_url', 'escudo_url', 'ordem_sorteio', 'assinada_casa_em', 'assinada_visitante_em']);
 
 function valor(campo: string, v: unknown): string {
   if (v === null || v === undefined || v === '') return 'vazio';
@@ -141,6 +141,7 @@ export function frase(l: LinhaHistorico): string {
       if (so('ordem_sorteio')) return `Fez sorteio no campeonato ${alvo}`;
       if (so('regulamento')) return `Mudou o regulamento do campeonato ${alvo}`;
       if (so('logo_url')) return `Trocou o escudo do campeonato ${alvo}`;
+      if (so('capa_url')) return m.capa_url.depois ? `Trocou a arte de divulgação do campeonato ${alvo}` : `Tirou a arte de divulgação do campeonato ${alvo}`;
       return `Mudou a configuração do campeonato ${alvo}`;
     case 'jogos': {
       const varios = Number(l.mudancas?.quantidade ?? 1) > 1;
