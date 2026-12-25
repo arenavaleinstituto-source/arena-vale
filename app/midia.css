@@ -183,7 +183,7 @@
 .impacto div { background: var(--preto); border: 1px solid var(--linha); border-radius: 18px; padding: 18px 12px; text-align: center; }
 .impacto b { display: block; font-family: var(--display); font-weight: 800; font-size: clamp(26px, 4vw, 40px); line-height: 1; color: var(--branco); }
 .impacto span { font-family: var(--rotulo); font-weight: 700; font-size: 12px; color: var(--cinza); letter-spacing: .1em; text-transform: uppercase; }
-.iniciativas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 24px; }
+.iniciativas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 24px; }
 @media (max-width: 860px) { .iniciativas { grid-template-columns: 1fr; } }
 .ini { background: var(--grafite-2); border: 1px solid var(--linha); border-radius: 18px; padding: 20px; display: grid; grid-template-columns: 32px minmax(0, 1fr); align-items: center; gap: 10px 12px; text-align: left; }
 .ini .ic { display: grid; place-items: center; color: var(--vermelho-claro); }

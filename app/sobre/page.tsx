@@ -35,6 +35,7 @@ export default async function SobrePage() {
 
       <Faixa id="essencia" titulo="Nossa essência" subtitulo="Dar palco ao esporte.">
         <div className="mx-auto grid max-w-3xl gap-4 text-center text-lg text-[#d4d4da]">
+          <p>A ARENA VALE nasceu em 2026, em Blumenau, Santa Catarina.</p>
           <p>
             Cada atleta, cada equipe e cada jogo merecem ser vistos. A ARENA VALE existe para colocar o esporte no centro do palco.
           </p>

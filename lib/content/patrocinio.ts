@@ -13,12 +13,12 @@ export const COTAS: readonly Cota[] = [
   {
     id: 'master',
     nome: 'Cota Master',
-    resumo: 'Exposição principal em campo e nas redes',
+    resumo: 'Exposição principal no site e nas redes',
     texto:
-      'A cota de maior visibilidade da Arena Vale. Sua marca aparece como patrocinadora oficial da temporada, com presença fixa no placar eletrônico e em todo material de campo (backdrop, faixas).',
+      'A cota de maior visibilidade da Arena Vale. Sua marca aparece como patrocinadora oficial da temporada, em primeiro lugar entre as marcas da tela inicial do site e com presença constante nas redes sociais.',
     beneficios: [
-      'Presença fixa no placar eletrônico durante os jogos',
-      'Backdrop de campo em todos os jogos da temporada',
+      'Primeiro lugar na seção de patrocinadores da tela inicial',
+      'Logo com link para o site ou a rede social da sua marca',
       'Menção nas redes sociais oficiais a cada rodada',
       'Selo de "Patrocinador Master" no site',
     ],

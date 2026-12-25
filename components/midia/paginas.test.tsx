@@ -48,17 +48,16 @@ describe('página Projeto Social', () => {
       'O esporte como ferramenta de transformação social',
       'ACADESF',
       'Associação Catarinense de Desenvolvimento do Futebol',
-      'Iniciativas e apoio direto',
+      'Nossos objetivos',
       'Inclusão através do esporte',
       'Educação e cidadania',
-      'Infraestrutura comunitária',
       'Quer apoiar o nosso projeto social?',
     ]) {
       expect(texto).toContain(trecho);
     }
     // Só os 20 anos são fato; os outros números aparecem como meta (25/12/2026).
-    for (const trecho of ['+20 anosDe história', '1.200Meta: jovens', '15Meta: comunidades', '100%Meta: gratuito']) expect(texto).toContain(trecho);
-    for (const numero of ['+1.200', '15+']) expect(texto).not.toContain(numero);
+    for (const trecho of ['+20 anosDe história da ACADESF', '1.200Meta: jovens', '15Meta: comunidades', '100%Meta: gratuito']) expect(texto).toContain(trecho);
+    for (const numero of ['+1.200', '15+', 'centenas de jovens', 'Infraestrutura comunitária']) expect(texto).not.toContain(numero);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Projeto Social ARENA VALE');
     expect(screen.getByRole('link', { name: 'Inscrever criança / atleta' })).toHaveAttribute('href', '/inscricao');
     expect(screen.getByRole('link', { name: 'Apoiar o projeto social' }).getAttribute('href')).toMatch(/^https:\/\/wa\.me\/5547988444404\?text=/);
@@ -70,7 +69,7 @@ describe('página Sobre', () => {
     const { default: Pagina } = await import('@/app/sobre/page');
     render(await Pagina());
     const texto = document.body.textContent ?? '';
-    for (const trecho of ['Dar palco ao esporte', 'O palco do esporte é aqui.', 'Campeonatos', 'Informação', 'Análise', 'Histórias', 'Comunidade']) {
+    for (const trecho of ['nasceu em 2026, em Blumenau', 'Dar palco ao esporte', 'O palco do esporte é aqui.', 'Campeonatos', 'Informação', 'Análise', 'Histórias', 'Comunidade']) {
       expect(texto).toContain(trecho);
     }
     expect(screen.getByRole('link', { name: /YouTube/ })).toHaveAttribute('href', 'https://www.youtube.com/@TVArenaVale');

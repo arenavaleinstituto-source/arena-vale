@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { BookOpen, Building2, HeartHandshake } from 'lucide-react';
+import { BookOpen, HeartHandshake } from 'lucide-react';
 
 /** Instituição da própria ARENA VALE para os projetos sociais (não é patrocinadora). */
 export const INSTITUICAO_SOCIAL = {
@@ -11,16 +11,16 @@ export const INSTITUICAO_SOCIAL = {
 
 /** Os 20 anos são fato; o resto é meta e precisa dizer que é meta até haver resultado comprovado. */
 export const IMPACTO_SOCIAL = [
-  { valor: '+20 anos', rotulo: 'De história' },
+  { valor: '+20 anos', rotulo: 'De história da ACADESF' },
   { valor: '1.200', rotulo: 'Meta: jovens beneficiados' },
   { valor: '15', rotulo: 'Meta: comunidades atendidas' },
   { valor: '100%', rotulo: 'Meta: gratuito para os atletas' },
 ];
 
+/** Objetivos, não resultados: nada disto aconteceu ainda (25/12/2026). */
 export const INICIATIVAS_SOCIAIS = [
-  { icone: HeartHandshake, titulo: 'Inclusão através do esporte', texto: 'Garantimos acesso gratuito a treinos e campeonatos para centenas de jovens em situação de vulnerabilidade.' },
-  { icone: BookOpen, titulo: 'Educação e cidadania', texto: 'Aliamos a prática esportiva ao acompanhamento escolar e a valores fundamentais de disciplina e respeito.' },
-  { icone: Building2, titulo: 'Infraestrutura comunitária', texto: 'Projetos de melhoria em pistas e espaços públicos para a prática de atletismo e futebol.' },
+  { icone: HeartHandshake, titulo: 'Inclusão através do esporte', texto: 'Queremos abrir treinos e campeonatos gratuitos para jovens em situação de vulnerabilidade.' },
+  { icone: BookOpen, titulo: 'Educação e cidadania', texto: 'Queremos unir a prática esportiva ao acompanhamento escolar e a valores como disciplina e respeito.' },
 ];
 
 type Props = { whatsapp: string; resultados?: ReactNode; titulo?: 'h1' | 'h2'; id?: string; children?: ReactNode; /** Página própria: mostra o subtítulo das iniciativas. */ completo?: boolean };
@@ -53,8 +53,8 @@ export function ProjetoSocialHome({ whatsapp, resultados, titulo = 'h2', id = 'p
         {completo && (
           <div className="cab">
             <div>
-              <h2>Iniciativas e apoio direto</h2>
-              <p>Como estruturamos o nosso impacto na comunidade.</p>
+              <h2>Nossos objetivos</h2>
+              <p>O que queremos levar para a comunidade.</p>
             </div>
           </div>
         )}

@@ -32,8 +32,8 @@ export default async function PatrocinioPage() {
             </span>
           </div>
           <p>
-            A Arena Vale conecta sua marca a um público engajado e apaixonado por esporte na região do Vale. Visibilidade em placares
-            eletrônicos, redes sociais oficiais e backdrops de campo, em futsal, society, basquete e vôlei.
+            A Arena Vale conecta sua marca a um público engajado e apaixonado por esporte na região do Vale. Visibilidade no site
+            e nas redes sociais oficiais, em futsal, society, basquete, vôlei e handebol.
           </p>
         </section>
 
@@ -51,7 +51,7 @@ export default async function PatrocinioPage() {
           <h2>Como fechar uma cota</h2>
           <p>
             O contato é direto pelo WhatsApp, onde a equipe Arena Vale apresenta valores atualizados e a disponibilidade de cada cota por
-            temporada. Exposição em transmissões ao vivo, sob consulta.
+            temporada.
           </p>
         </div>
         <a
