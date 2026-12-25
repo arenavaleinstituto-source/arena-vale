@@ -7,6 +7,10 @@ import { regulamentoPadrao } from '@/lib/campeonatos/regulamento';
 let sb = fakeConsultas();
 vi.mock('@/lib/supabase/client', () => ({ createClient: () => sb }));
 vi.mock('@/lib/midia/useModalidades', () => ({ useModalidades: () => [{ slug: 'futsal', nome: 'Futsal', frase: '' }] }));
+const enviarCapa = vi.fn();
+const tirarCapa = vi.fn();
+vi.mock('./api', async (original) => ({ ...(await original<typeof import('./api')>()), enviarCapa: (...a: unknown[]) => enviarCapa(...a), tirarCapa: (...a: unknown[]) => tirarCapa(...a) }));
+vi.mock('@/lib/ui/imagem', () => ({ reduzirImagem: async (f: File) => f }));
 
 import { AbaTimesCampeonato } from './AbaTimesCampeonato';
 import { AbaFormaCampeonato } from './AbaFormaCampeonato';
@@ -86,7 +90,7 @@ describe('AbaFormaCampeonato', () => {
 describe('AbaDadosCampeonato', () => {
   it('salva nome, ano, categoria, modalidade e situação', async () => {
     sb = fakeConsultas();
-    const campeonato = { id: 'c1', nome: 'Copa X', ano: 2026, categoria: null, modalidade: 'futsal', status: 'em_andamento', logo_url: null };
+    const campeonato = { id: 'c1', nome: 'Copa X', ano: 2026, categoria: null, modalidade: 'futsal', status: 'em_andamento', logo_url: null, capa_url: null };
     render(<AbaDadosCampeonato campeonato={campeonato} onMudou={vi.fn()} />);
     const u = userEvent.setup();
     await u.clear(screen.getByLabelText('Nome do campeonato'));
@@ -94,5 +98,63 @@ describe('AbaDadosCampeonato', () => {
     await u.selectOptions(screen.getByLabelText('Situação'), 'finalizado');
     await u.click(screen.getByRole('button', { name: 'Salvar dados' }));
     await waitFor(() => expect(sb.escritas.find((e) => e.tabela === 'campeonatos')?.payload).toMatchObject({ nome: 'Copa Y', status: 'finalizado', ano: 2026 }));
+  });
+
+  describe('arte de divulgação', () => {
+    const base = { id: 'c1', nome: 'Copa X', ano: 2026, categoria: null, modalidade: 'futsal', status: 'em_andamento', logo_url: null };
+    const png = () => new File([new Uint8Array(10)], 'arte.png', { type: 'image/png' });
+    beforeEach(() => {
+      sb = fakeConsultas();
+      enviarCapa.mockReset();
+      tirarCapa.mockReset();
+    });
+
+    it('sem arte: campo para enviar e nenhum botão de tirar', () => {
+      render(<AbaDadosCampeonato campeonato={{ ...base, capa_url: null }} onMudou={vi.fn()} />);
+      expect(screen.getByLabelText('Enviar a arte de divulgação')).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Tirar a arte' })).toBeNull();
+    });
+
+    it('envia a arte, mostra na moldura e avisa', async () => {
+      enviarCapa.mockResolvedValue({ ok: true, url: 'https://cdn.test/capas/c1-1.jpg' });
+      const onMudou = vi.fn();
+      render(<AbaDadosCampeonato campeonato={{ ...base, capa_url: null }} onMudou={onMudou} />);
+      const arquivo = png();
+      await userEvent.setup().upload(screen.getByLabelText('Enviar a arte de divulgação'), arquivo);
+      await waitFor(() => expect(enviarCapa).toHaveBeenCalledWith('c1', arquivo));
+      expect(await screen.findByRole('img', { name: 'Arte de divulgação de Copa X' })).toHaveAttribute('src', 'https://cdn.test/capas/c1-1.jpg');
+      expect(screen.getByText('Arte atualizada.')).toBeInTheDocument();
+      expect(onMudou).toHaveBeenCalled();
+      expect(screen.getByLabelText('Trocar a arte de divulgação')).toBeEnabled();
+    });
+
+    it('com arte: troca o rótulo e tira a arte', async () => {
+      tirarCapa.mockResolvedValue({ ok: true });
+      render(<AbaDadosCampeonato campeonato={{ ...base, capa_url: 'https://cdn.test/a.jpg' }} onMudou={vi.fn()} />);
+      expect(screen.getByLabelText('Trocar a arte de divulgação')).toBeInTheDocument();
+      await userEvent.setup().click(screen.getByRole('button', { name: 'Tirar a arte' }));
+      await waitFor(() => expect(tirarCapa).toHaveBeenCalledWith('c1'));
+      expect(await screen.findByText('Arte retirada.')).toBeInTheDocument();
+      expect(screen.queryByRole('img', { name: 'Arte de divulgação de Copa X' })).toBeNull();
+      expect(screen.getAllByRole('img', { name: 'Copa X' }).length).toBeGreaterThan(0);
+    });
+
+    it('falha no envio: mantém a arte anterior, mostra o erro e libera o campo', async () => {
+      enviarCapa.mockResolvedValue({ ok: false, erro: 'A imagem passa de 5 MB.' });
+      render(<AbaDadosCampeonato campeonato={{ ...base, capa_url: 'https://cdn.test/a.jpg' }} onMudou={vi.fn()} />);
+      await userEvent.setup().upload(screen.getByLabelText('Trocar a arte de divulgação'), png());
+      expect(await screen.findByText('A imagem passa de 5 MB.')).toBeInTheDocument();
+      expect(screen.getByRole('img', { name: 'Arte de divulgação de Copa X' })).toHaveAttribute('src', 'https://cdn.test/a.jpg');
+      expect(screen.getByLabelText('Trocar a arte de divulgação')).toBeEnabled();
+    });
+
+    it('arquivo que não é imagem ou grande demais nem é enviado', async () => {
+      render(<AbaDadosCampeonato campeonato={{ ...base, capa_url: null }} onMudou={vi.fn()} />);
+      const u = userEvent.setup({ applyAccept: false });
+      await u.upload(screen.getByLabelText('Enviar a arte de divulgação'), new File(['x'], 'a.txt', { type: 'text/plain' }));
+      expect(await screen.findByText('A arte precisa ser uma imagem de até 5 MB.')).toBeInTheDocument();
+      await u.upload(screen.getByLabelText('Enviar a arte de divulgação'), new File([new Uint8Array(5 * 1024 * 1024 + 1)], 'g.png', { type: 'image/png' }));
+      expect(enviarCapa).not.toHaveBeenCalled();
+    });
   });
 });

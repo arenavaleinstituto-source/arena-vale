@@ -32,6 +32,7 @@ export type CampeonatoDoPainel = {
   categoria: string | null;
   status: string;
   logo_url: string | null;
+  capa_url: string | null;
   formato: string | null;
   regulamento: Regulamento;
   ordem_sorteio: Sorteios;
@@ -63,7 +64,7 @@ const COLUNAS_JOGO =
 export async function carregarPainel(id: string, ehCoordenacao: boolean): Promise<DadosDoPainel | null> {
   const sb = createClient();
   const [{ data: c }, { data: insc }, { data: js }, { data: dels }] = await Promise.all([
-    sb.from('campeonatos').select('id,nome,ano,slug,tipo,visivel,organizacao,modalidade,categoria,status,logo_url,formato,regulamento,ordem_sorteio,fases_destravadas').eq('id', id).maybeSingle(),
+    sb.from('campeonatos').select('id,nome,ano,slug,tipo,visivel,organizacao,modalidade,categoria,status,logo_url,capa_url,formato,regulamento,ordem_sorteio,fases_destravadas').eq('id', id).maybeSingle(),
     sb.from('inscricoes').select('id,status,time:times(id,nome,sigla,escudo_url,escudo_cor)').eq('campeonato_id', id).eq('status', 'aprovada'),
     sb.from('jogos').select(COLUNAS_JOGO).eq('campeonato_id', id).order('ordem', { ascending: true, nullsFirst: false }),
     ehCoordenacao ? sb.from('profiles').select('id,full_name,email').eq('role', 'delegado').order('full_name') : Promise.resolve({ data: [] }),

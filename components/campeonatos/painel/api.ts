@@ -44,6 +44,30 @@ export async function enviarEscudo(destino: 'campeonatos' | 'times', id: string,
   }
 }
 
+/** Envia a arte de divulgação do campeonato (aparece na lista de eventos). */
+export async function enviarCapa(id: string, imagem: Blob): Promise<{ ok: true; url: string } | { ok: false; erro: string }> {
+  const fd = new FormData();
+  fd.set('arquivo', imagem, 'arte.jpg');
+  try {
+    const r = await fetch(`/api/campeonatos/${id}/capa`, { method: 'POST', body: fd });
+    const j = (await r.json()) as { ok?: boolean; url?: string; erro?: string };
+    return j?.ok && j.url ? { ok: true, url: j.url } : { ok: false, erro: j?.erro ?? 'Não consegui enviar a arte.' };
+  } catch {
+    return { ok: false, erro: 'Não consegui enviar a arte. Verifique a conexão.' };
+  }
+}
+
+/** Tira a arte de divulgação (a lista volta a mostrar o escudo). */
+export async function tirarCapa(id: string): Promise<{ ok: true } | { ok: false; erro: string }> {
+  try {
+    const r = await fetch(`/api/campeonatos/${id}/capa`, { method: 'DELETE' });
+    const j = (await r.json()) as { ok?: boolean; erro?: string };
+    return j?.ok ? { ok: true } : { ok: false, erro: j?.erro ?? 'Não consegui tirar a arte.' };
+  } catch {
+    return { ok: false, erro: 'Não consegui tirar a arte. Verifique a conexão.' };
+  }
+}
+
 export type RespostaSorteio = { ok: true; ordem: string[]; em: string; avisos: string[] } | { ok: false; erro: string };
 
 /** Faz o sorteio das chaves no site (vale o primeiro; `refazer` só a coordenação). */

@@ -1,14 +1,18 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type ChangeEvent } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { useModalidades } from '@/lib/midia/useModalidades';
 import { EscudoCampeonato } from '@/components/campeonatos/EscudoCampeonato';
+import { MolduraDaArte } from '@/components/campeonatos/CartaoCampeonato';
+import { reduzirImagem } from '@/lib/ui/imagem';
 import { EnquadrarImagem } from './EnquadrarImagem';
-import { enviarEscudo } from './api';
+import { enviarCapa, enviarEscudo, tirarCapa } from './api';
 import { CAMPO, ROTULO } from './estilos';
 
-type Campeonato = { id: string; nome: string; ano: number; categoria: string | null; modalidade: string | null; status: string; logo_url: string | null };
+type Campeonato = { id: string; nome: string; ano: number; categoria: string | null; modalidade: string | null; status: string; logo_url: string | null; capa_url: string | null };
+
+const LIMITE_ARTE = 5 * 1024 * 1024;
 
 const SITUACOES: [string, string][] = [
   ['em_andamento', 'Em andamento'],
@@ -24,6 +28,8 @@ export function AbaDadosCampeonato({ campeonato, onMudou }: { campeonato: Campeo
   const [f, setF] = useState({ nome: campeonato.nome, ano: campeonato.ano, categoria: campeonato.categoria ?? '', modalidade: campeonato.modalidade ?? '', status: campeonato.status });
   const [arquivo, setArquivo] = useState<File | null>(null);
   const [logo, setLogo] = useState(campeonato.logo_url);
+  const [capa, setCapa] = useState(campeonato.capa_url);
+  const [enviandoCapa, setEnviandoCapa] = useState(false);
   const [msg, setMsg] = useState('');
 
   async function salvar() {
@@ -43,6 +49,39 @@ export function AbaDadosCampeonato({ campeonato, onMudou }: { campeonato: Campeo
     if (!r.ok) return setMsg(r.erro);
     setLogo(r.url);
     setMsg('Escudo atualizado.');
+    onMudou();
+  }
+
+  async function escolherCapa(e: ChangeEvent<HTMLInputElement>) {
+    const campo = e.currentTarget;
+    const arq = campo.files?.[0];
+    if (!arq) return;
+    setMsg('');
+    if (!arq.type.startsWith('image/') || arq.size > LIMITE_ARTE) {
+      campo.value = '';
+      return setMsg('A arte precisa ser uma imagem de até 5 MB.');
+    }
+    setEnviandoCapa(true);
+    try {
+      const r = await enviarCapa(campeonato.id, await reduzirImagem(arq, 1200));
+      if (!r.ok) return setMsg(r.erro);
+      setCapa(r.url);
+      setMsg('Arte atualizada.');
+      onMudou();
+    } catch {
+      setMsg('Não consegui preparar a imagem. Tente outra.');
+    } finally {
+      setEnviandoCapa(false);
+      campo.value = '';
+    }
+  }
+
+  async function removerCapa() {
+    setMsg('');
+    const r = await tirarCapa(campeonato.id);
+    if (!r.ok) return setMsg(r.erro);
+    setCapa(null);
+    setMsg('Arte retirada.');
     onMudou();
   }
 
@@ -96,6 +135,26 @@ export function AbaDadosCampeonato({ campeonato, onMudou }: { campeonato: Campeo
           </label>
         </div>
         {arquivo && <EnquadrarImagem key={`${arquivo.name}-${arquivo.size}-${arquivo.lastModified}`} arquivo={arquivo} onPronto={usarEscudo} textoBotao="Usar este escudo" />}
+      </div>
+
+      <div className="grid gap-3 border-t border-av-linha pt-4">
+        <h3 className="font-rotulo text-sm font-bold uppercase tracking-wider text-av-branco">Arte de divulgação</h3>
+        <p className="text-sm text-av-cinza">Aparece ao lado do nome na lista de campeonatos e torneios. Tamanho ideal: 1200 x 900.</p>
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+          <MolduraDaArte campeonato={{ nome: f.nome, logo_url: logo, capa_url: capa }} />
+          <div className="grid gap-3">
+            <label className={ROTULO}>
+              {capa ? 'Trocar a arte de divulgação' : 'Enviar a arte de divulgação'}
+              <input type="file" accept="image/png,image/jpeg,image/webp" className="input-arquivo" disabled={enviandoCapa} onChange={escolherCapa} />
+            </label>
+            {enviandoCapa && <p className="text-sm text-av-cinza">Enviando a arte...</p>}
+            {capa && !enviandoCapa && (
+              <button type="button" className="btn-leve w-fit" onClick={removerCapa}>
+                Tirar a arte
+              </button>
+            )}
+          </div>
+        </div>
       </div>
       {msg && (
         <p role="status" className="text-sm text-av-amarelo">
