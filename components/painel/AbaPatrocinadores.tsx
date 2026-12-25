@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { caminhoNoBucket } from '@/lib/midia/bucket';
+import { COLUNAS_PATROCINADOR } from '@/lib/midia/patrocinador-colunas';
 import type { Patrocinador } from '@/lib/supabase/types';
 import { CAMPO, ROTULO } from '@/components/campeonatos/painel/estilos';
 
@@ -92,14 +93,15 @@ function Editor({ patrocinador, userId, onSalvo, onFechar }: PropsEditor) {
       ativo: f.ativo,
     };
     const r = patrocinador
-      ? await sb.from('patrocinadores').update(dados).eq('id', patrocinador.id).select().single()
-      : await sb.from('patrocinadores').insert({ ...dados, created_by: userId }).select().single();
+      ? await sb.from('patrocinadores').update(dados).eq('id', patrocinador.id).select(COLUNAS_PATROCINADOR).single()
+      : await sb.from('patrocinadores').insert({ ...dados, created_by: userId }).select(COLUNAS_PATROCINADOR).single();
     setSalvando(false);
     if (r.error || !r.data) return setErro(`Não consegui salvar${r.error ? `: ${r.error.message}` : '.'}`);
     // Logo trocado: só agora, com tudo salvo, apaga o arquivo antigo.
     const antigo = arquivo ? caminhoNoBucket('patrocinadores', patrocinador?.logo_url) : null;
     if (antigo) await sb.storage.from('patrocinadores').remove([antigo]);
-    onSalvo(r.data as Patrocinador);
+    // O banco não devolve o valor (0034): vale o que acabou de ser salvo.
+    onSalvo({ ...(r.data as unknown as Patrocinador), valor_mensal: dados.valor_mensal });
   }
 
   const titulo = patrocinador ? 'Editar patrocinador' : 'Novo patrocinador';

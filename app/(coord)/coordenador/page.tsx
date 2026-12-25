@@ -30,7 +30,7 @@ export default async function CoordenadorPage({ searchParams }: { searchParams: 
   const [{ data: perfil }, stats, patrocinadores, videos, aoVivoDetectado] = await Promise.all([
     supabase.from('profiles').select('*').eq('id', userId).single(),
     getDashboardStats().catch(() => STATS_VAZIO),
-    getPatrocinadores(false).catch(() => []),
+    getPatrocinadores().catch(() => []),
     buscarVideosYT(config.youtubeChannelId),
     estaAoVivo(config.youtubeChannelId),
   ]);

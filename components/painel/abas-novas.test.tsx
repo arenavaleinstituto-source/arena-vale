@@ -13,6 +13,7 @@ import { AbaComentarios } from './AbaComentarios';
 import { AbaPagamentos } from './AbaPagamentos';
 import { AbaPatrocinadores } from './AbaPatrocinadores';
 import { SumulasParaAssinar, type SumulaDoCapitao } from '../capitao/SumulasParaAssinar';
+import { COLUNAS_PATROCINADOR } from '@/lib/midia/patrocinador-colunas';
 import type { Patrocinador } from '@/lib/supabase/types';
 
 beforeEach(() => {
@@ -100,7 +101,7 @@ describe('AbaPagamentos', () => {
 describe('AbaPatrocinadores', () => {
   it('editar grava no patrocinador escolhido, sem criar outro', async () => {
     const p = { id: 'x1', nome: 'Padaria', cota: 'Bronze', valor_mensal: 100, ativo: true, created_at: '', updated_at: '' } as Patrocinador;
-    sb = fakeConsultas({ patrocinadores: [{ ...p, nome: 'Padaria Nova' }] });
+    sb = fakeConsultas({ patrocinadores: [{ ...p, nome: 'Padaria Nova', valor_mensal: undefined }] });
     render(<AbaPatrocinadores iniciais={[p]} userId="u1" />);
     const u = userEvent.setup();
     await u.click(screen.getByRole('button', { name: 'Editar Padaria' }));
@@ -109,6 +110,8 @@ describe('AbaPatrocinadores', () => {
     await u.type(d.getByLabelText('Nome'), 'Padaria Nova');
     await u.click(d.getByRole('button', { name: 'Salvar' }));
     expect(await screen.findByText('Padaria Nova')).toBeInTheDocument();
+    expect(screen.getByText(/R\$ 100\/mês/)).toBeInTheDocument();
+    expect(sb.escritas[0].filtros).toContainEqual(['select', COLUNAS_PATROCINADOR]);
     expect(sb.escritas).toHaveLength(1);
     expect(sb.escritas[0]).toMatchObject({ op: 'update', payload: { nome: 'Padaria Nova', cota: 'Bronze', valor_mensal: 100, ativo: true } });
   });

@@ -1,5 +1,6 @@
 // Helpers de query — todas usam o client SSR
 import { createClient } from './server';
+import { COLUNAS_PATROCINADOR } from '@/lib/midia/patrocinador-colunas';
 import type { Campeonato, Time, Jogo, Sumula, Patrocinador, Inscricao } from './types';
 
 // Dashboard do coordenador
@@ -74,14 +75,21 @@ export async function getClassificacao(campeonatoId: string) {
   return data;
 }
 
-export async function getPatrocinadores(onlyActive = true) {
+/** Todos os patrocinadores com o valor, para o painel: só a coordenação pode ler o valor (0034). */
+export async function getPatrocinadores() {
   const supabase = await createClient();
-  let q = supabase.from('patrocinadores').select('*').order('valor_mensal', { ascending: false });
-  if (onlyActive) q = q.eq('ativo', true);
-  const { data, error } = await q;
-  if (error) throw error;
-  return data as Patrocinador[];
+  const [lista, valores] = await Promise.all([
+    supabase.from('patrocinadores').select(COLUNAS_PATROCINADOR),
+    supabase.rpc('valores_dos_patrocinadores'),
+  ]);
+  if (lista.error) throw lista.error;
+  if (valores.error) throw valores.error;
+  const porId = new Map((valores.data as { id: string; valor_mensal: number }[]).map((v) => [v.id, Number(v.valor_mensal)]));
+  return (lista.data as unknown as Patrocinador[])
+    .map((p) => ({ ...p, valor_mensal: porId.get(p.id) ?? 0 }))
+    .sort((a, b) => b.valor_mensal - a.valor_mensal);
 }
+
 export async function getAtletasDestaque() {
   const supabase = await createClient();
 
@@ -95,30 +103,6 @@ export async function getAtletasDestaque() {
   if (error) throw error;
 
   return data || [];
-}
-
-export async function createPatrocinador(input: Omit<Patrocinador, 'id' | 'created_at' | 'updated_at' | 'created_by'>) {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from('patrocinadores')
-    .insert({ ...input, created_by: (await supabase.auth.getUser()).data.user?.id })
-    .select()
-    .single();
-  if (error) throw error;
-  return data;
-}
-
-export async function updatePatrocinador(id: string, patch: Partial<Patrocinador>) {
-  const supabase = await createClient();
-  const { data, error } = await supabase.from('patrocinadores').update(patch).eq('id', id).select().single();
-  if (error) throw error;
-  return data;
-}
-
-export async function deletePatrocinador(id: string) {
-  const supabase = await createClient();
-  const { error } = await supabase.from('patrocinadores').delete().eq('id', id);
-  if (error) throw error;
 }
 
 export async function getInscricoes(status?: Inscricao['status']) {
@@ -185,10 +169,3 @@ export async function upsertSumula(jogoId: string, content: Omit<Sumula, 'id' | 
   return data;
 }
 
-// Receita mensal (últimos 6 meses)
-export async function getReceitaMensal() {
-  const supabase = await createClient();
-  const { data, error } = await supabase.rpc('get_receita_mensal'); // criar a function se quiser
-  if (error) throw error;
-  return data;
-}
