@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { comandoVincular, extrairRascunho, respostaRascunho, type TgMessage } from './extrair';
+import { comandoVincular, extrairRascunho, respostaRascunho, TITULO_PADRAO, type TgMessage } from './extrair';
 
 const base = { message_id: 10, chat: { id: 555 }, from: { id: 99 } };
 
@@ -32,6 +32,20 @@ const CANAL: TgMessage = {
 };
 
 describe('extrairRascunho', () => {
+  it('primeira linha só de emojis não vira título: usa a primeira linha com texto', () => {
+    const r = extrairRascunho({ ...FOTO, caption: '🚨🚨🚨🚨\n\nO Al-Ittihad quer Luiz Henrique.\nO clube russo pede 40 milhões.' });
+    expect(r.titulo).toBe('O Al-Ittihad quer Luiz Henrique.');
+    expect(r.descricao).toBe('O clube russo pede 40 milhões.');
+  });
+
+  it('hashtag sozinha na primeira linha também não vira título', () => {
+    expect(extrairRascunho({ ...FOTO, caption: '#Futebol:\n🔴 STJD pune o clube' }).titulo).toBe('STJD pune o clube');
+  });
+
+  it('mensagem só de emojis fica com o título padrão', () => {
+    expect(extrairRascunho({ ...FOTO, caption: '🚨🚨' }).titulo).toBe(TITULO_PADRAO);
+  });
+
   it('tira o rodapé de divulgação do canal (linha de traços e "Nacionais | @canal"), mantendo fonte e foto', () => {
     const caption =
       'Cuiabá recusa segunda proposta do Cruzeiro por Lorenzo\nO Cuiabá até aceitou o valor, mas quer vender apenas 60%.\n\n🗞️ venecasagrande \n📸 AssCom Dourado\n━━━━━━━━━━━━━━━━━━\n🇧🇷 Nacionais | @CentralGols5\n🇪🇺 Internacionais | @CentraldosLinks2';

@@ -76,19 +76,21 @@ function semRodape(texto: string): string {
   return linhas.join('\n').trim();
 }
 
+/** "#Futebol: 🔴 O STJD..." → "O STJD...": tira a hashtag de editoria e os emojis do começo. */
+function limparLinha(linha: string): string {
+  return linha
+    .replace(/^(?:\s*#[\p{L}\p{N}_]+:?)+/u, '')
+    .replace(/^[\s\p{Extended_Pictographic}\p{Regional_Indicator}️‍:–-]+/u, '')
+    .trim();
+}
+
 export function extrairRascunho(msg: TgMessage): RascunhoTelegram {
   const texto = semRodape((msg.text ?? msg.caption ?? '').trim());
   const linhas = texto.split('\n');
-  const i = linhas.findIndex((l) => l.trim());
-  // "#Futebol: 🔴 O STJD..." → "O STJD...": tira a hashtag de editoria e os emojis do começo.
-  const limpo =
-    i === -1
-      ? ''
-      : linhas[i]
-          .replace(/^(?:\s*#[\p{L}\p{N}_]+:?)+/u, '')
-          .replace(/^[\s\p{Extended_Pictographic}\p{Regional_Indicator}️‍:–-]+/u, '')
-          .trim();
-  const primeira = limpo || (i === -1 ? '' : linhas[i].trim());
+  // Título = primeira linha com letra ou número depois de limpa: linha só de emojis ("🚨🚨") ou só com a hashtag não serve.
+  const limpas = linhas.map(limparLinha);
+  const i = limpas.findIndex((l) => /[\p{L}\p{N}]/u.test(l));
+  const primeira = i === -1 ? '' : limpas[i];
   const titulo = cortarTitulo(primeira || TITULO_PADRAO);
   const resto = i === -1 ? '' : linhas.slice(i + 1).join('\n').trim();
   // Título cortado: a primeira linha inteira abre o texto, para nada da mensagem se perder.
