@@ -9,6 +9,7 @@ import { extrairConfronto, limparConfronto } from '@/lib/midia/confronto';
 import { caminhoNoBucket } from '@/lib/midia/bucket';
 import { useModalidades } from '@/lib/midia/useModalidades';
 import { capturarQuadro, reduzirImagem } from '@/lib/ui/imagem';
+import { StoryComLink } from './StoryComLink';
 
 const CAMPO = 'w-full rounded-2xl border border-av-linha bg-[#08080a] px-4 py-3 text-base text-av-branco outline-none focus:border-av-vermelho';
 const ROTULO = 'grid gap-1.5 text-sm text-av-cinza';
@@ -403,6 +404,7 @@ export function EditorNoticia({ noticia, modo, diasVideo = 30, onSalvo, onApagad
             </span>
           </button>
         )}
+        {publicada && noticia?.imagem_url && !noticia.video_url && <StoryComLink id={noticia.id} base={process.env.NEXT_PUBLIC_BASE_URL} />}
         <div className="flex flex-wrap gap-2">
           <button type="button" disabled={ocupado} onClick={() => gravar('rascunho')} className="btn-leve disabled:opacity-50">
             {publicada ? 'Despublicar' : 'Salvar rascunho'}

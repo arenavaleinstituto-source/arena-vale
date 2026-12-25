@@ -36,6 +36,16 @@ describe('EditorNoticia', () => {
     escritas.length = 0;
   });
 
+  it('STORY COM LINK só aparece em notícia publicada com foto', () => {
+    vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})));
+    const { unmount } = render(<EditorNoticia noticia={n({ status: 'publicado' })} modo="guardar_arquivo" onSalvo={vi.fn()} onFechar={vi.fn()} />);
+    expect(screen.getByRole('button', { name: 'STORY COM LINK' })).toBeInTheDocument();
+    unmount();
+    render(<EditorNoticia noticia={n()} modo="guardar_arquivo" onSalvo={vi.fn()} onFechar={vi.fn()} />);
+    expect(screen.queryByRole('button', { name: 'STORY COM LINK' })).toBeNull();
+    vi.unstubAllGlobals();
+  });
+
   it('vídeo sem link no modo só link: Publicar mostra o que falta e não grava', async () => {
     render(<EditorNoticia noticia={n({ tipo_midia: 'video' })} modo="so_link" onSalvo={vi.fn()} onFechar={vi.fn()} />);
     await userEvent.setup().click(screen.getByRole('button', { name: 'Publicar' }));
