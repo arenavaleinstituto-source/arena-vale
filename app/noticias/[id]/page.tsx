@@ -7,6 +7,7 @@ import { Fileira } from '@/components/midia/Fileira';
 import { ConversaNoticia } from '@/components/noticias/ConversaNoticia';
 import { buscarNoticia, buscarNoticiasPublicadas } from '@/lib/midia/noticias-busca';
 import { CATEGORIAS_MIDIA } from '@/lib/midia/noticias';
+import { previaDaNoticia } from '@/lib/midia/previa';
 import { formatarDataExtensoBR } from '@/lib/content/texto';
 
 export const revalidate = 60;
@@ -16,11 +17,7 @@ type Props = { params: Promise<{ id: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const n = await buscarNoticia((await params).id);
   if (!n) return { title: 'Notícia | ARENA VALE' };
-  return {
-    title: `${n.titulo} | ARENA VALE`,
-    description: n.descricao.slice(0, 160),
-    openGraph: n.imagem_url ? { images: [n.imagem_url] } : undefined,
-  };
+  return previaDaNoticia(n);
 }
 
 /** Leitura de uma notícia (spec 2026-11-08, 4.1): player ou foto, texto, fonte e "Mais da mesma categoria". */

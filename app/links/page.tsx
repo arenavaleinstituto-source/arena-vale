@@ -24,7 +24,7 @@ export default function LinksPage() {
     },
     {
       nome: '🏆 Campeonatos & Inscrições Abertas',
-      url: '/modalidades',
+      url: '/campeonatos',
       destaque: false,
     },
     {
