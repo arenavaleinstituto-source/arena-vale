@@ -21,6 +21,7 @@ Visual:
 - Estudar como um vídeo de referência foi feito (cortes, legenda, voz, música, efeitos, plano para refazer): habilidade `rea-video` (https://github.com/JuneYaooo/rea-video, original com 20 mil estrelas; as cópias de outros autores no skills.sh não). Instalada como plugin em 21/12/2026, a pedido do proprietário (`claude plugin marketplace add JuneYaooo/rea-video` + `claude plugin install rea-video@rea-video`, para todos os projetos; depois `/reload-plugins`). Só analisa, não monta vídeo: a montagem segue no HyperFrames ou no Remotion. Usar só o modo grátis, no próprio computador; nunca ligar o modelo pago de imagem (Gemini/Doubao), o capsule-cinema, o ChatCut ou o MiniMax sem pedido. O programa dela é instalado na primeira vez que for usado (pede Python de 3.10 a 3.14; o computador tem o 3.15) e baixa arquivos de separar voz e música: avisar o proprietário antes.
 - Capa de vídeo para o Instagram (reels, Story, post do @arenavaleoficial), de qualquer vídeo: seguir sempre o padrão oficial `C:\Edições do Claude\Referências\roteiro-capas.md` (pedido do proprietário em 21/12/2026): 1080 x 1920, título, rosto e logo entre y=260 e y=1660 para não sumir no grid, preto + vermelho #ED0C1C + branco, logo AV sempre na mesma posição, slogan "O PALCO DO ESPORTE É AQUI." (ESPORTE em vermelho), sem emoji nem seta, e o checklist do fim conferido antes de entregar. A capa é salva em `C:\Edições do Claude\Vídeos já editados`, com o nome do vídeo e `-capa` no fim (ajuste vira `-capa-v2`).
 - Transmissões sem destaque por enquanto.
+- Vídeo montado no computador (juntar capa e vídeo, tirar quadros de um vídeo): FFmpeg 9.1, instalado pelo winget em 24/12/2026 a pedido do proprietário. Fica fora do PATH, em `%LOCALAPPDATA%\Microsoft\WinGet\Packages\Gyan.FFmpeg_…\bin`; o assistente do Instagram acha sozinho (`scripts/instagram/video.ts`).
 
 Testes e dados:
 - Dados falsos só no banco TESTES, nunca no site público.
@@ -30,6 +31,7 @@ Testes e dados:
 - Função nova ou mudada também entra no roteiro de testes dos ajudantes, como "Esperando" até ser publicada. O roteiro é a planilha publicada "Roteiro de testes do site Arena Vale" (https://claude.ai/artifact/D1t6zAgsiq8nr6KmSVH4Rr), aba Tarefas, parte "Novidades", antes da "Limpeza no fim".
 
 Publicação:
+- Postar notícias dos robôs no Instagram: `/postar-instagram` (habilidade em `.claude/skills/postar-instagram`, redator em `.claude/agents/redator-arena-vale.md`, comando `npm run instagram`). `/postar-instagram ensaio` usa o banco TESTES e não posta. Nada vai ao Instagram sem o POSTAR do proprietário naquela notícia; limite de 40 por dia.
 - Publicar, enviar ao GitHub ou mexer no banco do site só com autorização do proprietário.
 - Migração nova roda primeiro no TESTES, depois em produção, e só então o código é publicado.
 
