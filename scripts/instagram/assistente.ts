@@ -17,7 +17,7 @@ import path from 'node:path';
 import sharp from 'sharp';
 import type { Destino } from '../../lib/instagram/assistente';
 import { criarCliente, imagemFeed, imagemStory, pastaDaNoticia, portasAssistente, reelsLocal, type Banco } from './portas';
-import { listar, postar, pular, type DadosAjuste, type OpcoesPostar } from './servico';
+import { listar, montarOpcoes, postar, pular, type ArquivoDados, type OpcoesPostar } from './servico';
 import { acharFfmpeg, tirarQuadros } from './video';
 
 type Args = { comando: string; id?: string; banco: Banco; destino?: Destino; modelo: 1 | 2; dados?: string };
@@ -40,14 +40,8 @@ function lerArgs(argv: string[]): Args {
 
 async function opcoes(a: Args): Promise<OpcoesPostar> {
   if (!a.destino) throw new Error('Falta --destino (story, feed ou os-dois).');
-  let ajuste: DadosAjuste | undefined;
-  let hashtags: string[] = [];
-  if (a.dados) {
-    const json = JSON.parse(await readFile(a.dados, 'utf8')) as DadosAjuste & { hashtags?: string[] };
-    hashtags = json.hashtags ?? [];
-    if (json.parte1) ajuste = { parte1: json.parte1, parte2: json.parte2 ?? '', apoio: json.apoio ?? '', paragrafos: json.paragrafos ?? [], fonte: json.fonte ?? null, fotoArquivo: json.fotoArquivo };
-  }
-  return { destino: a.destino, modelo: a.modelo, ajuste, hashtags, ensaio: a.banco === 'testes' };
+  const dados = a.dados ? (JSON.parse(await readFile(a.dados, 'utf8')) as ArquivoDados) : {};
+  return montarOpcoes({ destino: a.destino, modelo: a.modelo, ensaio: a.banco === 'testes' }, dados);
 }
 
 const exigirId = (a: Args) => {

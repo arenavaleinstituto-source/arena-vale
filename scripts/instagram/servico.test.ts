@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { listar, postar, pular, type OpcoesPostar, type PortasAssistente, type Rascunho } from './servico';
+import { listar, montarOpcoes, postar, pular, type OpcoesPostar, type PortasAssistente, type Rascunho } from './servico';
 
 const R: Rascunho = {
   id: 'n1',
@@ -140,5 +140,20 @@ describe('pular', () => {
     const p = portas();
     await pular('n1', p);
     expect(p.registrar).toHaveBeenCalledWith({ noticia_id: 'n1', destino: 'story', modelo: 1, decisao: 'pulado' });
+  });
+});
+
+describe('montarOpcoes (arquivo --dados)', () => {
+  it('COMO ESTÁ guarda as hashtags e a foto escolhida para a capa, sem texto novo', () => {
+    const o = montarOpcoes({ destino: 'feed', modelo: 1, ensaio: true }, { hashtags: ['#gol'], fotoArquivo: 'C:\\q\\quadro-2.jpg' });
+    expect(o).toEqual({ destino: 'feed', modelo: 1, ensaio: true, hashtags: ['#gol'], fotoArquivo: 'C:\\q\\quadro-2.jpg', ajuste: undefined });
+  });
+  it('COM AJUSTES monta o texto novo', () => {
+    const o = montarOpcoes({ destino: 'story', modelo: 2, ensaio: false }, { parte1: 'Gol', paragrafos: ['Um.'], fonte: 'ge' });
+    expect(o.ajuste).toEqual({ parte1: 'Gol', parte2: '', apoio: '', paragrafos: ['Um.'], fonte: 'ge' });
+    expect(o.hashtags).toEqual([]);
+  });
+  it('sem arquivo: sem hashtags, sem foto, sem ajuste', () => {
+    expect(montarOpcoes({ destino: 'story', modelo: 1, ensaio: true })).toEqual({ destino: 'story', modelo: 1, ensaio: true, hashtags: [], fotoArquivo: undefined, ajuste: undefined });
   });
 });

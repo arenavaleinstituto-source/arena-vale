@@ -70,7 +70,7 @@ async function baixar(url: string, destino: string): Promise<string> {
 const descricaoFinal = (r: Rascunho, o: OpcoesPostar) => (o.ajuste ? o.ajuste.paragrafos.join('\n\n') : r.descricao);
 
 async function fotoDoModelo2(r: Rascunho, o: OpcoesPostar, pasta: string): Promise<string> {
-  if (o.ajuste?.fotoArquivo) return o.ajuste.fotoArquivo;
+  if (o.fotoArquivo) return o.fotoArquivo;
   if (r.video_url) {
     const video = await baixar(r.video_url, path.join(pasta, 'video-original.mp4'));
     const [meio] = await tirarQuadros(video, 1, pasta);

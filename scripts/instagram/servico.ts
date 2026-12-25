@@ -25,11 +25,27 @@ export type DadosAjuste = {
   apoio: string;
   paragrafos: string[];
   fonte: string | null;
-  /** Foto escolhida no computador (quadro do vídeo ou foto enviada pelo dono). */
-  fotoArquivo?: string;
 };
 
-export type OpcoesPostar = { destino: Destino; modelo: 1 | 2; ajuste?: DadosAjuste; hashtags: string[]; ensaio: boolean };
+export type OpcoesPostar = {
+  destino: Destino;
+  modelo: 1 | 2;
+  ajuste?: DadosAjuste;
+  hashtags: string[];
+  /** Foto escolhida no computador para a arte ou a capa (quadro do vídeo ou foto enviada pelo dono). */
+  fotoArquivo?: string;
+  ensaio: boolean;
+};
+
+/** Conteúdo do arquivo --dados: o texto do COM AJUSTES (se houver), as hashtags e a foto escolhida. */
+export type ArquivoDados = Partial<DadosAjuste> & { hashtags?: string[]; fotoArquivo?: string };
+
+export function montarOpcoes(base: { destino: Destino; modelo: 1 | 2; ensaio: boolean }, dados: ArquivoDados = {}): OpcoesPostar {
+  const ajuste: DadosAjuste | undefined = dados.parte1
+    ? { parte1: dados.parte1, parte2: dados.parte2 ?? '', apoio: dados.apoio ?? '', paragrafos: dados.paragrafos ?? [], fonte: dados.fonte ?? null }
+    : undefined;
+  return { ...base, hashtags: dados.hashtags ?? [], fotoArquivo: dados.fotoArquivo, ajuste };
+}
 
 export type Resultado = { ok: boolean; instagramId?: string; erro?: string };
 
