@@ -145,11 +145,11 @@ export function AbaDadosCampeonato({ campeonato, onMudou }: { campeonato: Campeo
           <div className="grid gap-3">
             <label className={ROTULO}>
               {capa ? 'Trocar a arte de divulgação' : 'Enviar a arte de divulgação'}
-              <input type="file" accept="image/png,image/jpeg,image/webp" className="input-arquivo" disabled={enviandoCapa} onChange={escolherCapa} />
+              <input type="file" accept="image/png,image/jpeg,image/webp" className="input-arquivo rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-av-vermelho disabled:cursor-wait disabled:opacity-60" disabled={enviandoCapa} onChange={escolherCapa} />
             </label>
-            {enviandoCapa && <p className="text-sm text-av-cinza">Enviando a arte...</p>}
+            {enviandoCapa && <p className="text-sm text-av-cinza">Enviando a arte…</p>}
             {capa && !enviandoCapa && (
-              <button type="button" className="btn-leve w-fit" onClick={removerCapa}>
+              <button type="button" className="btn-leve w-fit focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-av-vermelho active:scale-[0.98]" onClick={removerCapa}>
                 Tirar a arte
               </button>
             )}
