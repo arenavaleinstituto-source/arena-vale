@@ -31,6 +31,13 @@ describe('molde do modelo 2', () => {
     expect(html).toContain('O PALCO DO ESPORTE É AQUI.');
   });
 
+  it('borda ligando os quatro cantos só no Story', () => {
+    const story = htmlModelo2(base, 'story');
+    expect(story).toContain('<div class="borda"></div>');
+    expect(story).toMatch(/\.borda\{[^}]*left:70px;right:70px;top:190px;bottom:190px/);
+    expect(htmlModelo2(base, 'feed')).not.toContain('class="borda"');
+  });
+
   it('tamanho pelo formato', () => {
     expect(htmlModelo2(base, 'story')).toContain('width:1080px;height:1920px');
     expect(htmlModelo2(base, 'feed')).toContain('width:1080px;height:1350px');

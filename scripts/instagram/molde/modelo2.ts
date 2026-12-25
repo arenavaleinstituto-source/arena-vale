@@ -86,6 +86,8 @@ html,body{width:1080px;height:${L.h}px;overflow:hidden;background:#080A12}
 .c2{right:70px;top:${L.canto}px;border-left:0;border-bottom:0;border-color:#ED0C1C}
 .c3{left:70px;bottom:${L.canto}px;border-right:0;border-top:0;border-color:#ED0C1C}
 .c4{right:70px;bottom:${L.canto}px;border-left:0;border-top:0}
+/* Borda fina ligando os quatro cantos (só no Story, pedido do proprietário em 25/12/2026). */
+.borda{position:absolute;left:70px;right:70px;top:${L.canto}px;bottom:${L.canto}px;border:2px solid rgba(183,184,188,.45)}
 .chamada{position:absolute;top:${L.chamada}px;left:50%;transform:translateX(-50%);background:#ED0C1C;color:#fff;font:700 34px/1 Montserrat;letter-spacing:.22em;padding:16px 26px 16px 34px;white-space:nowrap}
 .titulo{position:absolute;top:${L.chamada + 76}px;left:70px;right:70px;text-align:center}
 .t1{color:#fff;font:400 ${tamanhoParte1(p1, formato)}px/1.1 Anton;letter-spacing:.01em;text-shadow:0 6px 30px rgba(0,0,0,.6);white-space:nowrap;overflow:hidden}
@@ -100,7 +102,7 @@ html,body{width:1080px;height:${L.h}px;overflow:hidden;background:#080A12}
 </style></head><body><div class="c">
 <div class="feixe f1"></div><div class="feixe f2"></div><div class="feixe f3"></div>
 <div class="foto"></div><div class="sombra"></div>
-<div class="canto c1"></div><div class="canto c2"></div><div class="canto c3"></div><div class="canto c4"></div>
+${formato === 'story' ? '<div class="borda"></div>' : ''}<div class="canto c1"></div><div class="canto c2"></div><div class="canto c3"></div><div class="canto c4"></div>
 <div class="chamada">${selo}</div>
 <div class="titulo"><div class="t1">${p1}</div>${p2 ? `<div class="t2">${p2}</div>` : ''}</div>
 ${d.apoio.trim() ? `<div class="sub">${texto(d.apoio)}</div>` : ''}
