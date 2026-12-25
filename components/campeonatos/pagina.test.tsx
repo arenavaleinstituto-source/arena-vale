@@ -24,7 +24,7 @@ const times = {
 function pagina(forma: FormaDisputa, jogos: ReturnType<typeof jogo>[], extra: Partial<PaginaCampeonato['campeonato']> = {}, grupos: Record<string, string[]> = {}): PaginaCampeonato {
   return {
     campeonato: {
-      id: 'c1', slug: 'copa-x-2026', nome: 'Copa X', ano: 2026, categoria: null, modalidade: 'futsal', logo_url: null,
+      id: 'c1', slug: 'copa-x-2026', nome: 'Copa X', ano: 2026, categoria: null, modalidade: 'futsal', logo_url: null, capa_url: null,
       status: 'em_andamento', fase_atual: null, encerrado: false, visivel: true, tipo: 'campeonato', regulamento: regulamentoPadrao('gols', forma), ...extra,
     },
     times, jogos, grupos, sorteios: {},

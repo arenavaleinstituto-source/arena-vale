@@ -15,6 +15,8 @@ export type ResumoCampeonato = {
   categoria: string | null;
   modalidade: string | null;
   logo_url: string | null;
+  /** Arte de divulgação (deitada), mostrada na lista de eventos; sem ela, a lista usa o escudo. */
+  capa_url: string | null;
   status: string;
   fase_atual: string | null;
   encerrado: boolean;
@@ -45,6 +47,7 @@ export function paraResumo(c: Record<string, unknown>): ResumoCampeonato {
     categoria: (c.categoria as string | null) ?? null,
     modalidade: (c.modalidade as string | null) ?? null,
     logo_url: (c.logo_url as string | null) ?? null,
+    capa_url: (c.capa_url as string | null) ?? null,
     status,
     fase_atual: faseAtual((c.jogos as JogoResumo[] | null) ?? []),
     encerrado: status === 'finalizado' || status === 'cancelado',
@@ -52,7 +55,7 @@ export function paraResumo(c: Record<string, unknown>): ResumoCampeonato {
   };
 }
 
-const COLUNAS = 'id,slug,nome,ano,categoria,modalidade,logo_url,status,tipo,jogos(fase,ordem,status,rodada)';
+const COLUNAS = 'id,slug,nome,ano,categoria,modalidade,logo_url,capa_url,status,tipo,jogos(fase,ordem,status,rodada)';
 
 /** Campeonatos e torneios liberados no site (o RLS esconde os que aguardam liberação). Com `tipo`, só daquele tipo. */
 export async function buscarCampeonatosPublicos(tipo?: TipoEvento): Promise<ResumoCampeonato[]> {
@@ -78,7 +81,7 @@ export type PaginaCampeonato = {
 };
 
 const COLUNAS_PAGINA =
-  'id,slug,nome,ano,categoria,modalidade,logo_url,status,tipo,formato,regulamento,visivel,ordem_sorteio,' +
+  'id,slug,nome,ano,categoria,modalidade,logo_url,capa_url,status,tipo,formato,regulamento,visivel,ordem_sorteio,' +
   'inscricoes(status,time:times(id,nome,sigla,escudo_url,escudo_cor)),' +
   'jogos(id,ordem,fase,grupo,rodada,data,local,time_casa_id,time_visitante_id,status,placar_casa,placar_visitante,penaltis_casa,penaltis_visitante,wo,parciais,vaga_casa,vaga_visitante,vaga_manual,jogo_volta_de,' +
   'casa:times!jogos_time_casa_id_fkey(id,nome,sigla,escudo_url,escudo_cor),fora:times!jogos_time_visitante_id_fkey(id,nome,sigla,escudo_url,escudo_cor))';

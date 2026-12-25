@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { TopoPagina } from '@/components/midia/TopoPagina';
 import { Faixa } from '@/components/midia/Faixa';
 import { SeuCampeonato } from '@/components/home/SeuCampeonato';
-import { CartaoCampeonato } from '@/components/campeonatos/CartaoCampeonato';
+import { CartaoCampeonato, LISTA_DE_EVENTOS } from '@/components/campeonatos/CartaoCampeonato';
 import { buscarCampeonatosPublicos } from '@/lib/campeonatos/busca';
 import { buscarModalidades } from '@/lib/midia/modalidades-busca';
 import { lerConfigSite } from '@/lib/midia/config';
@@ -88,7 +88,7 @@ export async function ListaDeEventos({ tipo, sp }: { tipo: TipoEvento; sp: Filtr
         {lista.length === 0 ? (
           <p className="vazio">{busca ? `Nada encontrado com "${busca}".` : encerrados ? t.nenhumEncerrado : t.emBreve}</p>
         ) : (
-          <div className="grid gap-4" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))' }}>
+          <div className={LISTA_DE_EVENTOS}>
             {lista.map((c) => (
               <CartaoCampeonato key={c.id} c={c} nomeModalidade={c.modalidade ? nomes.get(c.modalidade) : undefined} />
             ))}

@@ -12,7 +12,7 @@ function paginaDe(c: Cenario): PaginaCampeonato {
   const times = Object.fromEntries([...ids].map((t) => [t, { nome: `Time ${t.slice(1)}`, sigla: null, escudo_url: null, escudo_cor: null }]));
   return {
     campeonato: {
-      id: 'c1', slug: 'verao', nome: 'Torneio de Verão', ano: 2026, categoria: null, modalidade: 'futsal', logo_url: null,
+      id: 'c1', slug: 'verao', nome: 'Torneio de Verão', ano: 2026, categoria: null, modalidade: 'futsal', logo_url: null, capa_url: null,
       status: 'em_andamento', fase_atual: null, encerrado: false, visivel: true, tipo: 'torneio', regulamento: c.r,
     },
     times,

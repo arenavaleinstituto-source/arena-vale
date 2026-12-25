@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { TopoPagina } from '@/components/midia/TopoPagina';
 import { Faixa } from '@/components/midia/Faixa';
 import { ListaAgenda } from '@/components/home/AgendaArena';
-import { CartaoCampeonato } from '@/components/campeonatos/CartaoCampeonato';
+import { CartaoCampeonato, LISTA_DE_EVENTOS } from '@/components/campeonatos/CartaoCampeonato';
 import { MODALIDADES_SITE, enderecoDaModalidade, modalidadePorSlug } from '@/lib/midia/modalidades';
 import { buscarModalidades } from '@/lib/midia/modalidades-busca';
 import { buscarAgenda } from '@/lib/midia/agenda';
@@ -54,7 +54,7 @@ export default async function ModalidadePage({ params }: Params) {
         {campeonatos.length === 0 ? (
           <p className="vazio">Nenhum campeonato de {m.nome.toLowerCase()} cadastrado ainda.</p>
         ) : (
-          <div className="grid gap-4" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))' }}>
+          <div className={LISTA_DE_EVENTOS}>
             {campeonatos.map((c) => (
               <CartaoCampeonato key={c.id} c={c} nomeModalidade={m.nome} />
             ))}

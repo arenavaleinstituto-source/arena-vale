@@ -4,7 +4,7 @@ import type { ResumoCampeonato } from '@/lib/campeonatos/busca';
 
 const resumo = (p: Partial<ResumoCampeonato>): ResumoCampeonato => ({
   id: 'c1', slug: 'copa-x-2026', nome: 'Copa X', ano: 2026, categoria: null, modalidade: 'futsal',
-  logo_url: null, status: 'em_andamento', fase_atual: 'Quartas de final', encerrado: false, tipo: 'campeonato', ...p,
+  logo_url: null, capa_url: null, status: 'em_andamento', fase_atual: 'Quartas de final', encerrado: false, tipo: 'campeonato', ...p,
 });
 
 let lista: ResumoCampeonato[] = [];
@@ -69,6 +69,46 @@ describe('CartaoCampeonato', () => {
   it('CartaoCampeonato de torneio aponta para /torneios/<slug>', () => {
     render(<CartaoCampeonato c={resumo({ tipo: 'torneio', slug: 'verao' })} />);
     expect(screen.getByRole('link')).toHaveAttribute('href', '/torneios/verao');
+  });
+
+  it('com arte de divulgação: mostra a arte na moldura, sem o escudo', () => {
+    render(<CartaoCampeonato c={resumo({ capa_url: 'https://cdn.test/a.jpg' })} />);
+    const arte = screen.getByRole('img', { name: 'Arte de divulgação de Copa X' });
+    expect(arte).toHaveAttribute('src', 'https://cdn.test/a.jpg');
+    expect(arte).toHaveClass('object-cover');
+    expect(screen.queryByRole('img', { name: 'Copa X' })).toBeNull();
+  });
+
+  it('sem arte: o escudo aparece dentro da moldura', () => {
+    render(<CartaoCampeonato c={resumo({})} />);
+    expect(screen.getByRole('img', { name: 'Copa X' })).toBeInTheDocument();
+    expect(screen.queryByRole('img', { name: /Arte de divulgação/ })).toBeNull();
+  });
+
+  it('com ou sem arte, a moldura tem o mesmo tamanho', () => {
+    const { unmount } = render(<CartaoCampeonato c={resumo({ capa_url: 'https://cdn.test/a.jpg' })} />);
+    const comArte = screen.getByRole('img', { name: 'Arte de divulgação de Copa X' }).parentElement!;
+    expect(comArte).toHaveClass('aspect-[4/3]', 'sm:w-60');
+    unmount();
+    render(<CartaoCampeonato c={resumo({})} />);
+    const semArte = screen.getByRole('img', { name: 'Copa X' }).parentElement!;
+    expect(semArte.className).toBe(comArte.className);
+  });
+
+  it('nome comprido quebra em linhas, sem cortar', () => {
+    render(<CartaoCampeonato c={resumo({ nome: 'JASC 2026 - Fase Estadual de Basquete Adulto Masculino' })} />);
+    const nome = screen.getByText('JASC 2026 - Fase Estadual de Basquete Adulto Masculino');
+    expect(nome).toHaveClass('break-words');
+    expect(nome).not.toHaveClass('truncate');
+  });
+
+  it('ordem: moldura, modalidade e ano, nome, fase', () => {
+    render(<CartaoCampeonato c={resumo({})} nomeModalidade="Futsal" />);
+    const texto = screen.getByRole('link').textContent ?? '';
+    expect(texto.indexOf('Futsal')).toBeLessThan(texto.indexOf('Copa X'));
+    expect(texto.indexOf('Copa X')).toBeLessThan(texto.indexOf('Quartas de final'));
+    const link = screen.getByRole('link');
+    expect(link.firstElementChild).toContainElement(screen.getByRole('img', { name: 'Copa X' }));
   });
 });
 
