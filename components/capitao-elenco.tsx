@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { cpfValido, formatarCpf, mascararCpf, soDigitos } from '@/lib/atletas/cpf';
 import { reduzirImagem } from '@/lib/ui/imagem';
+import { EnviarLista } from '@/components/capitao/EnviarLista';
 import { COLUNAS_ELENCO, paraElenco, type AtletaDoElenco } from '@/lib/atletas/elenco-campeonato';
 
 export type { AtletaDoElenco };
@@ -13,6 +14,10 @@ type Props = { timeId: string; inscricaoId: string; elencoInicial: AtletaDoElenc
 
 const CAMPO = 'w-full rounded-2xl border border-av-linha bg-[#08080a] px-4 py-3 text-base text-av-branco outline-none focus:border-av-vermelho';
 const ROTULO = 'grid gap-1.5 text-sm text-av-cinza';
+const ABAS = [
+  { id: 'um', rotulo: 'Um atleta' },
+  { id: 'lista', rotulo: 'Enviar lista' },
+] as const;
 
 /** Elenco da equipe num campeonato: inscreve atletas pelo CPF (vale o primeiro time que inscrever) e copia o elenco de outro campeonato. */
 export function CapitaoElenco({ timeId, inscricaoId, elencoInicial, outrasInscricoes }: Props) {
@@ -21,6 +26,7 @@ export function CapitaoElenco({ timeId, inscricaoId, elencoInicial, outrasInscri
   const fileRef = useRef<HTMLInputElement>(null);
   const [elenco, setElenco] = useState<AtletaDoElenco[]>(elencoInicial);
   const [cpfs, setCpfs] = useState<Record<string, string>>({});
+  const [aba, setAba] = useState<(typeof ABAS)[number]['id']>('um');
   const [nome, setNome] = useState('');
   const [cpf, setCpf] = useState('');
   const [posicao, setPosicao] = useState('');
@@ -94,6 +100,11 @@ export function CapitaoElenco({ timeId, inscricaoId, elencoInicial, outrasInscri
     setMensagem({ tipo: 'ok', texto: 'Atleta adicionado.' });
   }
 
+  async function listaEntrou(cpfPorLinha: Record<string, string>) {
+    const lista = await recarregar();
+    setCpfs((c) => ({ ...c, ...Object.fromEntries(lista.filter((a) => cpfPorLinha[a.linha]).map((a) => [a.id, cpfPorLinha[a.linha]])) }));
+  }
+
   async function copiarElenco() {
     if (!origem) return;
     setMensagem(null);
@@ -120,7 +131,30 @@ export function CapitaoElenco({ timeId, inscricaoId, elencoInicial, outrasInscri
   return (
     <div className="grid gap-6">
       <div className="panel grid gap-4">
-        <h2 className="font-display text-2xl font-extrabold uppercase">Adicionar atleta</h2>
+        <h2 className="font-display text-2xl font-extrabold uppercase">Adicionar atletas</h2>
+        <div role="tablist" aria-label="Como adicionar" className="grid grid-cols-2 gap-2.5">
+          {ABAS.map((a) => (
+            <button
+              key={a.id}
+              id={`${id}-aba-${a.id}`}
+              type="button"
+              role="tab"
+              aria-selected={aba === a.id}
+              aria-controls={`${id}-painel-${a.id}`}
+              onClick={() => setAba(a.id)}
+              className={`min-h-11 w-full rounded-full border px-3 py-2.5 text-center font-rotulo text-sm font-bold uppercase tracking-wider transition ${
+                aba === a.id ? 'border-av-vermelho bg-av-vermelho text-white' : 'border-av-linha bg-av-preto text-av-cinza hover:border-av-vermelho hover:text-white'
+              }`}
+            >
+              {a.rotulo}
+            </button>
+          ))}
+        </div>
+        {/* As duas ficam montadas: trocar de aba não perde o que já foi preenchido. */}
+        <div role="tabpanel" id={`${id}-painel-lista`} aria-labelledby={`${id}-aba-lista`} hidden={aba !== 'lista'}>
+          <EnviarLista inscricaoId={inscricaoId} cpfsNoElenco={elenco.flatMap((a) => (cpfs[a.id] ? [cpfs[a.id]] : []))} onEntraram={listaEntrou} />
+        </div>
+        <div role="tabpanel" id={`${id}-painel-um`} aria-labelledby={`${id}-aba-um`} className={aba === 'um' ? 'grid gap-4' : 'hidden'}>
         <div className="grid gap-4 md:grid-cols-2">
           <label htmlFor={`${id}-nome`} className={ROTULO}>
             Nome completo do atleta
@@ -156,6 +190,7 @@ export function CapitaoElenco({ timeId, inscricaoId, elencoInicial, outrasInscri
         <button type="button" onClick={adicionarAtleta} disabled={salvando} className="btn-forte w-fit disabled:opacity-50">
           {salvando ? 'Salvando...' : '+ Adicionar atleta'}
         </button>
+        </div>
         {outrasInscricoes.length > 0 && (
           <div className="flex flex-wrap items-end gap-2 border-t border-av-linha pt-4">
             {outrasInscricoes.length > 1 && (
