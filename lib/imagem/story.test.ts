@@ -38,6 +38,25 @@ describe('montarStory', () => {
     expect([meta.format, meta.width, meta.height]).toEqual(['jpeg', 1080, 1920]);
   });
 
+  it('com título, tem a borda do modelo 2: cantos prata e vermelho ligados por uma linha fina, e a foto fica dentro dela', async () => {
+    const saida = await montarStory(await fotoVermelha(), { titulo: 'Arena Vale abre as inscrições', aba: 'arena' });
+    const { data, info } = await sharp(saida).raw().toBuffer({ resolveWithObject: true });
+    const rgb = (x: number, y: number) => {
+      const i = (y * info.width + x) * info.channels;
+      return [data[i], data[i + 1], data[i + 2]];
+    };
+    const [r1, g1, b1] = rgb(120, 192); // canto de cima à esquerda: prata
+    expect(Math.min(r1, g1, b1)).toBeGreaterThan(110);
+    expect(Math.abs(r1 - b1)).toBeLessThan(30);
+    const [r2, g2] = rgb(960, 192); // canto de cima à direita: vermelho
+    expect(r2).toBeGreaterThan(180);
+    expect(g2).toBeLessThan(80);
+    const linha = rgb(71, 960); // linha fina da esquerda, no meio da altura
+    const fora = rgb(40, 960); // fora da borda: só o fundo escuro
+    expect(linha[1]).toBeGreaterThan(fora[1] + 40);
+    expect(linha[2]).toBeGreaterThan(fora[2] + 40);
+  });
+
   it('título enorme continua cabendo e a foto aparece no meio', async () => {
     const titulo = 'Uma notícia com um título muito comprido que não para nunca '.repeat(4);
     const saida = await montarStory(await fotoVermelha(), { titulo, aba: 'mundo' });

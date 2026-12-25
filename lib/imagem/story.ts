@@ -48,7 +48,7 @@ async function texto(conteudo: string, cor: string, px: number, forte: boolean, 
 /** Título em CAIXA ALTA: diminui a letra até caber em ALTURA_TITULO; se nem assim couber, corta no fim com reticências. */
 const ALTURA_TITULO = 420;
 async function titulo(t: string) {
-  const largura = W - MARGEM * 2;
+  const largura = W - (MARGEM + 30) * 2; // folga para a borda
   const limpo = t.replace(/\s+/g, ' ').trim().toLocaleUpperCase('pt-BR');
   for (const px of [104, 92, 80, 70, 62]) {
     const r = await texto(limpo, '#FFFFFF', px, true, largura);
@@ -74,6 +74,25 @@ async function selo(aba: string | null | undefined) {
     .png()
     .toBuffer();
   return { png: faixa, w, h };
+}
+
+/**
+ * Borda igual à do modelo 2 do assistente (pedido do proprietário em 25/12/2026): quatro cantos,
+ * prata e vermelho, ligados por uma linha prata fina. O texto do Story fica todo dentro dela.
+ */
+const BORDA_TOPO = 190;
+const BORDA_PE = H - 190;
+const CANTO = 90;
+function borda(): Buffer {
+  const x0 = MARGEM, x1 = W - MARGEM, y0 = BORDA_TOPO, y1 = BORDA_PE;
+  const barra = (x: number, y: number, w: number, h: number, cor: string) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${cor}"/>`;
+  const canto = (x: number, y: number, dx: 1 | -1, dy: 1 | -1, cor: string) =>
+    barra(dx > 0 ? x : x - CANTO, dy > 0 ? y : y - 4, CANTO, 4, cor) + barra(dx > 0 ? x : x - 4, dy > 0 ? y : y - CANTO, 4, CANTO, cor);
+  const CINZA = '#8a8d96';
+  return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">
+<rect x="${x0 + 1}" y="${y0 + 1}" width="${x1 - x0 - 2}" height="${y1 - y0 - 2}" fill="none" stroke="${PRATA}" stroke-opacity="0.45" stroke-width="2"/>
+${canto(x0, y0, 1, 1, CINZA)}${canto(x1, y0, -1, 1, VERMELHO)}${canto(x0, y1, 1, -1, VERMELHO)}${canto(x1, y1, -1, -1, CINZA)}
+</svg>`);
 }
 
 /**
@@ -106,11 +125,12 @@ export async function montarStory(bytes: Uint8Array, conteudo?: TextoStory): Pro
   // A foto ocupa o espaço que sobra entre o título e o endereço do site.
   const topoFoto = topoTitulo + t.h + 48;
   const altFoto = Math.max(200, topoSite - 48 - topoFoto);
-  const frente = await sharp(fonte).resize(W, altFoto, { fit: 'inside' }).toBuffer();
+  const frente = await sharp(fonte).resize(W - (MARGEM + 20) * 2, altFoto, { fit: 'inside' }).toBuffer(); // a foto fica dentro da borda
   const { width = W, height = altFoto } = await sharp(frente).metadata();
 
   const saida = await sharp(fundo)
     .composite([
+      { input: borda(), left: 0, top: 0 },
       { input: s.png, left: Math.round((W - s.w) / 2), top: topoSelo },
       { input: t.png, left: Math.round((W - t.w) / 2), top: topoTitulo },
       { input: frente, left: Math.round((W - width) / 2), top: topoFoto + Math.round((altFoto - height) / 2) },
