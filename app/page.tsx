@@ -70,6 +70,8 @@ export default async function Home() {
       <Banner capaUrl={config.capaUrl} whatsapp={config.whatsapp} proximo={proximoJogo} noticias={noticiasDaTelaInicial(arena, mundo)} />
       {/* Sem equipe de transmissão no momento: o player só aparece aqui quando há live no ar. */}
       {aoVivo && <AoVivo aoVivo embed={embedAoVivo(config.youtubeChannelId)} linkAssistir={linkAssistirAoVivo(config)} proxima={proxima} />}
+      {/* Logo abaixo da foto inicial: o circuito dos esportes mostra de cara do que o site trata. */}
+      <Modalidades />
       <QuemSomos fotos={fotosServicos} />
       <AgoraNaArena noticias={arena} />
       <EsporteMundial noticias={mundo} />
@@ -78,7 +80,6 @@ export default async function Home() {
       <BannerTorneio whatsapp={config.whatsapp} />
       <UltimosVideos videos={videos} externos={externos} channelUrl={`https://www.youtube.com/${config.youtubeHandle}`} />
       <FotosDosJogos albuns={albunsHome} />
-      <Modalidades />
       <SeuCampeonato whatsapp={config.whatsapp} />
       <ProjetoSocialHome whatsapp={config.whatsapp} />
       <AtletasDestaques destaques={destaques} />
