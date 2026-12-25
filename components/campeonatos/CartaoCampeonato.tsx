@@ -34,7 +34,7 @@ export function CartaoCampeonato({ c, nomeModalidade }: { c: ResumoCampeonato; n
       />
       <div className="grid min-w-0 justify-items-start gap-2 text-left">
         <span className="font-rotulo text-sm font-bold uppercase tracking-wider text-av-cinza">{[modalidade, c.categoria, c.ano].filter(Boolean).join(' · ')}</span>
-        <strong className="break-words font-display text-2xl font-extrabold uppercase leading-tight sm:text-3xl">{c.nome}</strong>
+        <strong className="break-words [overflow-wrap:anywhere] font-display text-2xl font-extrabold uppercase leading-tight sm:text-3xl">{c.nome}</strong>
         {c.encerrado ? (
           <span className="rounded-full border border-av-linha px-3 py-1 font-rotulo text-xs font-bold uppercase tracking-wider text-av-cinza">Encerrado</span>
         ) : (

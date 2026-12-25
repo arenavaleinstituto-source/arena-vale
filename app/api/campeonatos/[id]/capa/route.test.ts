@@ -44,9 +44,15 @@ import { DELETE, POST } from './route';
 
 const ctx = (id = CAMP) => ({ params: Promise.resolve({ id }) });
 
-function enviar(o: { tamanho?: number; tipo?: string; id?: string } = {}) {
+const JPEG = [0xff, 0xd8, 0xff, 0xe0];
+const PNG = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+const SVG = [...new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>')];
+
+function enviar(o: { tamanho?: number; tipo?: string; id?: string; inicio?: number[] } = {}) {
   const fd = new FormData();
-  fd.set('arquivo', new Blob([new Uint8Array(o.tamanho ?? 10)], { type: o.tipo ?? 'image/jpeg' }), 'arte.jpg');
+  const bytes = new Uint8Array(Math.max(o.tamanho ?? 10, (o.inicio ?? JPEG).length));
+  bytes.set(o.inicio ?? JPEG);
+  fd.set('arquivo', new Blob([bytes], { type: o.tipo ?? 'image/jpeg' }), 'arte.jpg');
   return POST(new Request(`http://x/api/campeonatos/${o.id ?? CAMP}/capa`, { method: 'POST', body: fd }), ctx(o.id));
 }
 const tirar = () => DELETE(new Request(`http://x/api/campeonatos/${CAMP}/capa`, { method: 'DELETE' }), ctx());
@@ -105,6 +111,26 @@ describe('POST /api/campeonatos/[id]/capa', () => {
     const url = `https://cdn.test/${uploads[0].caminho}`;
     expect(await r.json()).toEqual({ ok: true, url });
     expect(updates).toEqual([{ capa_url: url }]);
+  });
+
+  it('SVG declarado como imagem é recusado e nada é gravado', async () => {
+    const r = await enviar({ tipo: 'image/svg+xml', inicio: SVG });
+    expect(r.status).toBe(400);
+    expect((await r.json()).erro).toBe('A arte precisa ser JPG, PNG ou WEBP.');
+    expect(uploads).toEqual([]);
+  });
+
+  it('arquivo que diz ser JPG mas é outra coisa é recusado', async () => {
+    const r = await enviar({ tipo: 'image/jpeg', inicio: SVG });
+    expect(r.status).toBe(400);
+    expect(uploads).toEqual([]);
+  });
+
+  it('PNG é guardado como PNG, pelo conteúdo e não pelo que foi declarado', async () => {
+    const r = await enviar({ tipo: 'image/jpeg', inicio: PNG });
+    expect(r.status).toBe(200);
+    expect(uploads[0].tipo).toBe('image/png');
+    expect(uploads[0].caminho).toMatch(new RegExp(`^capas/${CAMP}-\\d+\\.png$`));
   });
 
   it('cada troca grava um arquivo com nome novo (o navegador não mostra a arte antiga)', async () => {

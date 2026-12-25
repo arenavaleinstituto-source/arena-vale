@@ -81,7 +81,7 @@ export type PaginaCampeonato = {
 };
 
 const COLUNAS_PAGINA =
-  'id,slug,nome,ano,categoria,modalidade,logo_url,capa_url,status,tipo,formato,regulamento,visivel,ordem_sorteio,' +
+  'id,slug,nome,ano,categoria,modalidade,logo_url,status,tipo,formato,regulamento,visivel,ordem_sorteio,' +
   'inscricoes(status,time:times(id,nome,sigla,escudo_url,escudo_cor)),' +
   'jogos(id,ordem,fase,grupo,rodada,data,local,time_casa_id,time_visitante_id,status,placar_casa,placar_visitante,penaltis_casa,penaltis_visitante,wo,parciais,vaga_casa,vaga_visitante,vaga_manual,jogo_volta_de,' +
   'casa:times!jogos_time_casa_id_fkey(id,nome,sigla,escudo_url,escudo_cor),fora:times!jogos_time_visitante_id_fkey(id,nome,sigla,escudo_url,escudo_cor))';

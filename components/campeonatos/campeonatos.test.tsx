@@ -102,6 +102,13 @@ describe('CartaoCampeonato', () => {
     expect(nome).not.toHaveClass('truncate');
   });
 
+  it('palavra única muito comprida também quebra (não corta no celular)', () => {
+    render(<CartaoCampeonato c={resumo({ nome: 'SUPERCAMPEONATOVALEENSEDEFUTSAL' })} />);
+    const nome = screen.getByText('SUPERCAMPEONATOVALEENSEDEFUTSAL');
+    expect(nome).toHaveClass('[overflow-wrap:anywhere]');
+    expect(nome.parentElement).toHaveClass('min-w-0');
+  });
+
   it('ordem: moldura, modalidade e ano, nome, fase', () => {
     render(<CartaoCampeonato c={resumo({})} nomeModalidade="Futsal" />);
     const texto = screen.getByRole('link').textContent ?? '';

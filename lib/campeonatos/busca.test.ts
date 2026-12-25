@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { faseAtual } from './busca';
+import { buscarCampeonatoPorSlug, faseAtual } from './busca';
 
 describe('faseAtual', () => {
   it('é a fase do primeiro jogo não encerrado, pela ordem', () => {
@@ -18,5 +18,22 @@ describe('faseAtual', () => {
   });
   it('tudo encerrado → sem fase atual', () => {
     expect(faseAtual([{ fase: 'Final', ordem: 1, status: 'finalizado', rodada: null }])).toBeNull();
+  });
+});
+
+describe('buscarCampeonatoPorSlug', () => {
+  it('não pede a arte de divulgação: a página do evento não a usa e segue de pé mesmo sem a migração 0032', async () => {
+    const pedidas: string[] = [];
+    const sb = {
+      from: () => ({
+        select: (colunas: string) => {
+          pedidas.push(colunas);
+          return { eq: () => ({ maybeSingle: async () => ({ data: null, error: null }) }) };
+        },
+      }),
+    };
+    await buscarCampeonatoPorSlug('copa-x', sb as never);
+    expect(pedidas).toHaveLength(1);
+    expect(pedidas[0]).not.toContain('capa_url');
   });
 });

@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { createAdminClient, createClient } from '@/lib/supabase/server';
 import { UUID_RE } from '@/lib/midia/galeria';
 import { lerArquivoDoFormulario } from '@/lib/imagem/receber-escudo';
-import { guardarCapa } from '@/lib/imagem/receber-capa';
+import { formatoDaArte, guardarCapa } from '@/lib/imagem/receber-capa';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
@@ -32,10 +32,13 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
 
   const lido = lerArquivoDoFormulario(await req.formData().catch(() => null));
   if ('erro' in lido) return erro(400, lido.erro);
+  const bytes = new Uint8Array(await lido.arquivo.arrayBuffer());
+  const formato = formatoDaArte(bytes);
+  if (!formato) return erro(400, 'A arte precisa ser JPG, PNG ou WEBP.');
 
   try {
     const admin = createAdminClient(quem.userId);
-    const url = await guardarCapa(admin, id, lido.arquivo);
+    const url = await guardarCapa(admin, id, bytes, formato);
     const { error } = await admin.from('campeonatos').update({ capa_url: url }).eq('id', id);
     if (error) throw new Error(error.message);
     return NextResponse.json({ ok: true, url });
