@@ -1,6 +1,6 @@
 # Assistente do Instagram: notícias dos robôs no Story e no feed
 
-**Data:** 2026-12-24 · **Situação:** desenho aguardando aprovação do dono
+**Data:** 2026-12-24 · **Situação:** desenho aprovado pelo dono em 24/12/2026 ("pode instalar o programa", depois de ver o plano)
 **Contexto:** os robôs do Telegram e do WhatsApp já transformam mensagens em rascunhos de notícia (`noticias.status = 'rascunho'`). Hoje a coordenação revisa cada um no painel, publica no site e, se quiser, posta o Story pelo botão do painel (imagem com o título escrito, `lib/imagem/story.ts`). O dono quer um assistente que faça esse caminho com ele: leia a notícia, ofereça ajustes, poste no Instagram e guarde o registro.
 
 ## Intenção
@@ -22,7 +22,7 @@
 - Versão pelo celular, sozinha, sem o computador: precisa da API paga da Anthropic. Fica para quando o dono pedir.
 - Postagem automática sem aprovação.
 - Marcação de perfis, carrossel, agendamento para mais tarde.
-- Editar o vídeo em si (cortes, legendas, texto correndo por cima). O vídeo vai como veio; o que muda é a capa.
+- Editar o vídeo em si (cortes, legendas, texto correndo por cima). O vídeo vai como veio; só ganha a capa no começo.
 
 ## O que não pode acontecer (anti-metas)
 
@@ -102,6 +102,9 @@ Base: `scratchpad/modelo2/capa.html` (Story) e `feed.html` (feed), versões v3 e
 - Foto da capa: um quadro do próprio vídeo (o assistente escolhe um momento com rosto ou lance; o dono pode pedir outro momento ou mandar uma foto). O quadro é tirado pelo Edge do computador, sem programa novo.
 - Título da capa: no COM AJUSTES, o título em duas partes; no COMO ESTÁ, o título original, sem mudar palavras, dividido em duas linhas (início em branco, fim em vermelho).
 - A capa vai como **capa oficial do Reels** (`cover_url`): é o que aparece no feed antes de tocar e no grid do perfil.
+- A capa também é **colada no começo do vídeo**: o Reels abre com 1 segundo da capa parada e segue com o vídeo original (pedido do dono, 24/12/2026: "pode instalar o programa"). A montagem é feita no computador com o FFmpeg (grátis, já instalado pelo winget em `%LOCALAPPDATA%\Microsoft\WinGet\Packages\Gyan.FFmpeg_…\bin\ffmpeg.exe`; o script procura no PATH, depois em `FFMPEG_PATH`, depois nessa pasta).
+- O vídeo final sai em MP4 (H.264 + AAC), 1080x1920. Vídeo que não está em pé é encaixado no meio, com ele mesmo desfocado e escuro no fundo (o mesmo jeito do Story de foto). O som do vídeo começa depois do segundo da capa.
+- O vídeo montado sobe para o armazenamento do site para ter um endereço público (o Instagram exige) e fica guardado também em `C:\Edições do Claude\Vídeos já editados`, com o nome da notícia.
 - Uma cópia da capa fica em `C:\Edições do Claude\Vídeos já editados`, com o nome da notícia e `-capa` no fim, como manda o roteiro.
 - Story de vídeo não leva capa (o Story não tem capa no Instagram).
 
@@ -168,5 +171,5 @@ Opção `--banco testes|producao` em todos (padrão: `testes`). Em `testes`, `po
 2. Story de vídeo vai sem capa e sem texto por cima; no COM AJUSTES muda só o texto do site.
 3. PULAR deixa a notícia como rascunho no painel; ela só sai da lista do assistente.
 4. O registro fica no banco (tabela nova), não num arquivo do computador, para não se perder e poder aparecer no painel depois.
-5. A capa do Reels entra como capa oficial (a que aparece no feed e no grid), sem ser colada como primeiro segundo do vídeo. Colar dentro do vídeo exigiria instalar um programa de vídeo grátis; fica como opção se o dono quiser.
+5. A capa fica 1 segundo parada no começo do Reels.
 6. De 5 a 10 hashtags por post, sempre com `#arenavale`.
