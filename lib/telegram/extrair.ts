@@ -62,8 +62,22 @@ function fonteDe(o: TgOrigin | undefined): string | null {
   return o.chat.title || o.chat.username || null;
 }
 
+/** Linha só de traços (━━━, ───, ===, ---), que os canais usam para separar o rodapé de divulgação. */
+const SEPARADOR = /^\s*[━─═—_=~-]{5,}\s*$/;
+/** "🇧🇷 Nacionais | @CentralGols5": convite para seguir outro canal, no fim da mensagem. */
+const CONVITE = /^[\s\p{Extended_Pictographic}\p{Regional_Indicator}\uFE0F\u200D]*[\p{L}\p{N} .]{0,40}\|\s*@[\w.]+\s*$/u;
+
+/** Tira o rodapé de divulgação do canal de origem (pedido do proprietário em 25/12/2026); fonte e crédito da foto ficam. */
+function semRodape(texto: string): string {
+  let linhas = texto.split('\n');
+  const sep = linhas.findIndex((l) => SEPARADOR.test(l));
+  if (sep > 0) linhas = linhas.slice(0, sep);
+  while (linhas.length > 1 && (!linhas[linhas.length - 1].trim() || CONVITE.test(linhas[linhas.length - 1]))) linhas.pop();
+  return linhas.join('\n').trim();
+}
+
 export function extrairRascunho(msg: TgMessage): RascunhoTelegram {
-  const texto = (msg.text ?? msg.caption ?? '').trim();
+  const texto = semRodape((msg.text ?? msg.caption ?? '').trim());
   const linhas = texto.split('\n');
   const i = linhas.findIndex((l) => l.trim());
   // "#Futebol: 🔴 O STJD..." → "O STJD...": tira a hashtag de editoria e os emojis do começo.

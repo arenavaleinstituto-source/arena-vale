@@ -32,6 +32,22 @@ const CANAL: TgMessage = {
 };
 
 describe('extrairRascunho', () => {
+  it('tira o rodapé de divulgação do canal (linha de traços e "Nacionais | @canal"), mantendo fonte e foto', () => {
+    const caption =
+      'Cuiabá recusa segunda proposta do Cruzeiro por Lorenzo\nO Cuiabá até aceitou o valor, mas quer vender apenas 60%.\n\n🗞️ venecasagrande \n📸 AssCom Dourado\n━━━━━━━━━━━━━━━━━━\n🇧🇷 Nacionais | @CentralGols5\n🇪🇺 Internacionais | @CentraldosLinks2';
+    expect(extrairRascunho({ ...FOTO, caption }).descricao).toBe('O Cuiabá até aceitou o valor, mas quer vender apenas 60%.\n\n🗞️ venecasagrande \n📸 AssCom Dourado');
+  });
+
+  it('tira as linhas "Nacionais | @canal" do fim mesmo sem a linha de traços', () => {
+    const caption = 'Grêmio encaminha contratação\nO centroavante chega em janeiro.\n🇧🇷 Nacionais | @CentralGols5\n🇪🇺 Internacionais | @CentraldosLinks2';
+    expect(extrairRascunho({ ...FOTO, caption }).descricao).toBe('O centroavante chega em janeiro.');
+  });
+
+  it('não mexe em "|" ou @ no meio do texto da notícia', () => {
+    const caption = 'Placar final\nFlamengo 2 x 1 Vasco | gols de @pedro e Arrascaeta.\nJogo no Maracanã.';
+    expect(extrairRascunho({ ...FOTO, caption }).descricao).toBe('Flamengo 2 x 1 Vasco | gols de @pedro e Arrascaeta.\nJogo no Maracanã.');
+  });
+
   it('foto: a maior resolução vira o cartaz; fonte do chat', () => {
     const r = extrairRascunho(FOTO);
     expect(r).toMatchObject({ ref: '555:10', tipo_midia: 'foto', fotoFileId: 'p-grande', titulo: 'Golaço do meio de campo', descricao: 'Na final do estadual.', fonte: 'Gols do Mundo' });
