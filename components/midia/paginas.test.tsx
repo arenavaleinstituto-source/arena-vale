@@ -46,10 +46,8 @@ describe('página Projeto Social', () => {
     for (const trecho of [
       'Projeto Social ARENA VALE',
       'O esporte como ferramenta de transformação social',
-      '+1.200',
-      '20 anos',
-      '15+',
-      '100%',
+      'ACADESF',
+      'Associação Catarinense de Desenvolvimento do Futebol',
       'Iniciativas e apoio direto',
       'Inclusão através do esporte',
       'Educação e cidadania',
@@ -58,6 +56,9 @@ describe('página Projeto Social', () => {
     ]) {
       expect(texto).toContain(trecho);
     }
+    // Só os 20 anos são fato; os outros números aparecem como meta (25/12/2026).
+    for (const trecho of ['+20 anosDe história', '1.200Meta: jovens', '15Meta: comunidades', '100%Meta: gratuito']) expect(texto).toContain(trecho);
+    for (const numero of ['+1.200', '15+']) expect(texto).not.toContain(numero);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Projeto Social ARENA VALE');
     expect(screen.getByRole('link', { name: 'Inscrever criança / atleta' })).toHaveAttribute('href', '/inscricao');
     expect(screen.getByRole('link', { name: 'Apoiar o projeto social' }).getAttribute('href')).toMatch(/^https:\/\/wa\.me\/5547988444404\?text=/);

@@ -2,11 +2,19 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { BookOpen, Building2, HeartHandshake } from 'lucide-react';
 
+/** Instituição da própria ARENA VALE para os projetos sociais (não é patrocinadora). */
+export const INSTITUICAO_SOCIAL = {
+  sigla: 'ACADESF',
+  nome: 'Associação Catarinense de Desenvolvimento do Futebol',
+  texto: 'É a instituição da ARENA VALE para os projetos sociais.',
+};
+
+/** Os 20 anos são fato; o resto é meta e precisa dizer que é meta até haver resultado comprovado. */
 export const IMPACTO_SOCIAL = [
-  { valor: '+1.200', rotulo: 'Jovens beneficiados' },
-  { valor: '20 anos', rotulo: 'De histórico e dedicação' },
-  { valor: '15+', rotulo: 'Comunidades atendidas' },
-  { valor: '100%', rotulo: 'Gratuito para os atletas' },
+  { valor: '+20 anos', rotulo: 'De história' },
+  { valor: '1.200', rotulo: 'Meta: jovens beneficiados' },
+  { valor: '15', rotulo: 'Meta: comunidades atendidas' },
+  { valor: '100%', rotulo: 'Meta: gratuito para os atletas' },
 ];
 
 export const INICIATIVAS_SOCIAIS = [
@@ -20,6 +28,7 @@ type Props = { whatsapp: string; resultados?: ReactNode; titulo?: 'h1' | 'h2'; i
 /** Bloco do Projeto Social (home e página /projetosocial). `children` entra antes do apoio. */
 export function ProjetoSocialHome({ whatsapp, resultados, titulo = 'h2', id = 'projetosocial', children, completo = false }: Props) {
   const Titulo = titulo;
+  const Subtitulo = titulo === 'h1' ? 'h2' : 'h3';
   const apoiar = `https://wa.me/${whatsapp}?text=${encodeURIComponent('Olá! Quero apoiar o Projeto Social da ARENA VALE.')}`;
   return (
     <section className="faixa social" id={id}>
@@ -27,6 +36,11 @@ export function ProjetoSocialHome({ whatsapp, resultados, titulo = 'h2', id = 'p
         <div className="intro">
           <Titulo>Projeto Social ARENA VALE</Titulo>
           <p>O esporte como ferramenta de transformação social, apoio à formação de jovens talentos e integração comunitária no Vale.</p>
+        </div>
+        <div className="instituicao">
+          <Subtitulo>{INSTITUICAO_SOCIAL.sigla}</Subtitulo>
+          <b>{INSTITUICAO_SOCIAL.nome}</b>
+          <p>{INSTITUICAO_SOCIAL.texto}</p>
         </div>
         <div className="impacto">
           {IMPACTO_SOCIAL.map((i) => (

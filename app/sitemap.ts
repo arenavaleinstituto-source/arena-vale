@@ -2,6 +2,11 @@ import { MetadataRoute } from 'next';
 import { buscarAlbuns } from '@/lib/midia/galeria-busca';
 import { buscarCampeonatosPublicos } from '@/lib/campeonatos/busca';
 import { caminhoDoEvento } from '@/lib/campeonatos/caminho';
+import { enderecoDaModalidade } from '@/lib/midia/modalidades';
+import { buscarModalidades } from '@/lib/midia/modalidades-busca';
+
+/** Refaz a lista de hora em hora: evento escondido sai sem precisar publicar o site de novo. */
+export const revalidate = 3600;
 
 /**
  * SITEMAP
@@ -30,10 +35,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: '/agenda', changeFrequency: 'weekly', priority: 0.8 },
     { path: '/galeria', changeFrequency: 'weekly', priority: 0.7 },
     { path: '/modalidades', changeFrequency: 'weekly', priority: 0.7 },
-    { path: '/modalidades/futsal', changeFrequency: 'weekly', priority: 0.6 },
-    { path: '/modalidades/society', changeFrequency: 'weekly', priority: 0.6 },
-    { path: '/modalidades/basquete', changeFrequency: 'weekly', priority: 0.6 },
-    { path: '/modalidades/volei', changeFrequency: 'weekly', priority: 0.6 },
     { path: '/sobre', changeFrequency: 'monthly', priority: 0.6 },
     { path: '/projetosocial', changeFrequency: 'monthly', priority: 0.6 },
     { path: '/patrocinio', changeFrequency: 'monthly', priority: 0.6 },
@@ -43,13 +44,23 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: '/links', changeFrequency: 'monthly', priority: 0.3 },
   ];
 
-  const [albuns, campeonatos] = await Promise.all([buscarAlbuns(200).catch(() => []), buscarCampeonatosPublicos().catch(() => [])]);
+  const [albuns, campeonatos, modalidades] = await Promise.all([
+    buscarAlbuns(200).catch(() => []),
+    buscarCampeonatosPublicos().catch(() => []),
+    buscarModalidades(),
+  ]);
   return [
     ...paginas.map((pagina) => ({
       url: `${baseUrl}${pagina.path}`,
       lastModified: agora,
       changeFrequency: pagina.changeFrequency,
       priority: pagina.priority,
+    })),
+    ...modalidades.map((m) => ({
+      url: `${baseUrl}/modalidades/${enderecoDaModalidade(m.slug)}`,
+      lastModified: agora,
+      changeFrequency: 'weekly' as const,
+      priority: 0.6,
     })),
     ...campeonatos.map((c) => ({
       url: `${baseUrl}${caminhoDoEvento(c)}`,
