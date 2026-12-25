@@ -85,7 +85,7 @@ export async function fotografarHtml(html: string, largura: number, altura: numb
     await enviar('Emulation.setDeviceMetricsOverride', { width: largura, height: altura, deviceScaleFactor: 1, mobile: false });
     await enviar('Page.enable');
     await enviar('Page.navigate', { url: pathToFileURL(pagina).href });
-    const pronto = await enviar<{ result: { value: boolean } }>('Runtime.evaluate', {
+    const pronto = await enviar<{ result: { value: string } }>('Runtime.evaluate', {
       awaitPromise: true,
       returnByValue: true,
       expression: `(async () => {
@@ -94,10 +94,12 @@ export async function fotografarHtml(html: string, largura: number, altura: numb
         await Promise.all([...document.images].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
         const fundos = [...document.querySelectorAll('.foto')].map(e => getComputedStyle(e).backgroundImage.match(/url\\("?(.*?)"?\\)/)?.[1]).filter(Boolean);
         await Promise.all(fundos.map(u => new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = u; })));
-        return true;
+        return typeof window.__ajustar === 'function' ? window.__ajustar() : '';
       })()`,
     });
-    if (!pronto.result.value) throw new Error('A página não terminou de carregar.');
+    // Texto devolvido = a página avisou que algo não coube (ex.: título longo demais).
+    if (typeof pronto.result.value !== 'string') throw new Error('A página não terminou de carregar.');
+    if (pronto.result.value) throw new Error(pronto.result.value);
     await esperar(150);
     const foto = await enviar<{ data: string }>('Page.captureScreenshot', { format: 'jpeg', quality: 90, clip: { x: 0, y: 0, width: largura, height: altura, scale: 1 } });
     return Buffer.from(foto.data, 'base64');

@@ -6,7 +6,8 @@
 /** Postagens por dia, Story e feed somados (pedido do dono). */
 export const LIMITE_DIA = 40;
 
-export type Destino = 'story' | 'feed' | 'os-dois';
+/** 'site' publica só no site, sem Instagram (notícia sem foto nem vídeo, por exemplo). */
+export type Destino = 'story' | 'feed' | 'os-dois' | 'site';
 
 export const PE_COMPLETO = 'NOTÍCIA COMPLETA EM ARENAVALE.COM.BR';
 export const PE_CURTO = 'ARENAVALE.COM.BR';
@@ -19,7 +20,7 @@ export function vagasDoDia(postadosUltimas24h: number, storiesDoPainel24h: numbe
 }
 
 export function postagensDoDestino(d: Destino): number {
-  return d === 'os-dois' ? 2 : 1;
+  return d === 'os-dois' ? 2 : d === 'site' ? 0 : 1;
 }
 
 const paragrafos = (t: string) => t.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);

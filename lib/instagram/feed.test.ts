@@ -63,4 +63,18 @@ describe('publicarFeed', () => {
     const r = await publicarFeed({ tipo: 'imagem', image_url: 'x' }, 'L', p, 30000);
     expect(r).toEqual({ status: 'erro', erro: 'Invalid parameter' });
   });
+
+  it('a resposta da publicação se perde mas o Instagram publicou: conta como publicado', async () => {
+    const p = portas({ publicarContainer: vi.fn().mockRejectedValue(new Error('tempo esgotado')) }, ['FINISHED', 'PUBLISHED']);
+    const r = await publicarFeed({ tipo: 'imagem', image_url: 'https://cdn.test/f.jpg' }, 'L', p, 30000);
+    expect(r.status).toBe('publicado');
+  });
+
+  it('a publicação falha e não dá para saber se saiu: pede para conferir antes de repetir', async () => {
+    const p = portas({ publicarContainer: vi.fn().mockRejectedValue(new Error('tempo esgotado')) }, ['FINISHED']);
+    p.statusContainer = vi.fn().mockResolvedValueOnce('FINISHED').mockRejectedValueOnce(new Error('sem rede'));
+    const r = await publicarFeed({ tipo: 'imagem', image_url: 'https://cdn.test/f.jpg' }, 'L', p, 30000);
+    expect(r.status).toBe('erro');
+    expect(r.erro).toMatch(/confira no Instagram/i);
+  });
 });

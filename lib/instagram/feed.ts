@@ -39,7 +39,15 @@ export async function publicarFeed(midia: MidiaFeed, legenda: string, p: PortasF
       if (p.agora() + INTERVALO > fim) return { status: 'erro', erro: 'O Instagram demorou demais para processar. Tente de novo daqui a pouco.' };
       await p.esperar(INTERVALO);
     }
-    return { status: 'publicado', instagramId: await p.publicarContainer(conta, container) };
+    try {
+      return { status: 'publicado', instagramId: await p.publicarContainer(conta, container) };
+    } catch (e) {
+      // A resposta pode ter se perdido depois de o Instagram publicar: pergunta antes de chamar de erro.
+      const depois = await p.statusContainer(conta, container).catch(() => null);
+      if (depois === 'PUBLISHED') return { status: 'publicado', instagramId: '' };
+      const motivo = e instanceof Error ? e.message : 'Falha ao falar com o Instagram.';
+      return { status: 'erro', erro: depois ? motivo : `${motivo} Confira no Instagram se a postagem saiu antes de tentar de novo.` };
+    }
   } catch (e) {
     return { status: 'erro', erro: e instanceof Error ? e.message : 'Falha ao falar com o Instagram.' };
   }

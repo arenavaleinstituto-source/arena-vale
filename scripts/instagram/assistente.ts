@@ -5,7 +5,7 @@
  *   npm run instagram -- listar  [--banco testes|producao]
  *   npm run instagram -- quadros <id>
  *   npm run instagram -- previa  <id> --destino story|feed|os-dois --modelo 1|2 [--dados arquivo.json]
- *   npm run instagram -- postar  <id> --destino story|feed|os-dois --modelo 1|2 [--dados arquivo.json]
+ *   npm run instagram -- postar  <id> --destino story|feed|os-dois|site --modelo 1|2 [--dados arquivo.json]
  *   npm run instagram -- pular   <id>
  *   npm run instagram -- semear              (só no banco TESTES: 3 rascunhos de teste)
  *
@@ -31,7 +31,7 @@ function lerArgs(argv: string[]): Args {
   const banco = flag('banco') ?? 'testes';
   if (banco !== 'testes' && banco !== 'producao') throw new Error('--banco precisa ser testes ou producao.');
   const destino = flag('destino');
-  if (destino && !['story', 'feed', 'os-dois'].includes(destino)) throw new Error('--destino precisa ser story, feed ou os-dois.');
+  if (destino && !['story', 'feed', 'os-dois', 'site'].includes(destino)) throw new Error('--destino precisa ser story, feed, os-dois ou site.');
   const modelo = flag('modelo') ?? '1';
   if (modelo !== '1' && modelo !== '2') throw new Error('--modelo precisa ser 1 ou 2.');
   const id = resto.find((r, i) => !r.startsWith('--') && !resto[i - 1]?.startsWith('--'));
@@ -39,7 +39,7 @@ function lerArgs(argv: string[]): Args {
 }
 
 async function opcoes(a: Args): Promise<OpcoesPostar> {
-  if (!a.destino) throw new Error('Falta --destino (story, feed ou os-dois).');
+  if (!a.destino) throw new Error('Falta --destino (story, feed, os-dois ou site).');
   const dados = a.dados ? (JSON.parse(await readFile(a.dados, 'utf8')) as ArquivoDados) : {};
   return montarOpcoes({ destino: a.destino, modelo: a.modelo, ensaio: a.banco === 'testes' }, dados);
 }
@@ -102,6 +102,7 @@ async function executar(a: Args): Promise<unknown> {
       const r = await p.noticia(exigirId(a));
       if (!r) throw new Error('Notícia não encontrada.');
       const o = await opcoes(a);
+      if (o.destino === 'site') throw new Error('SÓ NO SITE não tem imagem para prévia.');
       const pasta = await pastaDaNoticia(r.id);
       const saida: Record<string, string> = {};
       if (o.destino !== 'feed' && !r.video_url) saida.story = await imagemStory(r, o, pasta);

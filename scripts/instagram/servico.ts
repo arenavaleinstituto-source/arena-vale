@@ -4,6 +4,7 @@
  */
 import { limparHashtags, montarLegenda, vagasDoDia, type Destino } from '../../lib/instagram/assistente';
 import type { MidiaFeed } from '../../lib/instagram/feed';
+import type { NoticiaStory, StatusStory } from '../../lib/instagram/story';
 
 export type Rascunho = {
   id: string;
@@ -16,6 +17,9 @@ export type Rascunho = {
   video_url: string | null;
   fonte: string | null;
   created_at: string;
+  /** Andamento de um Story já começado (vídeo que o Instagram ainda processava). */
+  story_status?: StatusStory | null;
+  story_container_id?: string | null;
 };
 
 /** Texto do COM AJUSTES, escrito pelo redator e aprovado pelo dono. */
@@ -47,6 +51,19 @@ export function montarOpcoes(base: { destino: Destino; modelo: 1 | 2; ensaio: bo
   return { ...base, hashtags: dados.hashtags ?? [], fotoArquivo: dados.fotoArquivo, ajuste };
 }
 
+/** Notícia no formato do Story, com o andamento guardado: um vídeo que ficou processando é retomado, não reenviado. */
+export function noticiaDoStory(r: Rascunho, midia: { image_url: string } | { video_url: string }): NoticiaStory {
+  return {
+    id: r.id,
+    titulo: r.titulo,
+    aba: r.aba,
+    video_url: 'video_url' in midia ? midia.video_url : null,
+    imagem_url: 'image_url' in midia ? midia.image_url : r.imagem_url,
+    story_status: r.story_status ?? null,
+    story_container_id: r.story_container_id ?? null,
+  };
+}
+
 export type Resultado = { ok: boolean; instagramId?: string; erro?: string };
 
 export type LinhaRegistro = {
@@ -59,8 +76,8 @@ export type LinhaRegistro = {
 };
 
 export type PortasAssistente = {
-  /** Rascunhos dos robôs (Telegram e WhatsApp), mais antigos primeiro. */
-  rascunhos(): Promise<Rascunho[]>;
+  /** Rascunhos dos robôs (Telegram e WhatsApp), mais antigos primeiro, a partir da posição `desde`. */
+  rascunhos(desde: number, quantos: number): Promise<Rascunho[]>;
   /** Quais destas notícias já têm alguma linha no registro. */
   comRegistro(ids: string[]): Promise<string[]>;
   noticia(id: string): Promise<Rascunho | null>;
@@ -78,11 +95,20 @@ export type PortasAssistente = {
   registrar(l: LinhaRegistro): Promise<void>;
 };
 
+const PAGINA = 50;
+
+/** Até 50 rascunhos ainda sem decisão. Os pulados continuam rascunho, então procura página a página. */
 export async function listar(p: PortasAssistente): Promise<{ rascunhos: Rascunho[]; vagas: number }> {
-  const todos = await p.rascunhos();
-  const decididos = new Set(await p.comRegistro(todos.map((r) => r.id)));
+  const novos: Rascunho[] = [];
+  for (let desde = 0; novos.length < PAGINA; desde += PAGINA) {
+    const pagina = await p.rascunhos(desde, PAGINA);
+    if (!pagina.length) break;
+    const decididos = new Set(await p.comRegistro(pagina.map((r) => r.id)));
+    novos.push(...pagina.filter((r) => !decididos.has(r.id)));
+    if (pagina.length < PAGINA) break;
+  }
   const dia = await p.contarDia();
-  return { rascunhos: todos.filter((r) => !decididos.has(r.id)), vagas: vagasDoDia(dia.postados, dia.storiesPainel) };
+  return { rascunhos: novos.slice(0, PAGINA), vagas: vagasDoDia(dia.postados, dia.storiesPainel) };
 }
 
 const paragrafosDe = (t: string) => t.split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean);
@@ -97,9 +123,20 @@ function legendaDe(r: Rascunho, o: OpcoesPostar): string {
   );
 }
 
+/** Título e texto novos do COM AJUSTES; no COMO ESTÁ a notícia vai como veio. */
+function camposDoSite(o: OpcoesPostar): { titulo?: string; descricao?: string } {
+  const a = o.ajuste;
+  if (!a) return {};
+  return { titulo: `${a.parte1} ${a.parte2}`.trim(), descricao: [...a.paragrafos, ...(a.fonte ? [`Fonte: ${a.fonte}`] : [])].join('\n\n') };
+}
+
 export async function postar(id: string, o: OpcoesPostar, p: PortasAssistente): Promise<{ feitos: string[]; erros: string[] }> {
   const r = await p.noticia(id);
   if (!r) return { feitos: [], erros: ['Notícia não encontrada.'] };
+  if (o.destino === 'site') {
+    await p.publicarNoSite(id, camposDoSite(o));
+    return { feitos: ['SITE'], erros: [] };
+  }
   if (!r.imagem_url && !r.video_url) return { feitos: [], erros: ['A notícia não tem foto nem vídeo para o Instagram.'] };
 
   const ja = await p.jaPostado(id);
@@ -112,11 +149,7 @@ export async function postar(id: string, o: OpcoesPostar, p: PortasAssistente): 
   if (vagas === 0) return { feitos: [], erros: [`Acabaram as postagens de hoje (limite de 40).`] };
   if (precisa > vagas) return { feitos: [], erros: [vagas === 1 ? 'Só resta 1 postagem hoje.' : `Só restam ${vagas} postagens hoje.`] };
 
-  const a = o.ajuste;
-  await p.publicarNoSite(
-    id,
-    a ? { titulo: `${a.parte1} ${a.parte2}`.trim(), descricao: [...a.paragrafos, ...(a.fonte ? [`Fonte: ${a.fonte}`] : [])].join('\n\n') } : {},
-  );
+  await p.publicarNoSite(id, camposDoSite(o));
 
   const feitos: string[] = [];
   const erros: string[] = [];
@@ -137,8 +170,14 @@ export async function postar(id: string, o: OpcoesPostar, p: PortasAssistente): 
         await p.registrar({ noticia_id: id, destino, modelo: o.modelo, decisao: 'ensaio' });
         feitos.push(`${nome} (ensaio)`);
       } else if (resultado.ok) {
-        await p.registrar({ noticia_id: id, destino, modelo: o.modelo, decisao: 'postado', instagram_id: resultado.instagramId });
         feitos.push(nome);
+        try {
+          await p.registrar({ noticia_id: id, destino, modelo: o.modelo, decisao: 'postado', instagram_id: resultado.instagramId });
+        } catch (e) {
+          // Já está no Instagram: anotar como erro faria um novo postar repetir a postagem.
+          erros.push(`${nome}: POSTADO no Instagram, mas não consegui anotar (${mensagem(e)}). Não rode o postar de novo para esta notícia.`);
+        }
+        continue;
       } else {
         throw new Error(resultado.erro ?? 'O Instagram recusou.');
       }

@@ -11,17 +11,17 @@ import sharp from 'sharp';
 import { dividirTitulo, peDaImagem, slugArquivo } from '../../lib/instagram/assistente';
 import { publicarFeed } from '../../lib/instagram/feed';
 import { portasFeed, portasStory } from '../../lib/instagram/portas';
-import { publicarStory, type NoticiaStory } from '../../lib/instagram/story';
+import { publicarStory } from '../../lib/instagram/story';
 import { montarStory } from '../../lib/imagem/story';
 import { carregarEnvTeste, REF_PRODUCAO } from '../db/teste-env';
 import { fotografarHtml } from './edge';
 import { htmlModelo2, type Formato } from './molde/modelo2';
-import type { OpcoesPostar, PortasAssistente, Rascunho } from './servico';
+import { noticiaDoStory, type OpcoesPostar, type PortasAssistente, type Rascunho } from './servico';
 import { montarReels, tirarQuadros } from './video';
 
 export type Banco = 'testes' | 'producao';
 
-const CAMPOS = 'id, titulo, descricao, aba, origem, tipo_midia, imagem_url, video_url, fonte, created_at';
+const CAMPOS = 'id, titulo, descricao, aba, origem, tipo_midia, imagem_url, video_url, fonte, created_at, story_status, story_container_id';
 const BUCKET = 'noticias';
 /** Onde ficam as cópias dos vídeos e capas prontos (regra das capas, CLAUDE.md). */
 const PASTA_EDITADOS = 'C:\\Edições do Claude\\Vídeos já editados';
@@ -138,8 +138,15 @@ export function portasAssistente(admin: SupabaseClient, banco: Banco): PortasAss
   const desde = () => new Date(Date.now() - 86400000).toISOString();
 
   return {
-    async rascunhos() {
-      const { data, error } = await admin.from('noticias').select(CAMPOS).eq('status', 'rascunho').in('origem', ['telegram', 'whatsapp']).order('created_at', { ascending: true }).limit(50);
+    async rascunhos(desde, quantos) {
+      const { data, error } = await admin
+        .from('noticias')
+        .select(CAMPOS)
+        .eq('status', 'rascunho')
+        .in('origem', ['telegram', 'whatsapp'])
+        .order('created_at', { ascending: true })
+        .order('id', { ascending: true })
+        .range(desde, desde + quantos - 1);
       if (error) throw new Error(error.message);
       return (data ?? []) as Rascunho[];
     },
@@ -150,7 +157,8 @@ export function portasAssistente(admin: SupabaseClient, banco: Banco): PortasAss
       return [...new Set((data ?? []).map((l) => l.noticia_id as string))];
     },
     async noticia(id) {
-      const { data } = await admin.from('noticias').select(CAMPOS).eq('id', id).maybeSingle();
+      const { data, error } = await admin.from('noticias').select(CAMPOS).eq('id', id).maybeSingle();
+      if (error) throw new Error(`Não consegui ler a notícia: ${error.message}`);
       return (data as Rascunho | null) ?? null;
     },
     async contarDia() {
@@ -161,8 +169,10 @@ export function portasAssistente(admin: SupabaseClient, banco: Banco): PortasAss
       return { postados: feed.count ?? 0, storiesPainel: stories.count ?? 0 };
     },
     async jaPostado(id) {
-      const { data } = await admin.from('instagram_postagens').select('destino').eq('noticia_id', id).eq('decisao', 'postado');
-      const { data: n } = await admin.from('noticias').select('story_status').eq('id', id).maybeSingle();
+      // Uma consulta que falha não pode virar "ainda não foi": isso repetiria a postagem.
+      const { data, error } = await admin.from('instagram_postagens').select('destino').eq('noticia_id', id).eq('decisao', 'postado');
+      const { data: n, error: erroN } = await admin.from('noticias').select('story_status').eq('id', id).maybeSingle();
+      if (error || erroN) throw new Error(`Não consegui conferir o que já foi postado: ${(error ?? erroN)!.message}`);
       const destinos = (data ?? []).map((l) => l.destino as string);
       return { story: destinos.includes('story') || n?.story_status === 'publicado', feed: destinos.includes('feed') || destinos.includes('reels') };
     },
@@ -183,15 +193,7 @@ export function portasAssistente(admin: SupabaseClient, banco: Banco): PortasAss
       return { video_url: await subir(r.id, 'reels.mp4', video, 'video/mp4'), cover_url: await subir(r.id, 'capa.jpg', capa, 'image/jpeg') };
     },
     async postarStory(r, midia) {
-      const n: NoticiaStory = {
-        id: r.id,
-        titulo: r.titulo,
-        aba: r.aba,
-        video_url: 'video_url' in midia ? midia.video_url : null,
-        imagem_url: 'image_url' in midia ? midia.image_url : r.imagem_url,
-        story_status: null,
-        story_container_id: null,
-      };
+      const n = noticiaDoStory(r, midia);
       const pronta = 'image_url' in midia ? midia.image_url : '';
       const res = await publicarStory(n, { ...portasStory(admin), prepararImagem: async () => pronta }, 180000);
       if (res.status === 'publicado') return { ok: true };

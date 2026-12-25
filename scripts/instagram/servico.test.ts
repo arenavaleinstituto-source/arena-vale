@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { listar, montarOpcoes, postar, pular, type OpcoesPostar, type PortasAssistente, type Rascunho } from './servico';
+import { listar, montarOpcoes, noticiaDoStory, postar, pular, type OpcoesPostar, type PortasAssistente, type Rascunho } from './servico';
 
 const R: Rascunho = {
   id: 'n1',
@@ -16,7 +16,7 @@ const R: Rascunho = {
 
 function portas(over: Partial<PortasAssistente> = {}, noticia: Rascunho = R) {
   const p: PortasAssistente = {
-    rascunhos: vi.fn().mockResolvedValue([R, { ...R, id: 'n2' }]),
+    rascunhos: vi.fn().mockImplementation(async (desde: number) => (desde === 0 ? [R, { ...R, id: 'n2' }] : [])),
     comRegistro: vi.fn().mockResolvedValue([]),
     noticia: vi.fn().mockResolvedValue(noticia),
     contarDia: vi.fn().mockResolvedValue({ postados: 0, storiesPainel: 0 }),
@@ -36,6 +36,13 @@ function portas(over: Partial<PortasAssistente> = {}, noticia: Rascunho = R) {
 const como = (destino: OpcoesPostar['destino'], extra: Partial<OpcoesPostar> = {}): OpcoesPostar => ({ destino, modelo: 1, hashtags: ['society'], ensaio: false, ...extra });
 
 describe('listar', () => {
+  it('procura além das 50 mais antigas quando elas já foram decididas', async () => {
+    const velhas = Array.from({ length: 50 }, (_, i) => ({ ...R, id: `v${i}` }));
+    const rascunhos = vi.fn().mockImplementation(async (desde: number) => (desde === 0 ? velhas : desde === 50 ? [{ ...R, id: 'nova' }] : []));
+    const p = portas({ rascunhos, comRegistro: vi.fn().mockImplementation(async (ids: string[]) => ids.filter((i) => i.startsWith('v'))) });
+    expect((await listar(p)).rascunhos.map((x) => x.id)).toEqual(['nova']);
+  });
+
   it('tira as notícias que já têm decisão e conta as vagas do dia', async () => {
     const p = portas({ comRegistro: vi.fn().mockResolvedValue(['n1']), contarDia: vi.fn().mockResolvedValue({ postados: 30, storiesPainel: 3 }) });
     const r = await listar(p);
@@ -129,6 +136,27 @@ describe('postar', () => {
     expect(p.registrar).toHaveBeenCalledWith(expect.objectContaining({ destino: 'story', decisao: 'erro' }));
   });
 
+  it('SÓ NO SITE: publica a notícia sem foto, sem Instagram, sem gastar vaga do dia', async () => {
+    const p = portas({ contarDia: vi.fn().mockResolvedValue({ postados: 40, storiesPainel: 0 }) }, { ...R, imagem_url: null, video_url: null });
+    const r = await postar('n1', como('site'), p);
+    expect(r).toEqual({ feitos: ['SITE'], erros: [] });
+    expect(p.publicarNoSite).toHaveBeenCalledWith('n1', {});
+    expect(p.postarStory).not.toHaveBeenCalled();
+    expect(p.postarFeed).not.toHaveBeenCalled();
+    expect(p.registrar).not.toHaveBeenCalled();
+  });
+
+  it('postou mas não conseguiu anotar: avisa para não rodar de novo e não marca como erro', async () => {
+    const registrar = vi.fn().mockImplementation(async (l: { decisao: string }) => {
+      if (l.decisao === 'postado') throw new Error('banco caiu');
+    });
+    const p = portas({ registrar });
+    const res = await postar('n1', como('feed'), p);
+    expect(res.feitos).toEqual(['FEED']);
+    expect(res.erros).toEqual([expect.stringMatching(/POSTADO no Instagram.*não rode o postar de novo/i)]);
+    expect(registrar).not.toHaveBeenCalledWith(expect.objectContaining({ decisao: 'erro' }));
+  });
+
   it('notícia que não existe', async () => {
     const p = portas({ noticia: vi.fn().mockResolvedValue(null) });
     expect((await postar('zz', como('story'), p)).erros).toEqual(['Notícia não encontrada.']);
@@ -155,5 +183,23 @@ describe('montarOpcoes (arquivo --dados)', () => {
   });
   it('sem arquivo: sem hashtags, sem foto, sem ajuste', () => {
     expect(montarOpcoes({ destino: 'story', modelo: 1, ensaio: true })).toEqual({ destino: 'story', modelo: 1, ensaio: true, hashtags: [], fotoArquivo: undefined, ajuste: undefined });
+  });
+});
+
+describe('noticiaDoStory', () => {
+  it('leva o andamento do Story guardado no banco, para retomar um vídeo que ficou processando', () => {
+    const r: Rascunho = { ...R, tipo_midia: 'video', video_url: 'https://cdn.test/v.mp4', story_status: 'processando', story_container_id: 'c-77' };
+    const n = noticiaDoStory(r, { video_url: 'https://cdn.test/v.mp4' });
+    expect(n.story_status).toBe('processando');
+    expect(n.story_container_id).toBe('c-77');
+    expect(n.video_url).toBe('https://cdn.test/v.mp4');
+  });
+
+  it('sem andamento guardado, começa do zero com a imagem pronta', () => {
+    const n = noticiaDoStory(R, { image_url: 'https://cdn.test/story.jpg' });
+    expect(n.story_status).toBeNull();
+    expect(n.story_container_id).toBeNull();
+    expect(n.imagem_url).toBe('https://cdn.test/story.jpg');
+    expect(n.video_url).toBeNull();
   });
 });

@@ -22,6 +22,7 @@ describe('limite do dia', () => {
     expect(postagensDoDestino('os-dois')).toBe(2);
     expect(postagensDoDestino('story')).toBe(1);
     expect(postagensDoDestino('feed')).toBe(1);
+    expect(postagensDoDestino('site')).toBe(0);
   });
 });
 

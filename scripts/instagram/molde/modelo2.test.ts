@@ -1,4 +1,7 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
+import path from 'node:path';
+import { fotografarHtml } from '../edge';
 import { htmlModelo2, type DadosModelo2 } from './modelo2';
 
 const base: DadosModelo2 = {
@@ -39,11 +42,11 @@ describe('molde do modelo 2', () => {
     expect(htmlModelo2({ ...base, parte2: 'Y'.repeat(30) }, 'story')).toMatch(/\.t2\{[^}]*56px/);
   });
 
-  it('segunda parte comprida quebra em até duas linhas, sem cortar palavra', () => {
+  it('segunda parte comprida quebra em linhas, sem cortar palavra', () => {
     const html = htmlModelo2({ ...base, parte2: 'NA FINAL DE DOMINGO EM POMERODE' }, 'story');
     const t2 = html.match(/\.t2\{[^}]*\}/)![0];
     expect(t2).not.toContain('nowrap');
-    expect(t2).toContain('-webkit-line-clamp:2');
+    expect(html).toContain('window.__ajustar');
   });
 
   it('as duas partes do título ficam juntas, uma logo abaixo da outra', () => {
@@ -62,4 +65,27 @@ describe('molde do modelo 2', () => {
     expect(html).toContain('file:///C:/fotos/foto.jpg');
     expect(html).toContain('Anton-Regular.ttf');
   });
+});
+
+const LONGO = 'DEPOIS DE TRÊS TEMPORADAS FORA O ATACANTE VOLTA PARA DISPUTAR A FINAL DO ESTADUAL NO SÁBADO';
+
+describe('título longo', () => {
+  it('não corta palavras com reticências nem limite de linhas', () => {
+    const html = htmlModelo2({ ...base, parte2: LONGO }, 'story');
+    const css = (classe: string) => html.match(new RegExp(`\\.${classe}\\{[^}]*\\}`))?.[0] ?? '';
+    expect(css('t1')).not.toContain('ellipsis');
+    expect(css('t2')).not.toContain('line-clamp');
+  });
+
+  const foto = path.join(process.cwd(), 'scripts', 'instagram', 'molde', 'logo-prata.png');
+
+  it('no Edge: um título de 90 letras cabe diminuindo a letra', async () => {
+    const jpg = await fotografarHtml(htmlModelo2({ ...base, parte2: LONGO, fotoArquivo: foto }, 'feed'), 1080, 1350);
+    expect(jpg.length).toBeGreaterThan(1000);
+  }, 60000);
+
+  it('no Edge: um título que não cabe de jeito nenhum para com aviso claro', async () => {
+    const enorme = `${LONGO} ${LONGO} ${LONGO} ${LONGO}`;
+    await expect(fotografarHtml(htmlModelo2({ ...base, parte2: enorme, fotoArquivo: foto }, 'story'), 1080, 1920)).rejects.toThrow(/não cabe/);
+  }, 60000);
 });

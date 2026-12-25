@@ -96,4 +96,11 @@ describe('publicarStory', () => {
     expect(r).toEqual({ status: 'erro', erro: 'Invalid OAuth access token' });
     expect(p.salvar).toHaveBeenLastCalledWith('n1', expect.objectContaining({ story_status: 'erro', story_erro: 'Invalid OAuth access token' }));
   });
+
+  it('a resposta da publicação se perde mas o Instagram publicou: marca publicado, para não repetir', async () => {
+    const p = portas({ publicarContainer: vi.fn().mockRejectedValue(new Error('tempo esgotado')) }, ['FINISHED', 'PUBLISHED']);
+    const r = await publicarStory(N, p, 30000);
+    expect(r).toEqual({ status: 'publicado' });
+    expect(p.salvar).toHaveBeenLastCalledWith('n1', expect.objectContaining({ story_status: 'publicado' }));
+  });
 });

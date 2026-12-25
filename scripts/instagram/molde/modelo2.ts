@@ -46,6 +46,21 @@ const LUGAR = {
   feed: { h: 1350, feixe: -700, foto: 350, mascara: '0,#000 16%,#000 40%,transparent 52%', sombra: [860, 1060, 1200], canto: 40, chamada: 84, sub: 958, filete: 1016, leia: 1056, logo: 1112, altLogo: 108, slogan: 1240 },
 } as const;
 
+/**
+ * Roda no Edge depois das letras carregarem (scripts/instagram/edge.ts): diminui a letra até o título
+ * caber inteiro, sem cortar palavra. Devolve o aviso se nem na menor letra couber.
+ */
+const ALTURA_TITULO = 440;
+const AJUSTAR = `window.__ajustar = () => {
+  const bloco = document.querySelector('.titulo'), t1 = document.querySelector('.t1'), t2 = document.querySelector('.t2');
+  const tam = (e) => parseFloat(getComputedStyle(e).fontSize);
+  while (t1.scrollWidth > t1.clientWidth && tam(t1) > 64) t1.style.fontSize = (tam(t1) - 2) + 'px';
+  if (t1.scrollWidth > t1.clientWidth) return 'A primeira parte do título não cabe na arte. Encurte-a.';
+  while (t2 && bloco.offsetHeight > ${ALTURA_TITULO} && tam(t2) > 40) t2.style.fontSize = (tam(t2) - 2) + 'px';
+  if (bloco.offsetHeight > ${ALTURA_TITULO}) return 'O título não cabe na arte. Encurte a segunda parte.';
+  return '';
+};`;
+
 export function htmlModelo2(d: DadosModelo2, formato: Formato): string {
   const L = LUGAR[formato];
   const p1 = texto(d.parte1);
@@ -73,8 +88,8 @@ html,body{width:1080px;height:${L.h}px;overflow:hidden;background:#080A12}
 .c4{right:70px;bottom:${L.canto}px;border-left:0;border-top:0}
 .chamada{position:absolute;top:${L.chamada}px;left:50%;transform:translateX(-50%);background:#ED0C1C;color:#fff;font:700 34px/1 Montserrat;letter-spacing:.22em;padding:16px 26px 16px 34px;white-space:nowrap}
 .titulo{position:absolute;top:${L.chamada + 76}px;left:70px;right:70px;text-align:center}
-.t1{color:#fff;font:400 ${tamanhoParte1(p1, formato)}px/1.1 Anton;letter-spacing:.01em;text-shadow:0 6px 30px rgba(0,0,0,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.t2{margin-top:12px;color:#ED0C1C;font:900 ${tamanhoParte2(p2)}px/1.15 Cinzel;letter-spacing:.04em;text-shadow:0 4px 24px rgba(0,0,0,.8);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.t1{color:#fff;font:400 ${tamanhoParte1(p1, formato)}px/1.1 Anton;letter-spacing:.01em;text-shadow:0 6px 30px rgba(0,0,0,.6);white-space:nowrap;overflow:hidden}
+.t2{margin-top:12px;color:#ED0C1C;font:900 ${tamanhoParte2(p2)}px/1.15 Cinzel;letter-spacing:.04em;text-shadow:0 4px 24px rgba(0,0,0,.8)}
 .sub{position:absolute;top:${L.sub}px;text-align:center;color:#fff;font:700 38px/1.1 Montserrat;letter-spacing:.16em;text-shadow:0 3px 18px rgba(0,0,0,.9);${linha}}
 .filete{position:absolute;top:${L.filete}px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:22px}
 .filete i{display:block;width:150px;height:3px;background:#ED0C1C}
@@ -93,5 +108,5 @@ ${d.apoio.trim() ? `<div class="sub">${texto(d.apoio)}</div>` : ''}
 <div class="leia">${escapar(d.pe)}</div>
 <img class="logo" src="${url(path.join(PASTA, 'logo-prata.png'))}">
 <div class="slogan">O PALCO DO ESPORTE É AQUI.</div>
-</div></body></html>`;
+</div><script>${AJUSTAR}</script></body></html>`;
 }

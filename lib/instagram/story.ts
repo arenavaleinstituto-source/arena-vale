@@ -78,7 +78,12 @@ export async function publicarStory(n: NoticiaStory, p: PortasStory, limiteMs: n
       }
       await p.esperar(INTERVALO);
     }
-    await p.publicarContainer(conta, container);
+    try {
+      await p.publicarContainer(conta, container);
+    } catch (e) {
+      // A resposta pode ter se perdido depois de o Instagram publicar: pergunta antes de chamar de erro.
+      if ((await p.statusContainer(conta, container).catch(() => null)) !== 'PUBLISHED') throw e;
+    }
     await p.salvar(n.id, { story_status: 'publicado', story_container_id: null, story_erro: null, story_em: new Date().toISOString() });
     return { status: 'publicado' };
   } catch (e) {
