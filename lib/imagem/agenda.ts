@@ -172,9 +172,9 @@ export async function montarAgenda(bytes: Uint8Array, titulo: string): Promise<U
 }
 
 /** Limite de jogos em cada Story (pedido do proprietário em 26/12/2026): o que passar vai para o próximo. */
-export const JOGOS_POR_STORY = 10;
+export const JOGOS_POR_STORY = 8;
 
-/** Quantos jogos vão em cada Story, divididos por igual: 23 viram 8, 8 e 7, e não 10, 10 e 3. */
+/** Quantos jogos vão em cada Story, divididos por igual: 20 viram 7, 7 e 6, e não 8, 8 e 4. */
 export function dividirJogos(total: number, limite = JOGOS_POR_STORY): number[] {
   const partes = Math.ceil(total / limite);
   return Array.from({ length: partes }, (_, i) => Math.floor(total / partes) + (i < total % partes ? 1 : 0));
@@ -185,6 +185,8 @@ const H = 1920;
 const STORY = { logo: 256, lista: 610, fimDaLista: 1620, slogan: 1660 };
 /** Altura de uma linha de texto na tabela original. */
 const TEXTO = 22;
+/** Maior espaço a mais em cada jogo, na escala da tabela. */
+const RESPIRO = 45;
 
 /**
  * A agenda em Stories (1080 x 1920), na mesma ordem da tabela. Cada jogo tem o campeonato
@@ -232,6 +234,9 @@ export async function montarStories(bytes: Uint8Array, titulo: string): Promise<
   // A mesma escala em todos, para as letras não mudarem de tamanho de um Story para o outro.
   const escala = Math.min(util / minimo, ...grupos.map((g) => espaco / g.reduce((s, j) => s + j.h, 0)));
   const lw = Math.floor(util / escala);
+  // O espaço que sobra é repartido entre os jogos, igual em todos os Stories (com teto, para poucos jogos não ficarem soltos).
+  const respiro = Math.min(...grupos.map((g) => (espaco / escala - g.reduce((s, j) => s + j.h, 0)) / g.length));
+  for (const j of jogos) j.h += Math.max(0, Math.min(RESPIRO, Math.floor(respiro)));
 
   const [logo, t1, slogan] = await Promise.all([
     sharp(await readFile(LOGO)).resize({ height: 120 }).png().toBuffer({ resolveWithObject: true }),

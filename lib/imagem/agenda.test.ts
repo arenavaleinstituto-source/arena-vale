@@ -31,9 +31,10 @@ describe('dataDaAgenda', () => {
 });
 
 describe('Stories da agenda', () => {
-  it('nunca passa de 10 jogos por Story e divide por igual', () => {
-    expect(dividirJogos(10)).toEqual([10]);
-    expect(dividirJogos(20)).toEqual([10, 10]);
+  it('nunca passa de 8 jogos por Story e divide por igual', () => {
+    expect(dividirJogos(8)).toEqual([8]);
+    expect(dividirJogos(9)).toEqual([5, 4]);
+    expect(dividirJogos(20)).toEqual([7, 7, 6]);
     expect(dividirJogos(23)).toEqual([8, 8, 7]);
   });
 
