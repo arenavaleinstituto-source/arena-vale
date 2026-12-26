@@ -1,3 +1,4 @@
+import { montarStories } from '@/lib/imagem/agenda';
 import { carimbarLogo, carimbarLogoAcima } from '@/lib/imagem/marca';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Arquivo, PortasWA } from './processar';
@@ -138,6 +139,10 @@ export function portasWA(admin: SupabaseClient): PortasWA {
     async carimbar(arq, lugar, titulo) {
       const carimbo = lugar === 'acima' ? (b: Uint8Array) => carimbarLogoAcima(b, titulo) : carimbarLogo;
       return { bytes: await carimbo(arq.bytes), ext: 'jpg', mime: 'image/jpeg' };
+    },
+
+    async storiesDaAgenda(arq, titulo) {
+      return ((await montarStories(arq.bytes, titulo)) ?? []).map((bytes) => ({ bytes, ext: 'jpg', mime: 'image/jpeg' }));
     },
 
     async enviarMensagem(phone, texto) {

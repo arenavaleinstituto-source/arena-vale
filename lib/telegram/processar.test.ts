@@ -213,6 +213,9 @@ describe('processarUpdate', () => {
     // Os Stories saem da foto original, e não da já refeita para o site.
     expect(p.storiesDaAgenda).toHaveBeenCalledWith(expect.objectContaining({ bytes: new Uint8Array([1, 2, 3]) }), expect.stringContaining('26/12/2026'));
     expect((p.enviarArquivo as ReturnType<typeof vi.fn>).mock.calls.map((c) => c[2])).toEqual(['agenda-story-1.jpg', 'agenda-story-2.jpg']);
+    // Ficam guardados ao lado da imagem, para o site postar ao publicar.
+    expect(p.guardarArquivo).toHaveBeenCalledWith('telegram/5-7-story-1de2.jpg', new Uint8Array([1]), 'image/jpeg');
+    expect(p.guardarArquivo).toHaveBeenCalledWith('telegram/5-7-story-2de2.jpg', new Uint8Array([2]), 'image/jpeg');
     const comum = portas();
     await processarUpdate(foto(), comum, ORIGEM);
     expect(comum.storiesDaAgenda).not.toHaveBeenCalled();
@@ -222,7 +225,7 @@ describe('processarUpdate', () => {
     const p = portas({ storiesDaAgenda: vi.fn().mockRejectedValue(new Error('sharp')) });
     await processarUpdate(foto({ caption: 'Agenda esportiva' }), p, ORIGEM);
     expect(p.inserirRascunho).toHaveBeenCalled();
-    expect(p.enviarMensagem).toHaveBeenLastCalledWith(5, expect.stringContaining('Não consegui montar todos os Stories'));
+    expect(p.enviarMensagem).toHaveBeenLastCalledWith(5, expect.stringContaining('Não consegui montar os Stories'));
   });
 
   it('foto comum: a logo continua no canto', async () => {

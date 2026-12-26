@@ -3,7 +3,7 @@
  * Fala com o banco e com a Cloud API só pelas "portas", para poder ser testado sem eles.
  * Padrão análogo ao bot do Telegram (lib/telegram/processar.ts).
  */
-import { AVISO_AGENDA_SEM_FOTO, ehAgendaSemFoto, lugarDaLogo, type LugarDaLogo } from '@/lib/midia/agenda-esportiva';
+import { AVISO_AGENDA_SEM_FOTO, ehAgendaSemFoto, lugarDaLogo, nomeDoStory, type LugarDaLogo } from '@/lib/midia/agenda-esportiva';
 import { servicoDoLink } from '@/lib/midia/links';
 import type { ModoVideo } from '@/lib/midia/noticias';
 import { comandoVincular, extrairRascunhoWA, TITULO_PADRAO, type WaMessage } from './extrair';
@@ -41,6 +41,8 @@ export type PortasWA = {
   enviarMensagem(phone: string, texto: string): Promise<void>;
   /** Põe a logo da ARENA VALE na imagem, no canto ou numa faixa acima (devolve JPEG). */
   carimbar(arq: Arquivo, lugar: LugarDaLogo, titulo: string): Promise<Arquivo>;
+  /** Agenda esportiva em Stories. Vazio quando a foto não é a tabela de sempre. */
+  storiesDaAgenda(arq: Arquivo, titulo: string): Promise<Arquivo[]>;
 };
 
 const LIMITE_FOTO = 5 * 1024 * 1024;
@@ -112,6 +114,13 @@ async function criarRascunho(
       const arq = baixado && (await p.carimbar(baixado, lugarDaLogo(r.titulo), r.titulo).catch((e) => (console.error('[whatsapp] falha ao carimbar', e), baixado)));
       if (arq) imagem_url = await p.guardarArquivo(`${base}.${arq.ext}`, arq.bytes, arq.mime);
       else erroMidia = true;
+      // Guardados ao lado da imagem: ao publicar, o site posta estes Stories.
+      if (baixado && lugarDaLogo(r.titulo) === 'acima') {
+        await p
+          .storiesDaAgenda(baixado, r.titulo)
+          .then((ss) => Promise.all(ss.map((s, i) => p.guardarArquivo(nomeDoStory(base, i, ss.length), s.bytes, s.mime))))
+          .catch((e) => console.error('[whatsapp] falha nos Stories da agenda', e));
+      }
     } catch (e) {
       console.error('[whatsapp] falha ao guardar foto', e);
       erroMidia = true;

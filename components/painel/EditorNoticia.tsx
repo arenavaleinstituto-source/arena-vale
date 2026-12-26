@@ -9,6 +9,7 @@ import { extrairConfronto, limparConfronto } from '@/lib/midia/confronto';
 import { caminhoNoBucket } from '@/lib/midia/bucket';
 import { useModalidades } from '@/lib/midia/useModalidades';
 import { capturarQuadro, reduzirImagem } from '@/lib/ui/imagem';
+import { ComandosDoInstagram } from './ComandosDoInstagram';
 import { StoryComLink } from './StoryComLink';
 
 const CAMPO = 'w-full rounded-2xl border border-av-linha bg-[#08080a] px-4 py-3 text-base text-av-branco outline-none focus:border-av-vermelho';
@@ -374,52 +375,59 @@ export function EditorNoticia({ noticia, modo, diasVideo = 30, onSalvo, onApagad
         )}
         {mensagem && <p className="text-sm text-av-branco">{mensagem}</p>}
 
-        {storyPostado ? (
-          <p className="flex items-center gap-2 text-sm text-av-cinza">
-            <IconeInstagram className="h-5 w-5" /> ✓ Story já postado no Instagram.
-          </p>
-        ) : (
-          <button
-            type="button"
-            role="switch"
-            aria-checked={postarStory}
-            aria-label="Mandar para o Story do Instagram"
-            disabled={ocupado}
-            onClick={() => setPostarStory((v) => !v)}
-            className={`flex w-full max-w-md items-center gap-3 rounded-2xl border px-4 py-3 text-left transition-colors disabled:opacity-50 ${
-              postarStory ? 'border-av-vermelho/60 bg-av-vermelho/10' : 'border-av-linha bg-transparent'
-            }`}
-          >
-            <span
-              className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${postarStory ? 'bg-gradient-to-br from-[#f58529] via-[#dd2a7b] to-[#8134af] text-white' : 'bg-av-linha text-av-cinza'}`}
+        <div className="grid items-start gap-4 lg:grid-cols-2 lg:grid-rows-[auto_1fr]">
+          {storyPostado ? (
+            <p className="flex items-center gap-2 text-sm text-av-cinza">
+              <IconeInstagram className="h-5 w-5" /> ✓ Story já postado no Instagram.
+            </p>
+          ) : (
+            <button
+              type="button"
+              role="switch"
+              aria-checked={postarStory}
+              aria-label="Mandar para o Story do Instagram"
+              disabled={ocupado}
+              onClick={() => setPostarStory((v) => !v)}
+              className={`flex w-full max-w-md items-center gap-3 rounded-2xl border px-4 py-3 text-left transition-colors disabled:opacity-50 ${
+                postarStory ? 'border-av-vermelho/60 bg-av-vermelho/10' : 'border-av-linha bg-transparent'
+              }`}
             >
-              <IconeInstagram className="h-6 w-6" />
-            </span>
-            <span className="grid min-w-0 flex-1 gap-0.5">
-              <span className="font-rotulo text-sm uppercase tracking-wider text-av-branco">Story do Instagram</span>
-              <small className="text-xs text-av-cinza">{postarStory ? 'Vai para o Story ao publicar.' : 'Não vai para o Instagram.'}</small>
-            </span>
-            <span aria-hidden className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${postarStory ? 'bg-av-vermelho' : 'bg-av-linha'}`}>
-              <span className={`absolute top-1 h-5 w-5 rounded-full bg-white transition-all ${postarStory ? 'left-6' : 'left-1'}`} />
-            </span>
-          </button>
-        )}
-        {publicada && noticia?.imagem_url && !noticia.video_url && <StoryComLink id={noticia.id} base={process.env.NEXT_PUBLIC_BASE_URL} />}
-        <div className="flex flex-wrap gap-2">
-          <button type="button" disabled={ocupado} onClick={() => gravar('rascunho')} className="btn-leve disabled:opacity-50">
-            {publicada ? 'Despublicar' : 'Salvar rascunho'}
-          </button>
-          <button type="button" disabled={ocupado} onClick={() => gravar('publicado')} className="btn-forte disabled:opacity-50">
-            Publicar
-          </button>
-          <button type="button" disabled={ocupado} onClick={onFechar} className="btn-leve disabled:opacity-50">
-            ← Voltar à lista
-          </button>
-          {noticia && (
-            <button type="button" disabled={ocupado} onClick={() => void apagar()} className="btn-leve !border-av-vermelho/50 !text-av-vermelho-claro disabled:opacity-50 sm:ml-auto">
-              Apagar notícia
+              <span
+                className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${postarStory ? 'bg-gradient-to-br from-[#f58529] via-[#dd2a7b] to-[#8134af] text-white' : 'bg-av-linha text-av-cinza'}`}
+              >
+                <IconeInstagram className="h-6 w-6" />
+              </span>
+              <span className="grid min-w-0 flex-1 gap-0.5">
+                <span className="font-rotulo text-sm uppercase tracking-wider text-av-branco">Story do Instagram</span>
+                <small className="text-xs text-av-cinza">{postarStory ? 'Vai para o Story ao publicar.' : 'Não vai para o Instagram.'}</small>
+              </span>
+              <span aria-hidden className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${postarStory ? 'bg-av-vermelho' : 'bg-av-linha'}`}>
+                <span className={`absolute top-1 h-5 w-5 rounded-full bg-white transition-all ${postarStory ? 'left-6' : 'left-1'}`} />
+              </span>
             </button>
           )}
+          <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
+            <ComandosDoInstagram />
+          </div>
+          <div className="grid gap-4">
+            {publicada && noticia?.imagem_url && !noticia.video_url && <StoryComLink id={noticia.id} base={process.env.NEXT_PUBLIC_BASE_URL} />}
+            <div className="flex flex-wrap gap-2">
+              <button type="button" disabled={ocupado} onClick={() => gravar('rascunho')} className="btn-leve disabled:opacity-50">
+                {publicada ? 'Despublicar' : 'Salvar rascunho'}
+              </button>
+              <button type="button" disabled={ocupado} onClick={() => gravar('publicado')} className="btn-forte disabled:opacity-50">
+                Publicar
+              </button>
+              <button type="button" disabled={ocupado} onClick={onFechar} className="btn-leve disabled:opacity-50">
+                ← Voltar à lista
+              </button>
+              {noticia && (
+                <button type="button" disabled={ocupado} onClick={() => void apagar()} className="btn-leve !border-av-vermelho/50 !text-av-vermelho-claro disabled:opacity-50 sm:ml-auto">
+                  Apagar notícia
+                </button>
+              )}
+            </div>
+          </div>
         </div>
       </div>
 

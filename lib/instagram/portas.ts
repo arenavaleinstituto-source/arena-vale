@@ -1,6 +1,8 @@
 import { createHash } from 'node:crypto';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { montarStory } from '@/lib/imagem/story';
+import { ondeFicamOsStories, storiesGuardados } from '@/lib/midia/agenda-esportiva';
+import { caminhoNoBucket } from '@/lib/midia/bucket';
 import type { PortasFeed } from './feed';
 import type { ContaInstagram, PortasStory } from './story';
 
@@ -82,6 +84,17 @@ export async function renovarChaveInstagram(admin: SupabaseClient): Promise<'ren
   return 'renovada';
 }
 
+/** Endereços dos Stories já prontos de uma imagem (agenda esportiva mandada ao robô). */
+export async function storiesProntos(admin: SupabaseClient, capaUrl: string): Promise<string[]> {
+  const caminho = caminhoNoBucket('noticias', capaUrl);
+  if (!caminho) return [];
+  const { pasta, base } = ondeFicamOsStories(caminho);
+  const bucket = admin.storage.from('noticias');
+  const { data, error } = await bucket.list(pasta, { search: `${base}-story-` });
+  if (error) throw new Error(error.message);
+  return storiesGuardados((data ?? []).map((a) => a.name), base).map((nome) => bucket.getPublicUrl(`${pasta}/${nome}`).data.publicUrl);
+}
+
 /** Liga o Story ao Instagram, ao banco e ao armazenamento (service role, só no servidor). */
 export function portasStory(admin: SupabaseClient): PortasStory {
   return {
@@ -106,6 +119,7 @@ export function portasStory(admin: SupabaseClient): PortasStory {
       if (error) throw new Error(error.message);
       return `${admin.storage.from('noticias').getPublicUrl(caminho).data.publicUrl}?v=${Date.now()}`;
     },
+    storiesProntos: (capaUrl) => storiesProntos(admin, capaUrl),
     async salvar(noticiaId, campos) {
       await admin.from('noticias').update(campos).eq('id', noticiaId);
     },

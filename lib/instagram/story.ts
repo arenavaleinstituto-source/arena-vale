@@ -1,3 +1,5 @@
+import { AGENDA_SEM_STORY, ehAgendaEsportiva } from '@/lib/midia/agenda-esportiva';
+
 /**
  * Posta a notícia como Story no Instagram (API oficial com login do Instagram).
  * Fala com o Instagram, o banco e o armazenamento só pelas "portas", para ser testado sem eles.
@@ -36,6 +38,8 @@ export type PortasStory = {
   publicarContainer(conta: ContaInstagram, id: string): Promise<string>;
   /** Monta a imagem em pé (1080x1920, JPEG) a partir da capa, com o título escrito nela, e devolve o endereço público. */
   prepararImagem(noticiaId: string, capaUrl: string, texto: { titulo: string; aba: string | null }): Promise<string>;
+  /** Stories já prontos desta imagem (agenda esportiva), na ordem. Vazio nas notícias comuns. */
+  storiesProntos(capaUrl: string): Promise<string[]>;
   salvar(noticiaId: string, campos: CamposStory): Promise<void>;
   esperar(ms: number): Promise<void>;
   agora(): number;
@@ -50,45 +54,61 @@ export async function publicarStory(n: NoticiaStory, p: PortasStory, limiteMs: n
   if (!n.video_url && !n.imagem_url) return { status: 'erro', erro: 'A notícia não tem foto nem vídeo para o Story.' };
 
   const fim = p.agora() + limiteMs;
-  let container = n.story_status === 'processando' ? n.story_container_id : null;
+  // Com mais de um Story, story_container_id guarda "posição|container", para continuar de onde parou sem repetir.
+  const guardado = n.story_container_id?.match(/^(\d+)\|(.*)$/);
+  let atual = guardado ? Number(guardado[1]) : 0;
+  let container = n.story_status === 'processando' ? (guardado ? guardado[2] || null : n.story_container_id) : null;
+  let prontos: string[] = [];
+  const marca = (c: string | null) => (prontos.length > 1 ? `${atual}|${c ?? ''}` : c);
+  const falhou = async (erro: string): Promise<ResultadoStory> => {
+    await p.salvar(n.id, { story_status: 'erro', story_container_id: atual > 0 ? `${atual}|` : null, story_erro: erro });
+    return { status: 'erro', erro };
+  };
   try {
-    if (!container) {
-      const midia: MidiaStory = n.video_url ? { video_url: n.video_url } : { image_url: await p.prepararImagem(n.id, n.imagem_url!, { titulo: n.titulo, aba: n.aba }) };
-      container = await p.criarContainer(conta, midia);
-      await p.salvar(n.id, { story_status: 'processando', story_container_id: container, story_erro: null });
-    }
-    for (;;) {
-      const status = await p.statusContainer(conta, container);
-      if (status === 'FINISHED') break;
-      if (status === 'PUBLISHED') {
-        await p.salvar(n.id, { story_status: 'publicado', story_container_id: null, story_erro: null, story_em: new Date().toISOString() });
-        return { status: 'publicado' };
+    if (!n.video_url) prontos = await p.storiesProntos(n.imagem_url!);
+    if (!n.video_url && !prontos.length && ehAgendaEsportiva(n.titulo)) return await falhou(AGENDA_SEM_STORY);
+    const total = Math.max(1, prontos.length);
+
+    while (atual < total) {
+      if (!container) {
+        const midia: MidiaStory = n.video_url
+          ? { video_url: n.video_url }
+          : { image_url: prontos[atual] ?? (await p.prepararImagem(n.id, n.imagem_url!, { titulo: n.titulo, aba: n.aba })) };
+        container = await p.criarContainer(conta, midia);
+        await p.salvar(n.id, { story_status: 'processando', story_container_id: marca(container), story_erro: null });
       }
-      if (status === 'ERROR' || status === 'EXPIRED') {
-        const erro =
-          status === 'ERROR'
-            ? 'O Instagram não aceitou o arquivo (Story aceita vídeo de até 60 segundos, em MP4).'
-            : 'O envio venceu antes de publicar. Tente de novo.';
-        await p.salvar(n.id, { story_status: 'erro', story_container_id: null, story_erro: erro });
-        return { status: 'erro', erro };
+      let status = await p.statusContainer(conta, container);
+      while (status !== 'FINISHED' && status !== 'PUBLISHED') {
+        if (status === 'ERROR' || status === 'EXPIRED') {
+          return await falhou(
+            status === 'ERROR'
+              ? 'O Instagram não aceitou o arquivo (Story aceita vídeo de até 60 segundos, em MP4).'
+              : 'O envio venceu antes de publicar. Tente de novo.',
+          );
+        }
+        if (p.agora() + INTERVALO > fim) {
+          await p.salvar(n.id, { story_status: 'processando', story_container_id: marca(container), story_erro: null });
+          return { status: 'processando' };
+        }
+        await p.esperar(INTERVALO);
+        status = await p.statusContainer(conta, container);
       }
-      if (p.agora() + INTERVALO > fim) {
-        await p.salvar(n.id, { story_status: 'processando', story_container_id: container, story_erro: null });
-        return { status: 'processando' };
+      if (status === 'FINISHED') {
+        try {
+          await p.publicarContainer(conta, container);
+        } catch (e) {
+          // A resposta pode ter se perdido depois de o Instagram publicar: pergunta antes de chamar de erro.
+          if ((await p.statusContainer(conta, container).catch(() => null)) !== 'PUBLISHED') throw e;
+        }
       }
-      await p.esperar(INTERVALO);
-    }
-    try {
-      await p.publicarContainer(conta, container);
-    } catch (e) {
-      // A resposta pode ter se perdido depois de o Instagram publicar: pergunta antes de chamar de erro.
-      if ((await p.statusContainer(conta, container).catch(() => null)) !== 'PUBLISHED') throw e;
+      atual++;
+      container = null;
+      // Este já foi ao ar: anota antes de começar o próximo.
+      if (atual < total) await p.salvar(n.id, { story_status: 'processando', story_container_id: marca(null), story_erro: null });
     }
     await p.salvar(n.id, { story_status: 'publicado', story_container_id: null, story_erro: null, story_em: new Date().toISOString() });
     return { status: 'publicado' };
   } catch (e) {
-    const erro = e instanceof Error ? e.message : 'Falha ao falar com o Instagram.';
-    await p.salvar(n.id, { story_status: 'erro', story_container_id: null, story_erro: erro });
-    return { status: 'erro', erro };
+    return falhou(e instanceof Error ? e.message : 'Falha ao falar com o Instagram.');
   }
 }

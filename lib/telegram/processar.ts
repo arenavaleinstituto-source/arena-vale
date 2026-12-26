@@ -2,7 +2,7 @@
  * O que o bot faz com cada mensagem (spec 2026-11-08, seção 4.4; Fase 3, seção 10).
  * Fala com o banco e com o Telegram só pelas "portas", para poder ser testado sem eles.
  */
-import { AVISO_AGENDA_SEM_FOTO, ehAgendaSemFoto, lugarDaLogo, type LugarDaLogo } from '@/lib/midia/agenda-esportiva';
+import { AVISO_AGENDA_SEM_FOTO, ehAgendaSemFoto, lugarDaLogo, nomeDoStory, type LugarDaLogo } from '@/lib/midia/agenda-esportiva';
 import { servicoDoLink } from '@/lib/midia/links';
 import { extrairConfronto } from '@/lib/midia/confronto';
 import type { ModoVideo } from '@/lib/midia/noticias';
@@ -177,6 +177,18 @@ async function criarRascunho(msgOriginal: TgMessage & { chat: { id: number } }, 
     }
   }
 
+  // Guardados antes do rascunho: quando a pessoa publicar, o site posta estes, e não a imagem inteira encolhida.
+  let stories: Arquivo[] = [];
+  if (tabela) {
+    try {
+      const feitos = await p.storiesDaAgenda(tabela, r.titulo);
+      await Promise.all(feitos.map((s, i) => p.guardarArquivo(nomeDoStory(base, i, feitos.length), s.bytes, s.mime)));
+      stories = feitos;
+    } catch (e) {
+      console.error('[telegram] falha nos Stories da agenda', e);
+    }
+  }
+
   // Vídeo: só no modo "guardar arquivo" e até 20 MB.
   if (guardarVideo && r.videoFileId) {
     try {
@@ -225,20 +237,21 @@ ${link}`);
   const resposta = respostaRascunho(r, modo, Boolean(video_url), erroMidia, link);
   const avisoParceiro = parceiro ? `\nModo parceiro @${parceiro.perfil}: arte com crédito, na aba Notícias do Vale.` : '';
   await p.enviarMensagem(chat, resposta + avisoParceiro);
-  if (tabela) await mandarStories(tabela, r.titulo, chat, p);
+  if (tabela) await mandarStories(stories, chat, p);
 }
 
-/** O rascunho já está salvo: se os Stories falharem, só avisa. */
-async function mandarStories(tabela: Arquivo, titulo: string, chat: number, p: PortasBot): Promise<void> {
-  let enviados = 0;
-  let total = 0;
-  try {
-    const stories = await p.storiesDaAgenda(tabela, titulo);
-    total = stories.length;
-    // Um de cada vez, para chegarem na ordem.
-    for (const [i, s] of stories.entries()) if (await p.enviarArquivo(chat, s, `agenda-story-${i + 1}.${s.ext}`)) enviados++;
-  } catch (e) {
-    console.error('[telegram] falha nos Stories da agenda', e);
+/** Manda os Stories na conversa, um de cada vez, para chegarem na ordem. */
+async function mandarStories(stories: Arquivo[], chat: number, p: PortasBot): Promise<void> {
+  if (!stories.length) {
+    await p.enviarMensagem(chat, 'Não consegui montar os Stories desta agenda. A notícia foi criada, mas sem Story.');
+    return;
   }
-  if (!total || enviados < total) await p.enviarMensagem(chat, 'Não consegui montar todos os Stories da agenda. A notícia foi criada normalmente.');
+  let enviados = 0;
+  for (const [i, s] of stories.entries()) if (await p.enviarArquivo(chat, s, `agenda-story-${i + 1}.${s.ext}`)) enviados++;
+  await p.enviarMensagem(
+    chat,
+    enviados === stories.length
+      ? 'Ao publicar com o botão "Story do Instagram" ligado, o site posta estes Stories sozinho. Só poste à mão se desligar o botão.'
+      : 'Não consegui mandar todos os Stories aqui, mas eles estão guardados: o site posta todos ao publicar, com o botão "Story do Instagram" ligado.',
+  );
 }
