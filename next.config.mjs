@@ -31,7 +31,7 @@ const nextConfig = {
       "img-src 'self' data: blob: https://i.ytimg.com https://*.supabase.co https://images.pexels.com",
       "frame-src https://www.youtube-nocookie.com",
       "connect-src 'self' https://*.supabase.co",
-      "media-src 'self'",
+      "media-src 'self' https://*.supabase.co",
       "object-src 'none'",
       "base-uri 'self'",
       "form-action 'self'",

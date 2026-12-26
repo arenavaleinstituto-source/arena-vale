@@ -78,7 +78,7 @@ describe('EditorNoticia', () => {
   it('link do YouTube sem cartaz oferece a imagem do YouTube', async () => {
     render(<EditorNoticia noticia={n({ imagem_url: null, tipo_midia: 'video', video_link: 'https://youtu.be/dQw4w9WgXcQ' })} modo="guardar_arquivo" onSalvo={vi.fn()} onFechar={vi.fn()} />);
     await userEvent.setup().click(screen.getByRole('button', { name: 'Usar a imagem do YouTube' }));
-    expect(screen.getByRole('img', { name: 'Golaço' })).toHaveAttribute('src', 'https://img.youtube.com/vi/dQw4w9WgXcQ/maxresdefault.jpg');
+    expect(screen.getByRole('img', { name: 'Golaço' })).toHaveAttribute('src', 'https://i.ytimg.com/vi/dQw4w9WgXcQ/maxresdefault.jpg');
   });
 
   it('"Remover vídeo" só apaga o arquivo depois de salvar', async () => {

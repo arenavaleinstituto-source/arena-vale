@@ -311,7 +311,7 @@ export function EditorNoticia({ noticia, modo, diasVideo = 30, onSalvo, onApagad
               <input type="file" accept="image/*" className="hidden" onChange={enviarCartaz} />
             </label>
             {ytId && !f.imagem_url && (
-              <button type="button" className="btn-leve" onClick={() => muda('imagem_url', `https://img.youtube.com/vi/${ytId}/maxresdefault.jpg`)}>
+              <button type="button" className="btn-leve" onClick={() => muda('imagem_url', `https://i.ytimg.com/vi/${ytId}/maxresdefault.jpg`)}>
                 Usar a imagem do YouTube
               </button>
             )}
