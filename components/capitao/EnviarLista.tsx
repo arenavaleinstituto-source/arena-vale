@@ -25,7 +25,7 @@ const SITUACAO: Record<SituacaoLida, string> = {
   repetido: 'Repetido na lista',
   'ja-no-time': 'Já está no elenco',
 };
-const ROTULO = 'grid gap-1.5 text-sm text-av-cinza';
+const ROTULO = 'etiqueta-campo';
 const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
 
 /** Aba ENVIAR LISTA: lê o arquivo (ou texto colado) no aparelho, mostra para conferir e só então inscreve todos. */

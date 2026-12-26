@@ -220,6 +220,9 @@ body {
   .heading { @apply font-display text-4xl md:text-5xl font-extrabold leading-tight; }
   .accent { @apply text-av-vermelho; }
   .titulo-secao { @apply text-center uppercase font-display font-extrabold leading-none text-3xl md:text-4xl; font-stretch: 112%; }
+  /* Nome do campo nos painéis: CAIXA ALTA só na etiqueta; o que a pessoa digita e as dicas ficam em letra normal. */
+  .etiqueta-campo { @apply grid gap-1.5 font-rotulo text-[13px] font-bold uppercase tracking-wider text-av-cinza; }
+  .etiqueta-campo :where(input, select, textarea, small, span) { font-family: var(--body); font-weight: 400; letter-spacing: normal; text-transform: none; }
   .input { @apply w-full min-h-[52px] rounded-2xl border border-av-campo bg-[#08080a] px-4 py-3 text-base text-av-branco outline-none focus:border-av-vermelho; }
   .input-arquivo { @apply w-full min-w-0 text-sm text-av-branco file:mr-3 file:cursor-pointer file:rounded-full file:border-0 file:bg-av-vermelho file:px-4 file:py-2 file:font-rotulo file:font-bold file:uppercase file:text-white; }
   .btn-forte { @apply btn bg-av-vermelho border-av-vermelho text-white font-rotulo uppercase tracking-wider hover:bg-[#ff1f2b]; }

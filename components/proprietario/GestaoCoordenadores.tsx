@@ -198,7 +198,7 @@ export function GestaoCoordenadores({ coordenadores, limite, donoId }: Props) {
         <h2 className="text-xl font-black uppercase text-white">Limite de coordenadores</h2>
         <p className="mt-1 text-sm text-white/60">O normal são 3 pessoas (você + 2). Você pode aumentar ou diminuir quando precisar.</p>
         <form onSubmit={pedirLimite} className="mt-4 flex flex-wrap items-end gap-3">
-          <label htmlFor={`${id}-limite`} className="grid gap-1.5 text-sm text-white/60">
+          <label htmlFor={`${id}-limite`} className="etiqueta-campo">
             Limite de coordenadores
             <input
               id={`${id}-limite`}

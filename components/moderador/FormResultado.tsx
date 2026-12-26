@@ -72,22 +72,22 @@ export function FormResultado({
   const campo = 'input w-20 text-center';
   return (
     <form onSubmit={enviar} className="flex flex-wrap items-end gap-3">
-      <label htmlFor={`${id}-c`} className="grid gap-1 text-xs">{unidade} {nomeCasa}<input id={`${id}-c`} type="number" min={0} value={casa} onChange={(e) => setCasa(e.target.value)} className={campo} /></label>
-      <label htmlFor={`${id}-f`} className="grid gap-1 text-xs">{unidade} {nomeFora}<input id={`${id}-f`} type="number" min={0} value={fora} onChange={(e) => setFora(e.target.value)} className={campo} /></label>
+      <label htmlFor={`${id}-c`} className="etiqueta-campo">{unidade} {nomeCasa}<input id={`${id}-c`} type="number" min={0} value={casa} onChange={(e) => setCasa(e.target.value)} className={campo} /></label>
+      <label htmlFor={`${id}-f`} className="etiqueta-campo">{unidade} {nomeFora}<input id={`${id}-f`} type="number" min={0} value={fora} onChange={(e) => setFora(e.target.value)} className={campo} /></label>
       {comPrimeiroTempo && (
         <>
-          <label htmlFor={`${id}-c1`} className="grid gap-1 text-xs">1º tempo {nomeCasa}<input id={`${id}-c1`} type="number" min={0} value={casa1t} onChange={(e) => setCasa1t(e.target.value)} className={campo} /></label>
-          <label htmlFor={`${id}-f1`} className="grid gap-1 text-xs">1º tempo {nomeFora}<input id={`${id}-f1`} type="number" min={0} value={fora1t} onChange={(e) => setFora1t(e.target.value)} className={campo} /></label>
+          <label htmlFor={`${id}-c1`} className="etiqueta-campo">1º tempo {nomeCasa}<input id={`${id}-c1`} type="number" min={0} value={casa1t} onChange={(e) => setCasa1t(e.target.value)} className={campo} /></label>
+          <label htmlFor={`${id}-f1`} className="etiqueta-campo">1º tempo {nomeFora}<input id={`${id}-f1`} type="number" min={0} value={fora1t} onChange={(e) => setFora1t(e.target.value)} className={campo} /></label>
         </>
       )}
       {comDesempate && (
         <>
-          <label htmlFor={`${id}-pc`} className="grid gap-1 text-xs">{desempate} {nomeCasa}<input id={`${id}-pc`} type="number" min={0} value={penCasa} onChange={(e) => setPenCasa(e.target.value)} className={campo} /></label>
-          <label htmlFor={`${id}-pf`} className="grid gap-1 text-xs">{desempate} {nomeFora}<input id={`${id}-pf`} type="number" min={0} value={penFora} onChange={(e) => setPenFora(e.target.value)} className={campo} /></label>
+          <label htmlFor={`${id}-pc`} className="etiqueta-campo">{desempate} {nomeCasa}<input id={`${id}-pc`} type="number" min={0} value={penCasa} onChange={(e) => setPenCasa(e.target.value)} className={campo} /></label>
+          <label htmlFor={`${id}-pf`} className="etiqueta-campo">{desempate} {nomeFora}<input id={`${id}-pf`} type="number" min={0} value={penFora} onChange={(e) => setPenFora(e.target.value)} className={campo} /></label>
         </>
       )}
       {comWo && (
-        <label htmlFor={`${id}-wo`} className="grid gap-1 text-xs">W.O.
+        <label htmlFor={`${id}-wo`} className="etiqueta-campo">W.O.
           <select id={`${id}-wo`} value={wo} onChange={(e) => setWo(e.target.value as typeof wo)} className="input">
             <option value="">Sem W.O.</option>
             <option value="casa">Faltou {nomeCasa}</option>
@@ -96,13 +96,13 @@ export function FormResultado({
         </label>
       )}
       {comStatus && (
-        <label htmlFor={`${id}-s`} className="grid gap-1 text-xs">Status
+        <label htmlFor={`${id}-s`} className="etiqueta-campo">Status
           <select id={`${id}-s`} value={status} onChange={(e) => setStatus(e.target.value)} className="input">
             {STATUS_JOGO.map(([v, r]) => <option key={v} value={v}>{r}</option>)}
           </select>
         </label>
       )}
-      <button type="submit" className="btn btn-primary">{botao}</button>
+      <button type="submit" className="btn-forte">{botao}</button>
     </form>
   );
 }

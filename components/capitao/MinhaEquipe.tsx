@@ -86,10 +86,10 @@ function CadastrarEquipe({ convite }: { convite: ConviteCapitao }) {
   return (
     <form onSubmit={cadastrar} className="grid gap-3">
       <h3 className="text-lg font-black uppercase">CADASTRAR MINHA EQUIPE</h3>
-      <label htmlFor={`${id}-n`} className="grid gap-1.5 text-sm">Nome da equipe
+      <label htmlFor={`${id}-n`} className="etiqueta-campo">Nome da equipe
         <input id={`${id}-n`} required value={nome} onChange={(e) => setNome(e.target.value)} className="input" />
       </label>
-      <label htmlFor={`${id}-s`} className="grid gap-1.5 text-sm">Sigla
+      <label htmlFor={`${id}-s`} className="etiqueta-campo">Sigla
         <input id={`${id}-s`} required maxLength={4} value={sigla} onChange={(e) => setSigla(e.target.value)} className="input w-28 uppercase" />
       </label>
       {erro && <p role="alert" className="text-sm text-red-400">{erro}</p>}

@@ -83,32 +83,32 @@ export function Historico() {
   return (
     <div className="grid gap-6">
       <section aria-label="Filtros" className="grid gap-3 rounded-[24px] border border-white/10 bg-[#151517] p-6 sm:grid-cols-2">
-        <label className="grid gap-1.5 text-sm text-white/60">
+        <label className="etiqueta-campo">
           Pessoa
           <select className={campo} value={filtros.pessoa} onChange={(e) => filtrar({ pessoa: e.target.value })}>
             <option value="">Todas</option>
             {opcoes.pessoas.map((p) => <option key={p.id} value={p.id}>{p.nome}</option>)}
           </select>
         </label>
-        <label className="grid gap-1.5 text-sm text-white/60">
+        <label className="etiqueta-campo">
           Campeonato
           <select className={campo} value={filtros.campeonato} onChange={(e) => filtrar({ campeonato: e.target.value })}>
             <option value="">Todos</option>
             {opcoes.campeonatos.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
           </select>
         </label>
-        <label className="grid gap-1.5 text-sm text-white/60 sm:col-span-2">
+        <label className="etiqueta-campo sm:col-span-2">
           O que fez
           <select className={campo} value={filtros.grupo} onChange={(e) => filtrar({ grupo: e.target.value })}>
             <option value="">Tudo</option>
             {GRUPOS.map((g) => <option key={g.id} value={g.id}>{g.rotulo}</option>)}
           </select>
         </label>
-        <label className="grid gap-1.5 text-sm text-white/60">
+        <label className="etiqueta-campo">
           De
           <input type="date" className={`${campo} [color-scheme:dark]`} value={filtros.de} max={filtros.ate || undefined} onChange={(e) => filtrar({ de: e.target.value })} />
         </label>
-        <label className="grid gap-1.5 text-sm text-white/60">
+        <label className="etiqueta-campo">
           Até
           <input type="date" className={`${campo} [color-scheme:dark]`} value={filtros.ate} min={filtros.de || undefined} onChange={(e) => filtrar({ ate: e.target.value })} />
         </label>

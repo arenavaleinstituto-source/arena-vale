@@ -87,15 +87,15 @@ export function CoordDelegados() {
       </div>
 
       <form onSubmit={cadastrar} className="grid gap-3 md:grid-cols-2 xl:grid-cols-[1fr_1fr_1fr_auto] xl:items-end">
-        <label htmlFor={`${id}-nome`} className="grid gap-1.5 text-sm">
+        <label htmlFor={`${id}-nome`} className="etiqueta-campo">
           Nome completo
           <input id={`${id}-nome`} type="text" value={nomePessoa} onChange={(e) => setNomePessoa(e.target.value)} className="input" placeholder="Nome de quem vai usar a conta" />
         </label>
-        <label htmlFor={`${id}-email`} className="grid gap-1.5 text-sm">
+        <label htmlFor={`${id}-email`} className="etiqueta-campo">
           E-mail
           <input id={`${id}-email`} type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="input" placeholder="pessoa@exemplo.com" />
         </label>
-        <label htmlFor={`${id}-senha`} className="grid gap-1.5 text-sm">
+        <label htmlFor={`${id}-senha`} className="etiqueta-campo">
           Senha
           <input id={`${id}-senha`} type="text" autoComplete="off" required value={senha} onChange={(e) => setSenha(e.target.value)} className="input" placeholder="mínimo 8 caracteres" />
         </label>
@@ -122,7 +122,7 @@ export function CoordDelegados() {
                   if (!erro) await carregar();
                 }}
               />
-              <button type="button" onClick={() => remover(d)} className="btn" aria-label={`Remover delegado ${nome(d)}`}>
+              <button type="button" onClick={() => remover(d)} className="btn-leve" aria-label={`Remover delegado ${nome(d)}`}>
                 Remover
               </button>
             </div>

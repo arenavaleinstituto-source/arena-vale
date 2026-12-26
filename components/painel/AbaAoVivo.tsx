@@ -55,7 +55,7 @@ export function AbaAoVivo({ aoVivoDetectado }: { aoVivoDetectado: boolean }) {
         <input type="checkbox" checked={manual} onChange={(e) => setManual(e.target.checked)} className="h-5 w-5 accent-[#e50914]" />
         Estamos ao vivo agora
       </label>
-      <label className="grid gap-1.5 text-sm text-av-cinza">
+      <label className="etiqueta-campo">
         Link da transmissão
         <input
           value={link}

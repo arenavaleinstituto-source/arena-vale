@@ -13,7 +13,7 @@ import { ComandosDoInstagram } from './ComandosDoInstagram';
 import { StoryComLink } from './StoryComLink';
 
 const CAMPO = 'w-full rounded-2xl border border-av-linha bg-[#08080a] px-4 py-3 text-base text-av-branco outline-none focus:border-av-vermelho';
-const ROTULO = 'grid gap-1.5 text-sm text-av-cinza';
+const ROTULO = 'etiqueta-campo';
 const LIMITE_VIDEO = 20 * 1024 * 1024;
 
 /** Câmera estilizada (quadrado arredondado, lente e ponto), traço simples. */

@@ -90,7 +90,7 @@ export function PosicaoDosCortes() {
                 />
               </div>
               <strong className="min-w-0 flex-1">{c.titulo}</strong>
-              <label className="grid gap-1 text-sm text-av-cinza">
+              <label className="etiqueta-campo">
                 Posição
                 <select className={CAMPO} value={posicao ? String(posicao) : ''} onChange={(e) => void mudar(c.id, e.target.value)}>
                   <option value="">Em pé (normal)</option>

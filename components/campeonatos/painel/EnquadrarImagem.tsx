@@ -84,7 +84,7 @@ export function EnquadrarImagem({ arquivo, onPronto, textoBotao = 'Usar este enq
         <img src={src} alt="" hidden onLoad={(e) => setDim({ w: e.currentTarget.naturalWidth || LADO_SAIDA, h: e.currentTarget.naturalHeight || LADO_SAIDA })} />
       )}
       <div className="grid gap-3">
-        <label className="grid gap-1.5 text-sm text-av-cinza">
+        <label className="etiqueta-campo">
           Aproximar
           <input type="range" min={1} max={3} step={0.05} value={zoom} aria-label="Aproximar" onChange={(e) => setZoom(Number(e.target.value))} />
         </label>

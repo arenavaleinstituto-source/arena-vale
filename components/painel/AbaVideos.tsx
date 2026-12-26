@@ -9,7 +9,7 @@ import { PosicaoDosCortes } from './PosicaoDosCortes';
 type Video = { id: string; titulo: string; link: string; capa_url: string; ativo: boolean; publicado_em: string };
 
 const CAMPO = 'w-full rounded-2xl border border-av-linha bg-[#08080a] px-4 py-3 text-base text-av-branco outline-none focus:border-av-vermelho';
-const ROTULO = 'grid gap-1.5 text-sm text-av-cinza';
+const ROTULO = 'etiqueta-campo';
 
 /** Aba "Vídeos" do painel (spec Fase 3, seção 11): vídeos do Instagram cadastrados à mão. */
 export function AbaVideos() {

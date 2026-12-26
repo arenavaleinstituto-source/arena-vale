@@ -13,7 +13,7 @@ export type OutraInscricao = { id: string; campeonatoNome: string };
 type Props = { timeId: string; inscricaoId: string; elencoInicial: AtletaDoElenco[]; outrasInscricoes: OutraInscricao[] };
 
 const CAMPO = 'w-full rounded-2xl border border-av-linha bg-[#08080a] px-4 py-3 text-base text-av-branco outline-none focus:border-av-vermelho';
-const ROTULO = 'grid gap-1.5 text-sm text-av-cinza';
+const ROTULO = 'etiqueta-campo';
 const ABAS = [
   { id: 'um', rotulo: 'Um atleta' },
   { id: 'lista', rotulo: 'Enviar lista' },

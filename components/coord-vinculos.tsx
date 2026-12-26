@@ -166,21 +166,21 @@ export function CoordVinculos({ cargo }: { cargo: Cargo }) {
       </div>
 
       <form onSubmit={convidar} className="grid gap-3 md:grid-cols-2 xl:grid-cols-[1fr_1fr_1fr_1fr_auto] xl:items-end">
-        <label htmlFor={`${id}-camp`} className="grid gap-1.5 text-sm">
+        <label htmlFor={`${id}-camp`} className="etiqueta-campo">
           Campeonato
           <select id={`${id}-camp`} value={campeonatoId} onChange={(e) => setCampeonatoId(e.target.value)} className="input">
             {campeonatos.map((c) => <option key={c.id} value={c.id}>{c.nome} ({c.ano})</option>)}
           </select>
         </label>
-        <label htmlFor={`${id}-nome`} className="grid gap-1.5 text-sm">
+        <label htmlFor={`${id}-nome`} className="etiqueta-campo">
           Nome completo
           <input id={`${id}-nome`} type="text" value={nomePessoa} onChange={(e) => setNomePessoa(e.target.value)} className="input" placeholder="Nome de quem vai usar a conta" />
         </label>
-        <label htmlFor={`${id}-email`} className="grid gap-1.5 text-sm">
+        <label htmlFor={`${id}-email`} className="etiqueta-campo">
           E-mail
           <input id={`${id}-email`} type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="input" placeholder="pessoa@exemplo.com" />
         </label>
-        <label htmlFor={`${id}-senha`} className="grid gap-1.5 text-sm">
+        <label htmlFor={`${id}-senha`} className="etiqueta-campo">
           Senha
           <input id={`${id}-senha`} type="text" autoComplete="off" required value={senha} onChange={(e) => setSenha(e.target.value)} className="input" placeholder="mínimo 8 caracteres" />
         </label>
@@ -200,7 +200,7 @@ export function CoordVinculos({ cargo }: { cargo: Cargo }) {
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <AcessoDaPessoa pessoaId={v.profileId} nome={nome(v.pessoa)} ativo={v.pessoa?.bloqueado !== true} aoMudar={aoMudarAcesso} />
-              <button type="button" onClick={() => remover(v)} className="btn" aria-label={`Remover vínculo de ${nome(v.pessoa)}`}>
+              <button type="button" onClick={() => remover(v)} className="btn-leve" aria-label={`Remover vínculo de ${nome(v.pessoa)}`}>
                 Remover vínculo
               </button>
             </div>

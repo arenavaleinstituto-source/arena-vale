@@ -29,7 +29,7 @@ import { reduzirNoNavegador } from "@/lib/imagem/reduzir-no-navegador";
 
 const CAMPO =
   "w-full rounded-2xl border border-av-linha bg-[#08080a] px-4 py-3 text-base text-av-branco outline-none focus:border-av-vermelho";
-const ROTULO = "grid gap-1.5 text-sm text-av-cinza";
+const ROTULO = "etiqueta-campo";
 
 type Envio = { feitas: number; total: number; falhas: File[] };
 
@@ -53,7 +53,7 @@ function Selo({ album }: { album: AlbumGaleria }) {
   const s = SELO[situacaoAlbum(album)];
   return (
     <span
-      className={`inline-block rounded-full border px-2.5 py-1 text-xs font-bold tracking-wider ${s.classe}`}
+      className={`inline-block rounded-full border px-2.5 py-1 font-rotulo text-xs font-bold uppercase tracking-wider ${s.classe}`}
     >
       {s.texto}
     </span>
@@ -590,7 +590,7 @@ export function AbaGaleria() {
                 loading="lazy"
               />
               {aberto.capaUrl === f.url ? (
-                <span className="text-xs text-av-cinza">Capa do álbum</span>
+                <span className="font-rotulo text-xs font-bold uppercase tracking-wider text-av-cinza">Capa do álbum</span>
               ) : (
                 <button
                   type="button"
@@ -633,7 +633,7 @@ export function AbaGaleria() {
 
       {criando && (
         <fieldset className="grid gap-3 rounded-2xl border border-av-linha p-4">
-          <legend className="px-1 text-sm text-av-cinza">
+          <legend className="px-1 font-rotulo text-sm font-bold uppercase tracking-wider text-av-cinza">
             De qual jogo são as fotos?
           </legend>
           {jogos.map((j) => (

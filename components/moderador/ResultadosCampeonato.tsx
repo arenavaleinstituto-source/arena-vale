@@ -80,19 +80,19 @@ function CartaoJogo({ jogo }: { jogo: JogoDoModerador }) {
         onSalvar={salvar}
       />
       <div className="mt-4 flex flex-wrap items-end gap-3 border-t border-white/10 pt-4">
-        <label htmlFor={`${id}-t`} className="grid gap-1 text-xs">Tipo de evento
+        <label htmlFor={`${id}-t`} className="etiqueta-campo">Tipo de evento
           <select id={`${id}-t`} value={tipo} onChange={(e) => setTipo(e.target.value)} className="input">
             {EVENTOS.map(([v, r]) => <option key={v} value={v}>{r}</option>)}
           </select>
         </label>
-        <label htmlFor={`${id}-m`} className="grid gap-1 text-xs">Minuto<input id={`${id}-m`} type="number" min={0} value={minuto} onChange={(e) => setMinuto(e.target.value)} className={campo} /></label>
-        <label htmlFor={`${id}-te`} className="grid gap-1 text-xs">Time do evento
+        <label htmlFor={`${id}-m`} className="etiqueta-campo">Minuto<input id={`${id}-m`} type="number" min={0} value={minuto} onChange={(e) => setMinuto(e.target.value)} className={campo} /></label>
+        <label htmlFor={`${id}-te`} className="etiqueta-campo">Time do evento
           <select id={`${id}-te`} value={timeEvento} onChange={(e) => setTimeEvento(e.target.value)} className="input">
             <option value={jogo.casa.id}>{jogo.casa.nome}</option>
             <option value={jogo.fora.id}>{jogo.fora.nome}</option>
           </select>
         </label>
-        <button type="button" onClick={adicionarEvento} className="btn">Adicionar evento</button>
+        <button type="button" onClick={adicionarEvento} className="btn-leve">Adicionar evento</button>
       </div>
       {msg && <p role="status" className="mt-3 text-sm">{msg}</p>}
     </fieldset>

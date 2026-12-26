@@ -103,7 +103,7 @@ export function AgendaTransmissoes() {
       </p>
 
       <div className="grid gap-4 md:grid-cols-2">
-        <label className="grid gap-1 text-sm text-av-cinza">
+        <label className="etiqueta-campo">
           Modalidade
           <select value={modalidade} onChange={(e) => setModalidade(e.target.value)} className={CAMPO}>
             <option value="">-</option>
@@ -114,19 +114,19 @@ export function AgendaTransmissoes() {
             ))}
           </select>
         </label>
-        <label className="grid gap-1 text-sm text-av-cinza">
+        <label className="etiqueta-campo">
           Data e hora
           <input type="datetime-local" value={dataHora} onChange={(e) => setDataHora(e.target.value)} className={CAMPO} />
         </label>
-        <label className="grid gap-1 text-sm text-av-cinza">
+        <label className="etiqueta-campo">
           Equipe da casa
           <input value={casa} onChange={(e) => setCasa(e.target.value)} className={CAMPO} placeholder="Ex.: Real Blumenau" />
         </label>
-        <label className="grid gap-1 text-sm text-av-cinza">
+        <label className="etiqueta-campo">
           Equipe visitante
           <input value={fora} onChange={(e) => setFora(e.target.value)} className={CAMPO} placeholder="Ex.: Sede" />
         </label>
-        <label className="grid gap-1 text-sm text-av-cinza md:col-span-2">
+        <label className="etiqueta-campo md:col-span-2">
           Local (opcional)
           <input value={local} onChange={(e) => setLocal(e.target.value)} className={CAMPO} />
         </label>
@@ -150,7 +150,7 @@ export function AgendaTransmissoes() {
                 </strong>
                 <small className="block text-xs text-[var(--text-mute)]">{[l.modalidade, quando(l.data_hora), l.local].filter(Boolean).join(' · ')}</small>
               </span>
-              <button type="button" onClick={() => remover(l)} className="rounded-full border border-white/15 px-3 py-1.5 text-xs hover:border-av-vermelho">
+              <button type="button" onClick={() => remover(l)} className="btn-leve !px-3 !py-1.5 !text-xs">
                 Remover
               </button>
             </li>
