@@ -112,8 +112,8 @@ export function AbaNoticias() {
     }
     return (
       <div className="panel">
+        {/* Sem `key` pelo id: ao salvar uma notícia nova o id muda, e o editor recomeçaria sem o aviso "Rascunho salvo.". */}
         <EditorNoticia
-          key={editando}
           noticia={noticia}
           modo={modo.modo}
           diasVideo={modo.dias}

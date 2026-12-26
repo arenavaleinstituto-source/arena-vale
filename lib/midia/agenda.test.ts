@@ -80,6 +80,7 @@ describe('conversões', () => {
     expect(i.transmissao).toBe(false);
     expect(i.casa).toBe('A');
     expect(i.origem).toBe('jogos');
+    expect(i.fase).toBeNull(); // nunca mostra o nome cru do banco
   });
 
   it('jogo com transmissão cadastrada ganha o selo', () => {

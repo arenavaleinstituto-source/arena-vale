@@ -281,6 +281,11 @@ describe('classificar: sorteio', () => {
     expect(meio.every((l) => !l.aguardando_sorteio)).toBe(true);
   });
 
+  it('tabela que ainda não tem nenhum jogo não pede sorteio', () => {
+    const t = classificar(['t1', 't2'], [], reg('gols'), undefined);
+    expect(t.map((l) => [l.time_id, l.posicao, l.aguardando_sorteio])).toEqual([['t1', 1, false], ['t2', 2, false]]);
+  });
+
   it('critérios esgotados sem sorteio na lista: mantém a ordem de entrada, posições distintas', () => {
     const t = classificar(['t2', 't1'], jogos, reg('gols', ['vitorias', 'saldo']), undefined);
     expect(t.map((l) => [l.time_id, l.posicao, l.aguardando_sorteio])).toEqual([['t2', 1, false], ['t1', 2, false]]);

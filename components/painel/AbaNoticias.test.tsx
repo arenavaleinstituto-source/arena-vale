@@ -19,6 +19,11 @@ function consulta() {
   let resultado: unknown = LINHAS;
   for (const m of ['select', 'eq', 'order', 'limit']) q[m] = () => q;
   q.delete = () => q;
+  q.insert = (dados: Record<string, unknown>) => {
+    resultado = { id: 'nova-1', created_at: '2026-11-04T00:00:00Z', origem: 'manual', ...dados };
+    return q;
+  };
+  q.single = () => q;
   q.in = (_coluna: string, ids: string[]) => {
     apagados.push(ids);
     resultado = ids.filter((id) => !apagaveis || apagaveis.includes(id)).map((id) => ({ id }));
@@ -74,6 +79,18 @@ describe('AbaNoticias', () => {
     render(<AbaNoticias />);
     await userEvent.setup().click(await screen.findByRole('button', { name: '+ Nova notícia' }));
     expect(screen.getByRole('heading', { name: 'Nova notícia' })).toBeInTheDocument();
+  });
+
+  it('salvar uma notícia nova mantém o aviso na tela e passa a editar a mesma notícia', async () => {
+    busca = new URLSearchParams('aba=noticias');
+    render(<AbaNoticias />);
+    const u = userEvent.setup();
+    await u.click(await screen.findByRole('button', { name: '+ Nova notícia' }));
+    await u.type(screen.getByLabelText('Título'), 'Copa nova');
+    await u.click(screen.getByRole('button', { name: /salvar rascunho/i }));
+    expect(await screen.findByRole('heading', { name: 'Editar notícia' })).toBeInTheDocument();
+    expect(screen.getByText('Rascunho salvo.')).toBeInTheDocument();
+    expect(screen.getByLabelText('Título')).toHaveValue('Copa nova');
   });
 
   describe('excluir selecionadas', () => {

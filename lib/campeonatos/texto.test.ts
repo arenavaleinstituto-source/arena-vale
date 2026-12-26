@@ -56,6 +56,14 @@ describe('regulamentoEmTexto', () => {
     expect(txt).toContain('4 grupos');
     expect(txt).toContain('2');
   });
+  it('um grupo só fica no singular', () => {
+    const g = regulamentoPadrao('gols', {
+      tipo: 'grupos_mata_mata', grupos: 1, passam_por_grupo: 2, melhores_extras: 0,
+      montagem: 'sorteio', ida_volta_grupos: false, mata,
+    });
+    const txt = secao(g, 'Forma de disputa')!.paragrafos.join(' ');
+    expect(txt).toContain('começa com 1 grupo, em turno único. Avançam os 2 primeiros do grupo, para o mata-mata.');
+  });
   it('regras do mata-mata', () => {
     const r = regulamentoPadrao('gols', { tipo: 'mata_mata', mata });
     const txt = secao(r, 'Mata-mata')!.paragrafos.join(' ').toLowerCase();

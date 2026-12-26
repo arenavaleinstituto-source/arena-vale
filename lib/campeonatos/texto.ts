@@ -38,12 +38,13 @@ function formaDisputa(r: Regulamento, modalidade: string): string {
   }
   if (f.tipo === 'dupla_eliminacao') return `O torneio de ${modalidade} é disputado em dupla eliminação.`;
   const extras = f.melhores_extras > 0
-    ? ` e os ${f.melhores_extras} melhores colocados entre os demais`
+    ? f.melhores_extras === 1 ? ' e o melhor colocado entre os demais' : ` e os ${f.melhores_extras} melhores colocados entre os demais`
     : '';
-  const passam = f.passam_por_grupo === 1 ? 'o 1º colocado de cada grupo' : `os ${f.passam_por_grupo} primeiros de cada grupo`;
+  const doGrupo = f.grupos === 1 ? 'do grupo' : 'de cada grupo';
+  const passam = f.passam_por_grupo === 1 ? `o 1º colocado ${doGrupo}` : `os ${f.passam_por_grupo} primeiros ${doGrupo}`;
   return (
-    `O campeonato de ${modalidade} começa com ${f.grupos} grupos, em ${f.ida_volta_grupos ? 'ida e volta' : 'turno único'}. ` +
-    `Avançam ${passam}${extras}, para o mata-mata.`
+    `O campeonato de ${modalidade} começa com ${f.grupos} ${f.grupos === 1 ? 'grupo' : 'grupos'}, em ${f.ida_volta_grupos ? 'ida e volta' : 'turno único'}. ` +
+    `${f.passam_por_grupo === 1 && !extras ? 'Avança' : 'Avançam'} ${passam}${extras}, para o mata-mata.`
   );
 }
 

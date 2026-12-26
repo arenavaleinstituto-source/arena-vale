@@ -449,6 +449,24 @@ describe('rotuloDaVaga', () => {
   });
 });
 
+describe('rotuloDaVaga do perdedor no torneio', () => {
+  it('usa o número do jogo, porque o nome da fase já termina em número', () => {
+    const mapa = new Map([[1, { fase: 'Principal: Rodada 1' }], [2, { fase: 'Principal: Rodada 1' }]]);
+    expect(rotuloDaVaga({ tipo: 'perdedor', jogo: 2 }, mapa)).toBe('Perdedor do Jogo 2');
+  });
+  it('fase com um jogo só não leva número', () => {
+    expect(rotuloDaVaga({ tipo: 'perdedor', jogo: 14 }, new Map([[14, { fase: 'Final' }]]))).toBe('Perdedor da Final');
+  });
+});
+
+describe('grupo que ainda não tem jogos', () => {
+  it('não classifica ninguém', () => {
+    const r = regulamentoPadrao('gols');
+    const final = jg('f1', 1, { fase: 'Final', vaga_casa: { tipo: 'grupo', grupo: 'A', posicao: 1 }, vaga_visitante: { tipo: 'grupo', grupo: 'A', posicao: 2 } });
+    expect(resolverVagas([final], r, { A: ['T1', 'T2'] }, {}).atualizar).toEqual([]);
+  });
+});
+
 describe('andamento do torneio (dupla eliminação)', () => {
   const ateRepescagem = () => {
     let c = torneioDeTeste(8, { valor: 30, ate_rodada: 2 });

@@ -126,8 +126,8 @@ export function resolverVagas(
         g === 'geral' ? j.fase === 'Pontos corridos' : j.fase === 'Fase de grupos' && j.grupo === g);
       const sorteio = sorteios[g === 'geral' ? 'geral' : `grupo:${g}`];
       x = {
-        // jogo cancelado não conta na tabela e não segura o grupo
-        completo: doGrupo.every((j) => j.status === 'finalizado' || j.status === 'cancelado'),
+        // jogo cancelado não conta na tabela e não segura o grupo; grupo com 2 times ou mais e sem jogos ainda não começou
+        completo: (doGrupo.length > 0 || (timesPorGrupo[g] ?? []).length < 2) && doGrupo.every((j) => j.status === 'finalizado' || j.status === 'cancelado'),
         tabela: classificar(timesPorGrupo[g] ?? [], doGrupo, r, sorteio),
       };
       grupos.set(g, x);
@@ -269,12 +269,11 @@ export function rotuloDaVaga(v: Vaga, jogosPorOrdem: Map<number, { fase: string;
     case 'recompra': return `Recompra nº ${v.indice}`;
     case 'perdedor': {
       const origem = jogosPorOrdem.get(v.jogo);
-      if (!origem) return `Perdedor do Jogo ${v.jogo}`;
-      let k = 0;
-      for (const [ordem, j] of jogosPorOrdem) {
-        if (j.fase === origem.fase && !j.volta && ordem <= v.jogo) k++;
-      }
-      return `Perdedor da ${origem.fase} ${k}`;
+      // No torneio o nome da fase já termina em número ("Principal: Rodada 1"): vale o número do jogo.
+      if (!origem || origem.fase.includes(': ')) return `Perdedor do Jogo ${v.jogo}`;
+      const daFase = [...jogosPorOrdem].filter(([, j]) => j.fase === origem.fase && !j.volta);
+      if (daFase.length === 1) return `Perdedor da ${origem.fase}`;
+      return `Perdedor da ${origem.fase} ${daFase.filter(([ordem]) => ordem <= v.jogo).length}`;
     }
   }
 }

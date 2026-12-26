@@ -87,7 +87,8 @@ export function deJogos(row: LinhaJogo): ItemAgenda {
     id: row.id,
     origem: 'jogos',
     modalidade: row.campeonato?.modalidade ? nomeAtual(row.campeonato.modalidade) : null,
-    fase: row.fase ?? null,
+    // 'fase_grupos' é só o valor padrão do banco em jogo criado à mão: não diz a fase de verdade.
+    fase: row.fase === 'fase_grupos' ? null : (row.fase ?? null),
     casa: row.casa?.nome ?? 'A definir',
     fora: row.fora?.nome ?? 'A definir',
     dataHora: comFusoBrasilia(row.data ?? ''),
