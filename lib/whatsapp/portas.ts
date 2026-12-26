@@ -135,8 +135,8 @@ export function portasWA(admin: SupabaseClient): PortasWA {
       return { id: (data as { id: string }).id };
     },
 
-    async carimbar(arq, lugar) {
-      const carimbo = lugar === 'acima' ? carimbarLogoAcima : carimbarLogo;
+    async carimbar(arq, lugar, titulo) {
+      const carimbo = lugar === 'acima' ? (b: Uint8Array) => carimbarLogoAcima(b, titulo) : carimbarLogo;
       return { bytes: await carimbo(arq.bytes), ext: 'jpg', mime: 'image/jpeg' };
     },
 

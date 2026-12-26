@@ -13,7 +13,7 @@ const ESTILOS: readonly { fundo: Cor; texto: Cor; reforco: number }[] = [
 const LINHAS_POR_COR = 2;
 const DIVISORIA: Cor = [120, 120, 126];
 
-const brilho = (r: number, g: number, b: number) => 0.299 * r + 0.587 * g + 0.114 * b;
+export const brilho = (r: number, g: number, b: number) => 0.299 * r + 0.587 * g + 0.114 * b;
 const distancia = (a: Cor, b: Cor) => Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1]), Math.abs(a[2] - b[2]));
 // Float32Array ordena números bem mais rápido que um array comum.
 const quantil = (v: ArrayLike<number>, q: number) => Float32Array.from(v).sort()[Math.floor(v.length * q)];
@@ -94,7 +94,7 @@ export function acharLinhas(px: Buffer, w: number, h: number): Linha[] {
 }
 
 /** Tabela de verdade: várias linhas de altura parecida, claras e de fundo liso. */
-function pareceTabela(px: Buffer, w: number, linhas: Linha[]): boolean {
+export function pareceTabela(px: Buffer, w: number, linhas: Linha[]): boolean {
   if (linhas.length < 4) return false;
   const tipica = quantil(linhas.map((l) => l.y1 - l.y0), 0.5);
   return linhas.every((l) => {
@@ -106,7 +106,7 @@ function pareceTabela(px: Buffer, w: number, linhas: Linha[]): boolean {
 }
 
 /** Colunas de pixels que são divisória: mais claras que o fundo em quase todas as linhas coloridas. */
-function acharDivisorias(px: Buffer, w: number, linhas: Linha[]): boolean[] {
+export function acharDivisorias(px: Buffer, w: number, linhas: Linha[]): boolean[] {
   const coloridas = linhas.filter((l) => brilho(...l.fundo) < 235);
   return Array.from({ length: w }, (_, x) => {
     let claros = 0;

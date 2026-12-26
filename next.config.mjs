@@ -18,7 +18,8 @@ const nextConfig = {
   // O robô do Telegram lê a logo do disco para carimbar as fotos.
   // O Story do Instagram também usa a logo e escreve o título com a fonte do site.
   outputFileTracingIncludes: {
-    '/api/telegram': ['./public/logo.png'],
+    '/api/telegram': ['./public/logo.png', './public/logo-prata.png', './public/fontes/*.ttf'],
+    '/api/whatsapp': ['./public/logo.png', './public/logo-prata.png', './public/fontes/*.ttf'],
     '/api/instagram/story': ['./public/logo-transparente.png', './public/fontes/*.ttf'],
   },
   // Rotas antigas: /tv virou Ao Vivo (/campeonatos voltou a ser página na Entrega 1 dos campeonatos); o painel virou abas de /coordenador (spec Fase 3).

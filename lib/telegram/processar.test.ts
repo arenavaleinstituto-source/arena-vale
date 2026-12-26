@@ -11,6 +11,8 @@ function portas(over: Partial<PortasBot> = {}) {
     inserirRascunho: vi.fn().mockResolvedValue({ id: 'n-1' }),
     enviarMensagem: vi.fn().mockResolvedValue(undefined),
     completarAlbum: vi.fn().mockResolvedValue(undefined),
+    storiesDaAgenda: vi.fn().mockResolvedValue([]),
+    enviarArquivo: vi.fn().mockResolvedValue(true),
     carimbar: vi.fn().mockImplementation(async () => ({ bytes: new Uint8Array([7, 7]), ext: 'jpg', mime: 'image/jpeg' })),
     lerEstado: vi.fn().mockResolvedValue({ modo: 'noticias', albumId: null, expiraEm: null }),
     gravarEstado: vi.fn().mockResolvedValue(undefined),
@@ -201,13 +203,32 @@ describe('processarUpdate', () => {
   it('tabela da agenda esportiva: a logo vai acima, sem tapar os canais', async () => {
     const p = portas();
     await processarUpdate(foto({ caption: 'A agenda esportiva desta QUINTA-FEIRA (17/12/2026)' }), p, ORIGEM);
-    expect(p.carimbar).toHaveBeenCalledWith(expect.objectContaining({ ext: 'jpg' }), 'acima');
+    expect(p.carimbar).toHaveBeenCalledWith(expect.objectContaining({ ext: 'jpg' }), 'acima', expect.stringContaining('17/12/2026'));
+  });
+
+  it('tabela da agenda: manda os Stories na conversa, na ordem; foto comum não', async () => {
+    const story = (n: number) => ({ bytes: new Uint8Array([n]), ext: 'jpg', mime: 'image/jpeg' });
+    const p = portas({ storiesDaAgenda: vi.fn().mockResolvedValue([story(1), story(2)]) });
+    await processarUpdate(foto({ caption: 'Agenda esportiva de SÁBADO (26/12/2026)' }), p, ORIGEM);
+    // Os Stories saem da foto original, e não da já refeita para o site.
+    expect(p.storiesDaAgenda).toHaveBeenCalledWith(expect.objectContaining({ bytes: new Uint8Array([1, 2, 3]) }), expect.stringContaining('26/12/2026'));
+    expect((p.enviarArquivo as ReturnType<typeof vi.fn>).mock.calls.map((c) => c[2])).toEqual(['agenda-story-1.jpg', 'agenda-story-2.jpg']);
+    const comum = portas();
+    await processarUpdate(foto(), comum, ORIGEM);
+    expect(comum.storiesDaAgenda).not.toHaveBeenCalled();
+  });
+
+  it('se os Stories falharem, a notícia fica criada e a pessoa é avisada', async () => {
+    const p = portas({ storiesDaAgenda: vi.fn().mockRejectedValue(new Error('sharp')) });
+    await processarUpdate(foto({ caption: 'Agenda esportiva' }), p, ORIGEM);
+    expect(p.inserirRascunho).toHaveBeenCalled();
+    expect(p.enviarMensagem).toHaveBeenLastCalledWith(5, expect.stringContaining('Não consegui montar todos os Stories'));
   });
 
   it('foto comum: a logo continua no canto', async () => {
     const p = portas();
     await processarUpdate(foto(), p, ORIGEM);
-    expect(p.carimbar).toHaveBeenCalledWith(expect.objectContaining({ ext: 'jpg' }), 'canto');
+    expect(p.carimbar).toHaveBeenCalledWith(expect.objectContaining({ ext: 'jpg' }), 'canto', expect.any(String));
   });
 
   it('se carimbar falhar, guarda a foto original', async () => {

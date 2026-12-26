@@ -1,4 +1,5 @@
 import { carimbarLogo, carimbarLogoAcima } from '@/lib/imagem/marca';
+import { montarStories } from '@/lib/imagem/agenda';
 import { montarParceiro } from '@/lib/imagem/parceiro';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Arquivo, PortasBot } from './processar';
@@ -95,9 +96,26 @@ export function portasBot(admin: SupabaseClient): PortasBot {
       if (error || !data) throw new Error(error?.message ?? 'falha ao gravar');
       return { id: (data as { id: string }).id };
     },
-    async carimbar(arq, lugar) {
-      const carimbo = lugar === 'acima' ? carimbarLogoAcima : carimbarLogo;
+    async carimbar(arq, lugar, titulo) {
+      const carimbo = lugar === 'acima' ? (b: Uint8Array) => carimbarLogoAcima(b, titulo) : carimbarLogo;
       return { bytes: await carimbo(arq.bytes), ext: 'jpg', mime: 'image/jpeg' };
+    },
+    async storiesDaAgenda(arq, titulo) {
+      return ((await montarStories(arq.bytes, titulo)) ?? []).map((bytes) => ({ bytes, ext: 'jpg', mime: 'image/jpeg' }));
+    },
+    async enviarArquivo(chatId, arq, nome) {
+      // Como documento: enviada como foto, o Telegram encolhe a imagem e o Story perde nitidez.
+      const token = process.env.TELEGRAM_BOT_TOKEN;
+      if (!token) return false;
+      const corpo = new FormData();
+      corpo.set('chat_id', String(chatId));
+      corpo.set('document', new Blob([new Uint8Array(arq.bytes)], { type: arq.mime }), nome);
+      try {
+        const r = await fetch(`https://api.telegram.org/bot${token}/sendDocument`, { method: 'POST', body: corpo, signal: AbortSignal.timeout(15000) });
+        return ((await r.json()) as { ok: boolean }).ok;
+      } catch {
+        return false;
+      }
     },
     async montarParceiro(arq, perfil) {
       return { bytes: await montarParceiro(arq.bytes, perfil), ext: 'jpg', mime: 'image/jpeg' };

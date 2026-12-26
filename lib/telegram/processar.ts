@@ -47,7 +47,11 @@ export type PortasBot = {
   /** Álbum: preenche título e texto do rascunho do grupo se ele ainda estiver com o título padrão. */
   completarAlbum(ref: string, titulo: string, descricao: string): Promise<void>;
   /** Põe a logo da ARENA VALE na imagem, no canto ou numa faixa acima (devolve JPEG). */
-  carimbar(arq: Arquivo, lugar: LugarDaLogo): Promise<Arquivo>;
+  carimbar(arq: Arquivo, lugar: LugarDaLogo, titulo: string): Promise<Arquivo>;
+  /** Agenda esportiva em Stories, com limite de jogos em cada um. Vazio quando a foto não é a tabela de sempre. */
+  storiesDaAgenda(arq: Arquivo, titulo: string): Promise<Arquivo[]>;
+  /** Manda a imagem na conversa, sem perder qualidade. false quando o Telegram não aceita. */
+  enviarArquivo(chatId: number, arq: Arquivo, nome: string): Promise<boolean>;
 
   // ── Galeria (Fase 4A) ──
   /** Modo do robô para a pessoa; sem linha → notícias. */
@@ -155,13 +159,15 @@ async function criarRascunho(msgOriginal: TgMessage & { chat: { id: number } }, 
   let video_url: string | null = null;
   let erroMidia = false;
   let erroVideo = false;
+  let tabela: Arquivo | null = null;
 
   // Cartaz: a foto, ou a miniatura do vídeo.
   const capaId = r.fotoFileId ?? r.thumbFileId;
   if (capaId) {
     try {
       const baixado = await p.baixarArquivo(capaId, LIMITE_FOTO);
-      const marcar = (a: Arquivo) => (parceiro ? p.montarParceiro(a, parceiro.perfil) : p.carimbar(a, lugarDaLogo(r.titulo)));
+      if (r.fotoFileId && !parceiro && lugarDaLogo(r.titulo) === 'acima') tabela = baixado;
+      const marcar = (a: Arquivo) => (parceiro ? p.montarParceiro(a, parceiro.perfil) : p.carimbar(a, lugarDaLogo(r.titulo), r.titulo));
       const arq = baixado && (await marcar(baixado).catch((e) => (console.error('[telegram] falha ao marcar a imagem', e), baixado)));
       if (arq) imagem_url = await p.guardarArquivo(`${base}${r.fotoFileId ? '' : '-capa'}.${arq.ext}`, arq.bytes, arq.mime);
       else if (r.fotoFileId) erroMidia = true;
@@ -219,4 +225,20 @@ ${link}`);
   const resposta = respostaRascunho(r, modo, Boolean(video_url), erroMidia, link);
   const avisoParceiro = parceiro ? `\nModo parceiro @${parceiro.perfil}: arte com crédito, na aba Notícias do Vale.` : '';
   await p.enviarMensagem(chat, resposta + avisoParceiro);
+  if (tabela) await mandarStories(tabela, r.titulo, chat, p);
+}
+
+/** O rascunho já está salvo: se os Stories falharem, só avisa. */
+async function mandarStories(tabela: Arquivo, titulo: string, chat: number, p: PortasBot): Promise<void> {
+  let enviados = 0;
+  let total = 0;
+  try {
+    const stories = await p.storiesDaAgenda(tabela, titulo);
+    total = stories.length;
+    // Um de cada vez, para chegarem na ordem.
+    for (const [i, s] of stories.entries()) if (await p.enviarArquivo(chat, s, `agenda-story-${i + 1}.${s.ext}`)) enviados++;
+  } catch (e) {
+    console.error('[telegram] falha nos Stories da agenda', e);
+  }
+  if (!total || enviados < total) await p.enviarMensagem(chat, 'Não consegui montar todos os Stories da agenda. A notícia foi criada normalmente.');
 }

@@ -28,6 +28,8 @@ function portas(estadoInicial: EstadoBot | null = null, over: Partial<PortasBot>
     inserirRascunho: vi.fn().mockResolvedValue({ id: 'n-1' }),
     enviarMensagem: vi.fn().mockResolvedValue(undefined),
     completarAlbum: vi.fn(),
+    storiesDaAgenda: vi.fn(),
+    enviarArquivo: vi.fn(),
     carimbar: vi.fn().mockImplementation(async (a: unknown) => a),
     lerEstado: vi.fn(async () => estado),
     gravarEstado: vi.fn(async (_id: number, e: EstadoBot) => {

@@ -40,7 +40,7 @@ export type PortasWA = {
   inserirRascunho(dados: DadosRascunhoWA): Promise<{ id: string } | 'duplicado'>;
   enviarMensagem(phone: string, texto: string): Promise<void>;
   /** Põe a logo da ARENA VALE na imagem, no canto ou numa faixa acima (devolve JPEG). */
-  carimbar(arq: Arquivo, lugar: LugarDaLogo): Promise<Arquivo>;
+  carimbar(arq: Arquivo, lugar: LugarDaLogo, titulo: string): Promise<Arquivo>;
 };
 
 const LIMITE_FOTO = 5 * 1024 * 1024;
@@ -109,7 +109,7 @@ async function criarRascunho(
   if (r.imagemMediaId) {
     try {
       const baixado = await p.baixarArquivo(r.imagemMediaId, LIMITE_FOTO);
-      const arq = baixado && (await p.carimbar(baixado, lugarDaLogo(r.titulo)).catch((e) => (console.error('[whatsapp] falha ao carimbar', e), baixado)));
+      const arq = baixado && (await p.carimbar(baixado, lugarDaLogo(r.titulo), r.titulo).catch((e) => (console.error('[whatsapp] falha ao carimbar', e), baixado)));
       if (arq) imagem_url = await p.guardarArquivo(`${base}.${arq.ext}`, arq.bytes, arq.mime);
       else erroMidia = true;
     } catch (e) {
