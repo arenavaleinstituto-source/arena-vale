@@ -55,10 +55,46 @@ describe('delegado (0021)', () => {
     expect((await jogo(c.jogoA)).delegado_id).toBe(delegado.id);
   });
 
-  it('ao finalizar, role do delegado vira autenticado', async () => {
+  it('ao finalizar o único jogo, role do delegado vira autenticado', async () => {
     await admin().from('jogos').update({ status: 'finalizado' }).eq('id', c.jogoA);
     const { data } = await admin().from('profiles').select('role').eq('id', delegado.id).single();
     expect(data?.role).toBe('autenticado');
+  });
+
+  it('com outro jogo marcado, continua delegado até finalizar o último (0035)', async () => {
+    await atribuirDelegado(c.jogoB, delegado.id);
+    const cargo = async () => (await admin().from('profiles').select('role').eq('id', delegado.id).single()).data?.role;
+    const d = await clienteComo(delegado);
+
+    expect((await d.from('jogos').update({ placar_casa: 1, status: 'finalizado' }).eq('id', c.jogoA)).error).toBeNull();
+    expect((await jogo(c.jogoA)).status).toBe('finalizado');
+    expect(await cargo()).toBe('delegado');
+
+    // O jogo encerrado fica fechado para ele: placar, situação e gols.
+    await d.from('jogos').update({ placar_casa: 9, status: 'ao_vivo' }).eq('id', c.jogoA);
+    expect(await jogo(c.jogoA)).toMatchObject({ placar_casa: 1, status: 'finalizado' });
+    expect((await d.from('eventos_jogo').insert({ jogo_id: c.jogoA, tipo: 'gol', time_id: c.casa })).error).not.toBeNull();
+
+    // O próximo jogo segue com ele, e só o último tira o acesso.
+    expect((await d.from('jogos').update({ placar_casa: 2, status: 'finalizado' }).eq('id', c.jogoB)).error).toBeNull();
+    expect((await jogo(c.jogoB)).placar_casa).toBe(2);
+    expect(await cargo()).toBe('autenticado');
+  });
+
+  it('jogo adiado segura o acesso; jogo cancelado não (0035)', async () => {
+    const cargo = async (id: string) => (await admin().from('profiles').select('role').eq('id', id).single()).data?.role;
+    await atribuirDelegado(c.jogoB, delegado.id);
+    await admin().from('jogos').update({ status: 'adiado' }).eq('id', c.jogoB);
+    await admin().from('jogos').update({ status: 'finalizado' }).eq('id', c.jogoA);
+    expect(await cargo(delegado.id)).toBe('delegado');
+
+    const outro = await montarCenario();
+    const d2 = await criarDelegado();
+    await atribuirDelegado(outro.jogoA, d2.id);
+    await atribuirDelegado(outro.jogoB, d2.id);
+    await admin().from('jogos').update({ status: 'cancelado' }).eq('id', outro.jogoB);
+    await admin().from('jogos').update({ status: 'finalizado' }).eq('id', outro.jogoA);
+    expect(await cargo(d2.id)).toBe('autenticado');
   });
 
   it('coordenador continua podendo atualizar tudo', async () => {

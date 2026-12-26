@@ -82,7 +82,7 @@ export function CoordDelegados() {
     <section className="panel grid gap-5">
       <div>
         <h2 className="text-2xl font-black uppercase">DELEGADOS</h2>
-        <p className="mt-1 text-sm text-[var(--text-dim)]">O delegado atualiza o placar ao vivo no dia do jogo. A conta é bloqueada automaticamente ao finalizar o jogo.</p>
+        <p className="mt-1 text-sm text-[var(--text-dim)]">O delegado atualiza o placar ao vivo no dia do jogo. O acesso continua até ele finalizar o último jogo marcado para ele.</p>
         <p className="mt-1 text-sm text-[var(--text-dim)]">A pessoa entra pelo botão Entrar do site com este e-mail e a senha. Passe a senha a ela pelo WhatsApp.</p>
       </div>
 

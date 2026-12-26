@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic';
 
 /**
  * POST /api/campeonatos/[id]/recalcular — recalcula as vagas a partir dos jogos do banco.
- * Basta estar logado: o delegado perde o cargo no instante em que finaliza o jogo, e o
+ * Basta estar logado: o delegado perde o cargo no instante em que finaliza o último jogo dele, e o
  * recálculo não recebe nada além do id (só deriva dos dados já gravados).
  */
 export async function POST(_req: Request, ctx: { params: Promise<{ id: string }> }): Promise<NextResponse> {

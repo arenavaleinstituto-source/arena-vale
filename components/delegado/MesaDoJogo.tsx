@@ -24,9 +24,11 @@ const SITUACAO: Record<string, string> = { agendado: 'Agendado', finalizado: 'Fi
 
 const A_DEFINIR = 'A definir';
 
-function CartaoJogo({ jogo: inicial, ehCoordenador }: { jogo: JogoDelegado; ehCoordenador: boolean }) {
+type PropsCartao = { jogo: JogoDelegado; ehCoordenador: boolean; temOutroJogo: boolean; onMudou: (mudanca: Partial<JogoDelegado>) => void };
+
+/** O jogo vem de cima e as mudanças voltam para lá: ao trocar de jogo na lista e voltar, o placar e a situação continuam certos. */
+function CartaoJogo({ jogo, ehCoordenador, temOutroJogo, onMudou }: PropsCartao) {
   const supabase = createClient();
-  const [jogo, setJogo] = useState(inicial);
   const [msg, setMsg] = useState('');
   const [editandoCasa, setEditandoCasa] = useState(false);
   const [editandoFora, setEditandoFora] = useState(false);
@@ -38,7 +40,7 @@ function CartaoJogo({ jogo: inicial, ehCoordenador }: { jogo: JogoDelegado; ehCo
   async function salvarNome(campo: 'nome_casa_custom' | 'nome_visitante_custom', valor: string) {
     const { error } = await supabase.from('jogos').update({ [campo]: valor || null }).eq('id', jogo.id);
     if (error) setMsg(`Erro: ${error.message}`);
-    else setJogo((j) => ({ ...j, [campo]: valor || null }));
+    else onMudou({ [campo]: valor || null });
   }
 
   async function gol(time: 'casa' | 'fora') {
@@ -46,7 +48,7 @@ function CartaoJogo({ jogo: inicial, ehCoordenador }: { jogo: JogoDelegado; ehCo
     const novoValor = (time === 'casa' ? jogo.placar_casa : jogo.placar_visitante) + 1;
     const { error } = await supabase.from('jogos').update({ [campo]: novoValor }).eq('id', jogo.id);
     if (error) { setMsg(`Erro: ${error.message}`); return; }
-    setJogo((j) => ({ ...j, [campo]: novoValor }));
+    onMudou({ [campo]: novoValor });
     setUltimoGol(time);
     // Abre o registro de quem fez o gol já no time certo.
     const marcou = time === 'casa' ? jogo.casa : jogo.fora;
@@ -60,7 +62,7 @@ function CartaoJogo({ jogo: inicial, ehCoordenador }: { jogo: JogoDelegado; ehCo
     const novoValor = Math.max(0, atual - 1);
     const { error } = await supabase.from('jogos').update({ [campo]: novoValor }).eq('id', jogo.id);
     if (error) { setMsg(`Erro: ${error.message}`); return; }
-    setJogo((j) => ({ ...j, [campo]: novoValor }));
+    onMudou({ [campo]: novoValor });
     setUltimoGol(null);
     setMsg('');
   }
@@ -68,8 +70,8 @@ function CartaoJogo({ jogo: inicial, ehCoordenador }: { jogo: JogoDelegado; ehCo
   async function mudarStatus(novoStatus: 'ao_vivo' | 'finalizado') {
     const { error } = await supabase.from('jogos').update({ status: novoStatus }).eq('id', jogo.id);
     if (error) { setMsg(`Erro: ${error.message}`); return; }
-    setJogo((j) => ({ ...j, status: novoStatus }));
-    setMsg(novoStatus === 'ao_vivo' ? 'Jogo iniciado!' : 'Jogo finalizado!');
+    onMudou({ status: novoStatus });
+    setMsg(novoStatus === 'ao_vivo' ? 'Jogo iniciado!' : temOutroJogo ? 'Jogo finalizado! Escolha o próximo jogo na lista acima.' : 'Jogo finalizado!');
     // Com o jogo encerrado, a classificação e a chave do campeonato se atualizam. Uma falha aqui não trava a mesa.
     if (novoStatus === 'finalizado' && jogo.campeonato_id) {
       fetch(`/api/campeonatos/${jogo.campeonato_id}/recalcular`, { method: 'POST' }).catch(() => undefined);
@@ -183,7 +185,9 @@ function CartaoJogo({ jogo: inicial, ehCoordenador }: { jogo: JogoDelegado; ehCo
   );
 }
 
-export function MesaDoJogo({ jogos, ehCoordenador }: { jogos: JogoDelegado[]; ehCoordenador: boolean }) {
+export function MesaDoJogo({ jogos: iniciais, ehCoordenador }: { jogos: JogoDelegado[]; ehCoordenador: boolean }) {
+  const [mudancas, setMudancas] = useState<Record<string, Partial<JogoDelegado>>>({});
+  const jogos = iniciais.map((j) => ({ ...j, ...mudancas[j.id] }));
   const [jogoSelecionadoId, setJogoSelecionadoId] = useState(jogos[0]?.id ?? '');
   const jogoAtual = jogos.find((j) => j.id === jogoSelecionadoId) ?? jogos[0];
 
@@ -199,6 +203,7 @@ export function MesaDoJogo({ jogos, ehCoordenador }: { jogos: JogoDelegado[]; eh
     <div className="grid gap-4">
       {jogos.length > 1 && (
         <select
+          aria-label="Escolha o jogo"
           value={jogoSelecionadoId}
           onChange={(e) => setJogoSelecionadoId(e.target.value)}
           className="input text-base py-3"
@@ -207,11 +212,20 @@ export function MesaDoJogo({ jogos, ehCoordenador }: { jogos: JogoDelegado[]; eh
             <option key={j.id} value={j.id}>
               {j.casa?.nome ?? A_DEFINIR} × {j.fora?.nome ?? A_DEFINIR} ·{' '}
               {j.data ? new Date(j.data).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : A_DEFINIR}
+              {j.status === 'finalizado' ? ' · Finalizado' : ''}
             </option>
           ))}
         </select>
       )}
-      {jogoAtual && <CartaoJogo key={jogoAtual.id} jogo={jogoAtual} ehCoordenador={ehCoordenador} />}
+      {jogoAtual && (
+        <CartaoJogo
+          key={jogoAtual.id}
+          jogo={jogoAtual}
+          ehCoordenador={ehCoordenador}
+          temOutroJogo={jogos.some((j) => j.id !== jogoAtual.id && j.status !== 'finalizado' && j.status !== 'cancelado')}
+          onMudou={(m) => setMudancas((x) => ({ ...x, [jogoAtual.id]: { ...x[jogoAtual.id], ...m } }))}
+        />
+      )}
     </div>
   );
 }

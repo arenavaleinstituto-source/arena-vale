@@ -26,6 +26,22 @@ describe('MesaDoJogo', () => {
     expect(await screen.findByText('Jogo finalizado!')).toBeInTheDocument();
   });
 
+  it('com outro jogo marcado, avisa para escolher o próximo e o encerrado continua encerrado ao voltar nele', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => ({ ok: true, avisos: [] }) }));
+    render(<MesaDoJogo jogos={[base, { ...base, id: 'j2', status: 'agendado', placar_casa: 0 }]} ehCoordenador={false} />);
+    const u = userEvent.setup();
+    await u.click(screen.getByRole('button', { name: '+ GOL LEÕES' }));
+    await u.click(await screen.findByRole('button', { name: /Finalizar jogo/ }));
+    expect(await screen.findByText('Jogo finalizado! Escolha o próximo jogo na lista acima.')).toBeInTheDocument();
+    const lista = screen.getByRole('combobox', { name: 'Escolha o jogo' });
+    await u.selectOptions(lista, 'j2');
+    expect(screen.getByRole('button', { name: /Iniciar jogo/ })).toBeInTheDocument();
+    await u.selectOptions(lista, 'j1');
+    expect(screen.getByText('Este jogo está finalizado.')).toBeInTheDocument();
+    expect(screen.getByText('2 × 0')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: '+ GOL LEÕES' })).toBeNull();
+  });
+
   it('falha no recálculo não trava a tela', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('sem rede')));
     render(<MesaDoJogo jogos={[base]} ehCoordenador={false} />);
